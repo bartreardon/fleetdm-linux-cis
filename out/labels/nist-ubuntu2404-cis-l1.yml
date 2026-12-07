@@ -1,0 +1,5 @@
+- name: Ubuntu 24.04
+  description: Hosts running Ubuntu 24.04 (scopes the NIST Ubuntu 24.04 policies)
+  query: SELECT 1 FROM os_version WHERE name = 'Ubuntu' AND major = 24 AND minor = 4;
+  label_membership_type: dynamic
+  platform: ubuntu

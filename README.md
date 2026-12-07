@@ -1,0 +1,237 @@
+# NIST SCP Linux → Fleet GitOps
+
+Turns the [NIST Security Compliance Project for Linux](https://github.com/usnistgov/linux_security)
+rules into Fleet policies (osquery checks) with remediation scripts, laid out
+so they drop into a Fleet GitOps repo.
+
+The NIST rules carry remediation scripts (from the SCAP Security Guide) but
+**no check logic**: every `check:` in the repo is a placeholder. So
+`nist_to_fleet.py` derives an osquery check from what each fix does (the fix
+*is* the desired end state), or uses a hand-written check from
+`checks/ubuntu.yml`. Rules that fit neither are listed as skipped in the
+coverage report rather than guessed at.
+
+## What you get
+
+For each profile (`profiles/*.yml`), for example `ubuntu2204-cis-l1`:
+
+```
+out/
+  labels/nist-ubuntu2204-cis-l1.yml                       # "Ubuntu 22.04" dynamic label
+  platforms/linux/policies/nist-ubuntu2204-cis-l1/        # one file per rule, by NIST group:
+    networking/ os/ pwpolicy/ services/ ssh/              #   e.g. ssh/ssh_sshd_set_max_auth_tries.yml
+  platforms/linux/scripts/nist-ubuntu2204-cis-l1/*.sh     # NIST fix per rule
+  platforms/linux/reports/nist-linux-evidence.yml         # daily evidence reports
+  fleets/example-ubuntu2204-cis-l1.yml                    # how to wire it into a fleet
+  COVERAGE-ubuntu2204-cis-l1.md                           # every rule: status, CIS number, reason
+  ee/cis/ubuntu-22.04/                                    # same checks in Fleet's own CIS layout (below)
+```
+
+| Profile | Rules | Auto-remediate | Check-only | Skipped | Excluded by choice |
+|---|---|---|---|---|---|
+| Ubuntu 22.04 CIS L1 | 231 | 148 | 60 | 7 | 16 |
+| Ubuntu 24.04 CIS L1 | 235 | 152 | 60 | 7 | 16 |
+| Ubuntu 26.04 CIS L1 (from 24.04 rules) | 235 | 153 | 61 | 7 | 14 |
+
+- **Auto-remediate**: the policy has `run_script`, so Fleet runs the NIST fix when a host fails.
+- **Check-only**: the policy reports pass/fail only. If a script exists it's in the
+  fleet's script library for a manual run. These are fixes that can disrupt hosts
+  (package removals, remounts, PAM/su changes, SSH root login, home-directory
+  ownership) or that need a human decision (duplicate UIDs, GRUB password).
+- **Skipped**: no reliable osquery check: whole-filesystem walks, root's `PATH`,
+  per-user dotfile globs.
+
+## Fleet CIS benchmark layout
+
+Fleet ships CIS benchmarks for macOS and Windows in
+[`fleetdm/fleet` `ee/cis/`](https://github.com/fleetdm/fleet/tree/main/ee/cis), but none for Linux.
+Each profile also writes `out/ee/cis/<os>/` in that layout:
+
+```
+ee/cis/ubuntu-24.04/
+  cis-policy-queries.yml     # one `apiVersion: v1 / kind: policy` document per CIS recommendation (cis_id)
+  README.md                  # benchmark version, sections covered, limitations, org decisions
+  test/scripts/CIS_<id>.sh   # pass-only: the NIST remediation(s) for that recommendation
+```
+
+- Policies follow Fleet's conventions: `name: CIS - <recommendation title>`, with
+  `(Fleetd Required)` when the query uses a fleetd table; `cis_id`; `platform: linux`;
+  `tags: compliance, CIS, CIS_Level1`. Where several NIST rules map to one
+  recommendation (e.g. the four ICMP redirect sysctls under 3.3.5), the policy
+  requires all of them.
+- **CIS numbers.** The NIST rules don't include them. They come from
+  ComplianceAsCode's CIS control files (`cis/`, see [cis/README.md](cis/README.md)):
+  CIS Ubuntu 22.04 v2.0.0 and 24.04 v1.0.0. Each mapping was checked against the NIST rule title.
+- Coverage is partial: NIST's CIS rules cover about 140 of the 234 automated Level 1
+  recommendations for 24.04. Each `README.md` lists what's missing and why.
+- This is a starting point for a contribution to Fleet, not a drop-in. Fleet's CIS
+  policies are written from the CIS PDF, with CIS's descriptions and fail/pass test
+  scripts run by `tools/cis/cis-test-runner.py`, which only drives macOS VMs. These
+  use NIST's descriptions and have pass-only scripts.
+- Use either this or the GitOps output on a Fleet instance, not both. The checks
+  are the same, so you'd get every check twice. `cis-policy-queries.yml` is for
+  `fleetctl apply -f`, which doesn't fit a GitOps-managed instance.
+
+## Ubuntu 26.04
+
+NIST has no 26.04 rules yet, and ComplianceAsCode has no CIS 26.04 mapping.
+`profiles/ubuntu2604-cis-l1.yml` reads the 24.04 rules (`nist_os_version: "2404"`),
+uses the 24.04 CIS numbering, and adjusts for what changed in 26.04:
+
+| Change in 26.04 | What the profile does |
+|---|---|
+| chrony replaces systemd-timesyncd as the default | `choices.time_sync: chrony` (3 chrony rules instead of 1 timesyncd rule) |
+| OpenSSH 10 offers post-quantum key exchange | `mlkem768x25519-sha256` added to `sshd_strong_kex`, so the KEX fix keeps it |
+| systemd no longer reads `/etc/sysctl.conf` at boot (since 24.10) | `sysctl_persist_file: /etc/sysctl.d/60-nist-hardening.conf`: sysctl fixes write there and comment the key out of `/etc/sysctl.conf`; checks don't count `/etc/sysctl.conf` as persisted |
+| sudo is sudo-rs | `os_sudo_installed` accepts `sudo`, `sudo-rs` or `sudo.ws`; the sudo log file rule is check-only (sudo-rs logs to syslog; whether it accepts `Defaults logfile` is unverified) |
+
+Not verified on a 26.04 host. Still to check there:
+- `Defaults use_pty` under sudo-rs.
+- Whether rsyslog is still installed by default. If it isn't, the rsyslog policies will install it.
+- That the coreutils replacements (Rust) run the file permission fixes the same way.
+
+## Quick start
+
+```bash
+git clone https://github.com/usnistgov/linux_security ../linux_security
+python3 -m pip install pyyaml
+python3 nist_to_fleet.py --nist-repo ../linux_security \
+  --profile profiles/ubuntu2204-cis-l1.yml --out out/
+```
+
+Then in your GitOps repo:
+
+1. Copy `out/platforms/` and `out/labels/` in.
+2. Add the label to `default.yml`. Labels are global, and once `labels:` is present, any
+   label missing from it is deleted, so append to your existing list:
+   ```yaml
+   labels:
+     - path: ./labels/nist-ubuntu2204-cis-l1.yml
+   ```
+3. In the fleet file for your Linux hosts, add the entries from
+   `out/fleets/example-*.yml`: one `policies` glob per group folder, the
+   `reports` path, and the `controls.scripts` glob. Every `run_script` path must
+   also be declared in that fleet's `controls.scripts`, or GitOps rejects it.
+   Each policy file's `run_script.path` is relative to that file
+   (`../../../scripts/...`), so keep the folder structure as generated.
+4. `fleetctl gitops -f default.yml -f fleets/<linux>.yml --dry-run`, then apply.
+
+To generate all three: `--profile profiles/ubuntu2204-cis-l1.yml --profile profiles/ubuntu2404-cis-l1.yml --profile profiles/ubuntu2604-cis-l1.yml`.
+
+### Requirements
+
+- **fleetd** on the hosts. Checks use two fleetd tables: `file_lines` (config
+  files) and `fleetd_sshd_config` (the effective sshd configuration from
+  `sshd -G`, so drop-ins in `sshd_config.d/` count). Before rolling out, confirm
+  that `SELECT * FROM fleetd_sshd_config LIMIT 1;` works on a host as a live query.
+- **Scripts enabled** in fleetd (`--enable-scripts`, or the package option).
+- **Fleet Premium** for `run_script` automations. On Free, set
+  `automatic_remediation: false` and use the policies as checks.
+
+## Rolling out safely
+
+1. Set `automatic_remediation: false` in the profile. Every policy becomes
+   check-only. Apply this to the real fleet to see where you stand.
+2. Turn it on for a pilot fleet of disposable hosts, and watch script results in Fleet.
+3. Move rules between `check_only` and auto in the profile as you gain confidence,
+   then regenerate.
+
+The SSH scripts are wrapped: they back up `sshd_config` and `sshd_config.d`,
+run `sshd -t`, roll back on failure, then reload sshd.
+
+## Tuning a profile
+
+| Key | What it does |
+|---|---|
+| `tag` | NIST rule tag to select: `cis_lvl1`, `cis_lvl2`, `800-53r4_low`/`moderate`/`high` |
+| `choices` / `alternatives` | CIS lets you pick one firewall (ufw/nftables/iptables) and one time service (timesyncd/chrony); rules for the alternatives you didn't pick are excluded |
+| `params` | Values for variables the upstream fixes leave empty (`var_x=''`); checks use the same values. Without one, that rule's fix isn't emitted, because running it would write an empty value |
+| `check_only`, `check_only_methods` | Keep these fixes out of `run_script` |
+| `exclude` | Drop rules entirely |
+| `automatic_remediation` | `false` makes everything check-only |
+| `overrides` | Hand-written checks for this profile only; same format as `checks/ubuntu.yml`, and they win |
+| `nist_os_version` | Read the NIST rules for another release (26.04 reads 24.04's) |
+| `sysctl_persist_file` | Persist sysctl fixes in this `sysctl.d` file instead of `/etc/sysctl.conf` |
+| `cis.controls`, `cis.fleet_dir` | CIS numbering source, and the `out/ee/cis/<fleet_dir>/` output |
+
+New OS version: copy a profile and change `id`, `os_version`, the label and
+`policy_prefix`. The NIST repo has Ubuntu 20.04/22.04/24.04 and RHEL 8/9/10.
+RHEL needs an `rpm_packages` variant of the package/gate logic, which isn't written yet.
+
+## How checks are derived
+
+| Translator | From the fix | osquery check |
+|---|---|---|
+| package | `apt-get install/remove -y PKG` | `deb_packages` status |
+| sysctl | `sysctl -w KEY=VAL` | `system_controls` runtime value **and** persisted in `sysctl.conf`/`sysctl.d` with no conflicting value |
+| sshd | sets `Keyword value` in sshd config | `fleetd_sshd_config` effective value (numeric limits checked as 1..N) |
+| kernel_module | `install MOD /bin/false` in modprobe.d | not loaded (`kernel_modules`) + `install`/`blacklist` lines present |
+| mount_option | adds an option to `/etc/fstab` | `mounts` flags (passes when the path isn't a separate mount) |
+| systemd | enable / mask a unit | `systemd_units` active + unit file state |
+| file | `chown`/`chgrp`/`chmod u-…` | `file` uid/gid/mode bits |
+| keyvalue, lineinfile | sets `KEY = VALUE` in a config file | `file_lines` value, numeric comparisons where the setting is a limit |
+| override | `checks/ubuntu.yml` | hand-written |
+
+When a fix only applies if a package is installed (e.g. postfix settings),
+the check passes on hosts without that package, matching the upstream SSG check.
+
+Checks mirror the **NIST fix's** end state, which is sometimes stricter than CIS
+(e.g. NIST's 24.04 fix sets `/etc/shadow` to `0000`; CIS accepts `0640`). Edit
+the override or exclude the rule if you follow CIS literally.
+
+## Testing
+
+`tests/run_container_test.sh <profile-id> [machine]` runs a profile end to end on a
+**disposable** Apple `container` machine with osquery installed:
+
+1. Evaluate every policy.
+2. Run every script.
+3. Evaluate again.
+
+It writes `tests/results/<profile>/TEST-RESULTS.md`.
+Plain osquery lacks fleetd's tables, so the runner creates temp tables with the
+same names from the host's real data (`sshd -G`, file contents) and runs the
+policy SQL unchanged. The script refuses to run on a machine that mounts your
+home directory, because some fixes chmod/chown across every mounted filesystem.
+
+```bash
+tests/setup_container_machine.sh local/ubuntu-machine:latest nist-test
+NIST_REPO=../linux_security tests/run_container_test.sh ubuntu2404-cis-l1 nist-test
+```
+
+Last run (Ubuntu 24.04, CIS L1, 212 policies; see
+[tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md)):
+
+| | Policies |
+|---|---|
+| Passing before remediation | 128 |
+| Passing after running every script | 205 |
+| Fixed by their script | 78 |
+| Query errors | 0 |
+| Script syntax errors (`bash -n`, all 392 scripts, both profiles) | 0 |
+
+The 7 still failing afterwards:
+- **Need a human (no script):** GRUB password, separate `/tmp`, SSH user allow-list.
+- **ufw enabled:** the NIST script enables the unit, but ufw itself must be switched on with `ufw enable` after allow rules exist.
+- **Empty-password PAM fix:** NIST's fix hit a pam-auth-update profile conflict on this image.
+- **timesyncd, AppArmor:** the test machine is a container (timesyncd refuses to start; no AppArmor in the kernel). On real hosts these work.
+
+The 22.04 and 26.04 profiles were generated and checked statically (GitOps
+validator, path cross-check, `bash -n` on every script), but not run end to end;
+the local test image is 24.04.
+
+## Caveats
+
+- `os_ensure_no_shell_for_system_accounts` treats **every UID below 1000** as a
+  system account and sets its shell to `nologin`. In testing it locked out the
+  machine's login user (UID 501). It's check-only for that reason; don't
+  automate it where real users have low UIDs.
+
+- The NIST repo is a work in progress (last commit June 2025). Its CIS tags are the
+  SCAP Security Guide's mapping, not CIS's benchmark text, so don't present the
+  results as an official CIS Benchmark.
+- Policy queries check configuration on disk plus runtime state where osquery can
+  see it. Settings that need a reboot (GRUB/AppArmor kernel arguments) pass once
+  configured, before the reboot.
+- `fleetd_sshd_config` returns nothing on hosts without sshd. SSH checks pass
+  there; that's intentional.

@@ -1,0 +1,351 @@
+# Hand-written osquery checks for NIST rules whose fix scripts don't map to a
+# translator in nist_to_fleet.py (or that have no fix at all).
+#
+# Keys per rule:
+#   query       osquery SQL; a returned row = pass. {param} placeholders come
+#               from the profile's params (so avoid literal braces).
+#   resolution  shown in Fleet next to failing policies.
+#   script      nist (default: use the upstream fix) | none | an inline script.
+#   script_note why there's no script (shown in the coverage report).
+#   gate        false to NOT pass hosts missing the packages the fix is gated on.
+#   skip        reason: don't emit a policy for this rule.
+#
+# Conventions: file_lines is a fleetd table that reads only ONE path constraint
+# and errors on a missing file with '=', so always query it with a single
+# `path LIKE '<path or glob>'`. regex_match uses ECMAScript regex syntax.
+
+# ---- accounts --------------------------------------------------------------
+os_accounts_root_gid_zero:
+  query: SELECT 1 FROM users WHERE username = 'root' AND gid = 0;
+  resolution: "Set root's primary group to GID 0: usermod -g 0 root"
+  script: none
+
+os_accounts_unique_ids:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT uid FROM users GROUP BY uid HAVING count(*) > 1);
+  resolution: Give every account in /etc/passwd a unique UID (usermod -u).
+  script: none
+  script_note: duplicate UIDs need a human to decide which account changes
+
+os_accounts_unique_names:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT username FROM users GROUP BY username HAVING count(*) > 1);
+  resolution: Remove or rename duplicate account names in /etc/passwd.
+  script: none
+  script_note: duplicate names need a human to decide which account changes
+
+os_ensure_groups_unique_ids:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT gid FROM groups GROUP BY gid HAVING count(*) > 1);
+  resolution: Give every group in /etc/group a unique GID (groupmod -g).
+  script: none
+  script_note: duplicate GIDs need a human to decide which group changes
+
+os_ensure_groups_unique_names:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT groupname FROM groups GROUP BY groupname HAVING count(*) > 1);
+  resolution: Remove or rename duplicate group names in /etc/group.
+  script: none
+  script_note: duplicate names need a human to decide which group changes
+
+os_extraneous_passwd_gids:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users WHERE gid NOT IN (SELECT gid FROM groups));
+  resolution: Create the missing groups or change the accounts' primary group so every GID in /etc/passwd exists in /etc/group.
+  script: none
+
+os_accounts_no_uid_except_zero:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users WHERE uid = 0 AND username != 'root');
+  resolution: Remove or re-number any non-root account with UID 0 (the NIST script locks them with passwd -l).
+
+os_accounts_pw_last_change_in_past:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM shadow WHERE last_change > CAST(strftime('%s', 'now') AS INTEGER) / 86400);
+  resolution: Investigate accounts whose last password change is in the future, then force a change with chage -d.
+  script: none
+  script_note: a future change date can indicate tampering; investigate first
+
+os_accounts_password_set_max_life_existing:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM shadow WHERE password_status = 'active'
+    AND (max < 0 OR max > {var_accounts_maximum_age_login_defs}));
+  resolution: "Set a maximum password age on existing accounts: chage -M {var_accounts_maximum_age_login_defs} <user>. Accounts whose password is older than that expire immediately."
+
+os_accounts_pw_no_empty_password:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-%'
+    AND regex_match(line, '^\s*[^#\s].*pam_unix\.so.*\bnullok\b', 0) IS NOT NULL);
+  resolution: Remove the nullok option from pam_unix.so in /etc/pam.d/common-* (the NIST script does this through pam-auth-update).
+
+os_ensure_no_shell_for_system_accounts:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users WHERE uid < 1000
+    AND username NOT IN ('root', 'sync', 'shutdown', 'halt')
+    AND shell NOT IN ('/usr/sbin/nologin', '/sbin/nologin', '/bin/false', '/usr/bin/false'));
+  resolution: "Set system accounts (UID < 1000) to a non-login shell: usermod -s /usr/sbin/nologin <user>"
+
+os_ensure_shadow_group_empty:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/group'
+    AND regex_match(line, '^shadow:[^:]*:[^:]*:.+$', 0) IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM users u JOIN groups g ON u.gid = g.gid WHERE g.groupname = 'shadow');
+  resolution: Remove all members from the shadow group in /etc/group, and make sure no account has shadow as its primary group.
+
+os_ensure_pam_wheel_empty:
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/group'
+    AND regex_match(line, '^{var_pam_wheel_group_for_su}:[^:]*:[^:]*:$', 0) IS NOT NULL;
+  resolution: "Create an empty group for su access: groupadd {var_pam_wheel_group_for_su} (and keep it empty)."
+
+os_ensure_su_uses_pam_wheel:
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/su'
+    AND regex_match(line, '^\s*auth\s+required\s+pam_wheel\.so\s', 0) IS NOT NULL
+    AND regex_match(line, '\suse_uid(\s|$)', 0) IS NOT NULL
+    AND regex_match(line, '\sgroup={var_pam_wheel_group_for_su}(\s|$)', 0) IS NOT NULL;
+  resolution: "Add 'auth required pam_wheel.so use_uid group={var_pam_wheel_group_for_su}' to /etc/pam.d/su. Only members of that group can then use su."
+
+pwpolicy_limited_pw_reuse:
+  query: >-
+    SELECT 1 FROM (SELECT regex_match(line, '\bremember=([0-9]+)', 1) AS v FROM file_lines
+    WHERE path LIKE '/etc/pam.d/common-password'
+    AND regex_match(line, '^\s*password\s+\S+\s+pam_(pwhistory|unix)\.so\s', 0) IS NOT NULL)
+    WHERE CAST(v AS INTEGER) >= {var_password_pam_remember};
+  resolution: Remember at least {var_password_pam_remember} previous passwords (pam_pwhistory.so remember={var_password_pam_remember} in /etc/pam.d/common-password).
+
+os_accounts_etc_umask_bashrc:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^[^#]*\bumask\s+([0-7]+)', 1) AS v
+    FROM file_lines WHERE path LIKE '/etc/bash.bashrc') WHERE v IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^[^#]*\bumask\s+([0-7]+)', 1) AS v
+    FROM file_lines WHERE path LIKE '/etc/bash.bashrc') WHERE v IS NOT NULL
+    AND NOT ((CAST(substr(v, -2, 1) AS INTEGER) & 2) = 2 AND (CAST(substr(v, -1, 1) AS INTEGER) & 7) = 7));
+  resolution: Set 'umask {var_accounts_user_umask}' (or stricter) in /etc/bash.bashrc.
+
+os_accounts_etc_umask_profile:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^[^#]*\bumask\s+([0-7]+)', 1) AS v
+    FROM file_lines WHERE path LIKE '/etc/profile') WHERE v IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM (
+      SELECT regex_match(line, '^[^#]*\bumask\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile'
+      UNION ALL
+      SELECT regex_match(line, '^[^#]*\bumask\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh')
+    WHERE v IS NOT NULL
+    AND NOT ((CAST(substr(v, -2, 1) AS INTEGER) & 2) = 2 AND (CAST(substr(v, -1, 1) AS INTEGER) & 7) = 7));
+  resolution: Set 'umask {var_accounts_user_umask}' (or stricter) in /etc/profile and remove weaker umask lines from /etc/profile.d/*.sh.
+
+# ---- home directories (interactive users: UID >= 1000) -----------------------
+os_accounts_interactive_home_dir_exists:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u LEFT JOIN file f ON f.path = u.directory
+    WHERE u.uid >= 1000 AND u.uid != 65534 AND f.path IS NULL);
+  resolution: Create missing home directories for interactive users (mkhomedir_helper <user> 0077).
+
+os_accounts_homedirs_user_ownership:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory
+    WHERE u.uid >= 1000 AND u.uid != 65534 AND u.directory != '/' AND f.uid != u.uid);
+  resolution: Make each interactive user own their home directory (chown <user> <home>).
+
+os_accounts_homedirs_group_ownership:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory
+    WHERE u.uid >= 1000 AND u.uid != 65534 AND u.directory != '/' AND f.gid != u.gid);
+  resolution: Set each interactive user's home directory group to their primary group (chgrp <group> <home>).
+
+os_accounts_homedirs_permissions:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory
+    WHERE u.uid >= 1000 AND u.uid != 65534 AND u.directory != '/' AND f.type = 'directory'
+    AND NOT (CAST(substr(f.mode, 1, 1) AS INTEGER) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 2) = 0
+    AND CAST(substr(f.mode, 4, 1) AS INTEGER) = 0));
+  resolution: Set interactive users' home directories to mode 0750 or stricter (chmod u-s,g-w-s,o=- <home>).
+
+os_accounts_dot_user_ownership:
+  skip: needs a per-user glob over hidden files in every home directory; osquery's file table can't take a LIKE pattern built from another table's column
+
+os_accounts_dot_group_ownership:
+  skip: needs a per-user glob over hidden files in every home directory; osquery's file table can't take a LIKE pattern built from another table's column
+
+os_no_forward_files:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory || '/.forward'
+    WHERE u.directory != '');
+  resolution: Delete .forward files from users' home directories.
+  script: none
+  script_note: deleting user files is left to an administrator
+
+os_no_netrc_files:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory || '/.netrc'
+    WHERE u.directory != '');
+  resolution: Delete .netrc files (they can hold plain-text credentials) from users' home directories.
+  script: none
+  script_note: deleting user files is left to an administrator
+
+os_no_rsh_trust_files:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory || '/.rhosts'
+    WHERE u.directory != '') AND NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/hosts.equiv');
+  resolution: Delete .rhosts files and /etc/hosts.equiv.
+
+os_accounts_root_path_no_write:
+  skip: root's PATH is a property of its login environment, which osquery can't read
+
+# ---- files -------------------------------------------------------------------
+ssh_file_permissions_sshd_private_key:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path LIKE '/etc/ssh/%_key' AND type = 'regular'
+    AND uid = 0 AND gid = 0 AND NOT (CAST(substr(mode, 1, 1) AS INTEGER) = 0
+    AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND substr(mode, 3, 2) = '00'));
+  resolution: "Set SSH host private keys owned by root:root to mode 0600: chmod 0600 /etc/ssh/*_key"
+
+os_file_permissions_unauthorized_world_writable:
+  skip: needs a full filesystem walk, which is too expensive for a recurring osquery policy; run the NIST script or a find(1) audit instead
+
+os_file_permissions_ungroupowned:
+  skip: needs a full filesystem walk, which is too expensive for a recurring osquery policy
+
+os_no_files_unowned_by_user:
+  skip: needs a full filesystem walk, which is too expensive for a recurring osquery policy
+
+os_partition_tmp_ensure:
+  query: SELECT 1 FROM mounts WHERE path = '/tmp';
+  resolution: Mount /tmp as a separate filesystem (for example enable tmp.mount, or add a tmpfs entry to /etc/fstab).
+  script: none
+  script_note: partitioning is a build-time decision
+
+os_disable_users_coredumps:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/limits.conf'
+    AND regex_match(line, '^\s*\*\s+hard\s+core\s+0\s*$', 0) IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/limits.d/%.conf'
+    AND regex_match(line, '^\s*\*\s+hard\s+core\s+', 0) IS NOT NULL
+    AND regex_match(line, '^\s*\*\s+hard\s+core\s+0\s*$', 0) IS NULL);
+  resolution: "Add '* hard core 0' to /etc/security/limits.conf and remove other '* hard core' lines from /etc/security/limits.d/."
+
+# ---- services ------------------------------------------------------------------
+services_has_nonlocal_mta:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM listening_ports WHERE port = 25 AND protocol = 6
+    AND address NOT IN ('127.0.0.1', '::1') AND address NOT LIKE '127.%');
+  resolution: Configure the mail server to listen on loopback only (for postfix, inet_interfaces = loopback-only).
+  script: none
+
+services_rsyslog_filecreatemode:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+      SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.conf'
+      UNION ALL
+      SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.d/%.conf')
+    WHERE v IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM (
+      SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.conf'
+      UNION ALL
+      SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.d/%.conf')
+    WHERE v IS NOT NULL AND NOT ((CAST(substr(v, -3, 1) AS INTEGER) & 1) = 0
+      AND (CAST(substr(v, -2, 1) AS INTEGER) & 3) = 0 AND CAST(substr(v, -1, 1) AS INTEGER) = 0));
+  resolution: "Set '$FileCreateMode 0640' (or stricter) for rsyslog and restart rsyslog."
+
+os_aide_build_db:
+  query: SELECT 1 FROM file WHERE path = '/var/lib/aide/aide.db' AND size > 0;
+  resolution: Initialise the AIDE database (aideinit -y -f). This can take longer than Fleet's script timeout on large hosts.
+
+os_all_apparmor_profiles_in_enforce_complain_mode:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM apparmor_profiles)
+    AND NOT EXISTS (SELECT 1 FROM apparmor_profiles WHERE mode NOT IN ('enforce', 'complain'));
+  resolution: Load all AppArmor profiles in enforce or complain mode (aa-enforce / aa-complain /etc/apparmor.d/*).
+
+os_grub2_enable_apparmor:
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/grub'
+    AND regex_match(line, '^\s*GRUB_CMDLINE_LINUX=.*\bapparmor=1\b', 0) IS NOT NULL
+    AND regex_match(line, '\bsecurity=apparmor\b', 0) IS NOT NULL;
+  resolution: Add apparmor=1 security=apparmor to GRUB_CMDLINE_LINUX in /etc/default/grub, run update-grub, and reboot.
+
+os_grub2_password:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/boot/grub/grub.cfg'
+    AND regex_match(line, '^\s*set\s+superusers=', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/boot/grub/grub.cfg'
+    AND regex_match(line, '^\s*password_pbkdf2\s', 0) IS NOT NULL);
+  resolution: Set a GRUB superuser and password_pbkdf2 hash (grub-mkpasswd-pbkdf2) in /etc/grub.d/, then run update-grub.
+  script: none
+  script_note: needs a secret; set it from your build or config management
+
+os_grub2_uefi_password:
+  skip: covered by os_grub2_password on Ubuntu (the same /boot/grub/grub.cfg is used on UEFI hosts)
+
+os_gnome_screenlock_enabled:
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%'
+    AND regex_match(line, '^\s*lock-enabled\s*=\s*true\s*$', 0) IS NOT NULL;
+  resolution: Set lock-enabled=true under [org/gnome/desktop/screensaver] in /etc/dconf/db/local.d/ and run dconf update.
+
+# ---- sudo ------------------------------------------------------------------------
+os_sudo_pty_ensure:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+    WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?use_pty(\s|,|$)', 0) IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+    WHERE regex_match(line, '^\s*Defaults.*!use_pty', 0) IS NOT NULL);
+  resolution: Add 'Defaults use_pty' to /etc/sudoers with visudo.
+
+os_sudo_custom_logfile_used:
+  query: >-
+    SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+    WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?logfile\s*=\s*"?/', 0) IS NOT NULL;
+  resolution: Add 'Defaults logfile={var_sudo_logfile}' to /etc/sudoers with visudo.
+
+# ---- SSH -----------------------------------------------------------------------------
+ssh_sshd_use_strong_kex:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms'
+    AND (value LIKE '%diffie-hellman-group1-sha1%' OR value LIKE '%diffie-hellman-group14-sha1%'
+    OR value LIKE '%diffie-hellman-group-exchange-sha1%'));
+  resolution: Restrict KexAlgorithms in sshd_config to strong algorithms (no SHA-1 Diffie-Hellman groups).
+
+ssh_sshd_limit_user_access:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'openssh-server' AND status = 'install ok installed')
+    OR EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword IN ('allowusers', 'allowgroups', 'denyusers', 'denygroups'));
+  resolution: Restrict SSH logins with AllowUsers, AllowGroups, DenyUsers or DenyGroups in sshd_config.
+  script: none
+  script_note: which users may log in is an organisational decision
+
+# ---- network / firewall ------------------------------------------------------------------
+networking_service_ufw_enabled:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id = 'ufw.service' AND active_state = 'active'
+    AND unit_file_state = 'enabled')
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/ufw.conf'
+    AND regex_match(line, '^\s*ENABLED\s*=\s*yes\s*$', 0) IS NOT NULL);
+  resolution: "Allow the inbound traffic you need first (for example ufw allow OpenSSH), then run ufw --force enable. The NIST script only enables the systemd unit; ufw itself also has to be switched on."
+
+networking_set_ufw_loopback_traffic:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/user.rules'
+    AND regex_match(line, '^-A ufw-user-input -i lo -j ACCEPT', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/user.rules'
+    AND regex_match(line, '^-A ufw-user-output -o lo -j ACCEPT', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/user.rules'
+    AND regex_match(line, '^-A ufw-user-input -s 127\.0\.0\.0/8 -j DROP', 0) IS NOT NULL);
+  resolution: "Run: ufw allow in on lo; ufw allow out on lo; ufw deny in from 127.0.0.0/8; ufw deny in from ::1"
+
+networking_set_ufw_default_rule:
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/ufw'
+    AND regex_match(line, '^\s*DEFAULT_INPUT_POLICY\s*=\s*"(DROP|REJECT)"', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/ufw'
+    AND regex_match(line, '^\s*DEFAULT_FORWARD_POLICY\s*=\s*"(DROP|REJECT)"', 0) IS NOT NULL);
+  resolution: "Default-deny inbound and routed traffic: ufw default deny incoming; ufw default deny routed. Decide on an outbound policy for your environment."
+  script: none
+  script_note: default-deny needs allow rules for required services first, or hosts become unreachable
+
+networking_wireless_disable_interfaces:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM interface_details d
+    JOIN file f ON f.path = '/sys/class/net/' || d.interface || '/wireless'
+    WHERE (d.flags & 1) = 1);
+  resolution: Bring wireless interfaces down and block their drivers in /etc/modprobe.d/.

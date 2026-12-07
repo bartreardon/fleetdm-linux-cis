@@ -1,0 +1,15 @@
+# NIST rule id -> SCAP Security Guide rule id, for rules whose SSG id can't be
+# found by name, fix script or title (see README.md).
+os_accounts_pw_no_empty_password: no_empty_passwords_unix
+os_ensure_pam_wheel_empty: ensure_pam_wheel_group_empty
+pwpolicy_pw_dictionary_words_prevent: accounts_password_pam_dictcheck
+pwpolicy_pw_difok_set: accounts_password_pam_difok
+pwpolicy_pwquality_enforcing: accounts_password_pam_enforcing
+pwpolicy_pwquality_installed: package_pam_pwquality_installed
+os_accounts_unique_ids: account_unique_id
+os_accounts_unique_names: account_unique_name
+os_ensure_groups_unique_ids: group_unique_id
+os_ensure_groups_unique_names: group_unique_name
+os_extraneous_passwd_gids: gid_passwd_group_same
+os_partition_tmp_ensure: partition_for_tmp
+os_accounts_pw_last_change_in_past: accounts_password_last_change_is_in_past

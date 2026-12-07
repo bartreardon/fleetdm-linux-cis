@@ -1,0 +1,5 @@
+- name: Ubuntu 26.04
+  description: Hosts running Ubuntu 26.04 (scopes the NIST Ubuntu 26.04 policies)
+  query: SELECT 1 FROM os_version WHERE name = 'Ubuntu' AND major = 26 AND minor = 4;
+  label_membership_type: dynamic
+  platform: ubuntu

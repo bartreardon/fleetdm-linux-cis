@@ -1,0 +1,162 @@
+# Profile: which NIST rules to turn into Fleet policies, and with what values.
+id: ubuntu2204-cis-l1
+name: NIST SCP Linux - Ubuntu 22.04 - CIS Level 1 (server and workstation)
+os_family: ubuntu
+os_version: "2204"
+tag: cis_lvl1                     # NIST rule tag: cis_lvl1, cis_lvl2, 800-53r4_low/moderate/high
+policy_prefix: "NIST Ubuntu 22.04 L1"
+example_fleet_name: Linux servers
+
+# false = every policy is check-only (no run_script). Start here for a first
+# rollout, look at the results, then switch it on.
+automatic_remediation: true
+
+# CIS numbering (cis/README.md) and the extra output in the layout of Fleet's
+# own CIS benchmarks: out/ee/cis/<fleet_dir>/
+cis:
+  controls: cis/cis_ubuntu2204.yml
+  fleet_dir: ubuntu-22.04
+
+label:
+  name: Ubuntu 22.04
+  platform: ubuntu
+  description: Hosts running Ubuntu 22.04 (scopes the NIST Ubuntu 22.04 policies)
+  query: SELECT 1 FROM os_version WHERE name = 'Ubuntu' AND major = 22 AND minor = 4;
+
+# CIS lets you pick one firewall and one time-sync service. Rules that belong
+# to the alternatives you didn't pick are excluded.
+choices:
+  firewall: ufw          # ufw | nftables | iptables
+  time_sync: timesyncd   # timesyncd | chrony
+
+alternatives:
+  firewall:
+    ufw:
+      - networking_package_ufw_installed
+      - networking_service_ufw_enabled
+      - networking_set_ufw_loopback_traffic
+      - networking_set_ufw_default_rule
+      - networking_package_iptables_persistent_removed
+      - networking_service_nftables_disabled
+    nftables:
+      - networking_package_nftables_installed
+      - networking_service_nftables_enabled
+      - networking_set_nftables_base_chain
+      - networking_set_nftables_loopback_traffic
+      - networking_set_nftables_table
+      - networking_nftables_ensure_default_deny_policy
+      - networking_package_ufw_removed
+    iptables:
+      - networking_package_iptables_installed
+      - networking_package_iptables_persistent_installed
+      - networking_set_iptables_default_rule
+      - networking_set_ip6tables_default_rule
+      - networking_set_loopback_traffic
+      - networking_set_ipv6_loopback_traffic
+      - networking_package_ufw_removed
+      - networking_service_nftables_disabled
+  time_sync:
+    timesyncd:
+      - services_service_timesyncd_enabled
+    chrony:
+      - services_package_chrony_installed
+      - services_service_chronyd_enabled
+      - services_chronyd_run_as_chrony_user
+
+# Values for variables the upstream fixes leave empty (var_x=''). Checks use
+# the same values. Numbers follow the CIS Ubuntu 22.04 benchmark.
+params:
+  var_accounts_maximum_age_login_defs: 365
+  var_accounts_password_warn_age_login_defs: 7
+  var_account_disable_post_pw_expiration: 30
+  var_accounts_user_umask: "027"
+  var_password_pam_minlen: 14
+  var_password_pam_minclass: 4
+  var_password_pam_dcredit: -1
+  var_password_pam_ucredit: -1
+  var_password_pam_lcredit: -1
+  var_password_pam_ocredit: -1
+  var_password_pam_difok: 2
+  var_password_pam_dictcheck: 1
+  var_password_pam_enforcing: 1
+  var_password_pam_remember: 24
+  var_pam_wheel_group_for_su: sugroup
+  var_sudo_logfile: /var/log/sudo.log
+  var_apparmor_mode: complain
+  var_postfix_inet_interfaces: loopback-only
+  sshd_idle_timeout_value: 300          # ClientAliveInterval
+  var_sshd_set_keepalive: 3             # ClientAliveCountMax
+  var_sshd_set_login_grace_time: 60
+  sshd_max_auth_tries_value: 4
+  var_sshd_max_sessions: 10
+  var_sshd_set_maxstartups: "10:30:60"
+  sshd_strong_kex: "sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512"
+  # kernel network parameters
+  sysctl_net_ipv4_conf_all_accept_redirects_value: 0
+  sysctl_net_ipv4_conf_all_accept_source_route_value: 0
+  sysctl_net_ipv4_conf_all_log_martians_value: 1
+  sysctl_net_ipv4_conf_all_rp_filter_value: 1
+  sysctl_net_ipv4_conf_all_secure_redirects_value: 0
+  sysctl_net_ipv4_conf_default_accept_redirects_value: 0
+  sysctl_net_ipv4_conf_default_accept_source_route_value: 0
+  sysctl_net_ipv4_conf_default_log_martians_value: 1
+  sysctl_net_ipv4_conf_default_secure_redirects_value: 0
+  sysctl_net_ipv4_icmp_echo_ignore_broadcasts_value: 1
+  sysctl_net_ipv4_icmp_ignore_bogus_error_responses_value: 1
+  sysctl_net_ipv4_tcp_syncookies_value: 1
+  sysctl_net_ipv6_conf_all_accept_ra_value: 0
+  sysctl_net_ipv6_conf_all_accept_redirects_value: 0
+  sysctl_net_ipv6_conf_all_accept_source_route_value: 0
+  sysctl_net_ipv6_conf_all_forwarding_value: 0
+  sysctl_net_ipv6_conf_default_accept_ra_value: 0
+  sysctl_net_ipv6_conf_default_accept_redirects_value: 0
+  sysctl_net_ipv6_conf_default_accept_source_route_value: 0
+
+# Rules to drop entirely.
+exclude: []
+
+# Remediations that are emitted as scripts but NOT wired to run_script,
+# because running them unattended can break hosts (lock out users, remove
+# software in use, change mounts or the firewall). Review and run manually,
+# or move them to auto once tested on your fleet.
+check_only_methods:
+  - mount_option        # remounts /tmp, /var/tmp, /dev/shm with noexec etc.
+check_only:
+  - services_package_rsync_removed
+  - services_package_cups_removed
+  - services_package_avahi_removed
+  - services_service_avahi_daemon_disabled
+  - services_service_cups_disabled
+  - services_package_openldap_clients_removed
+  - services_package_nfs_kernel_server_removed
+  - services_package_httpd_removed
+  - services_package_nginx_removed
+  - services_package_samba_removed
+  - services_package_bind_removed
+  - services_package_dhcp_removed
+  - services_package_dovecot_removed
+  - services_package_squid_removed
+  - services_package_net_snmp_removed
+  - services_package_openldap_servers_removed
+  - services_package_rpcbind_removed
+  - services_package_vsftpd_removed
+  - os_kernel_module_usb_storage_disabled
+  - networking_wireless_disable_interfaces
+  - networking_service_ufw_enabled
+  - os_accounts_password_set_max_life_existing
+  - os_accounts_no_uid_except_zero
+  - os_ensure_no_shell_for_system_accounts
+  - os_ensure_su_uses_pam_wheel
+  - os_ensure_pam_wheel_empty
+  - os_accounts_pw_no_empty_password
+  - os_all_apparmor_profiles_in_enforce_complain_mode
+  - os_grub2_enable_apparmor
+  - os_aide_build_db
+  - ssh_sshd_disable_root_login
+  - os_accounts_homedirs_permissions
+  - os_accounts_homedirs_user_ownership
+  - os_accounts_homedirs_group_ownership
+  - os_accounts_dot_user_ownership
+  - os_accounts_dot_group_ownership
+  - os_accounts_interactive_home_dir_exists
+  - services_postfix_network_listening_disabled
