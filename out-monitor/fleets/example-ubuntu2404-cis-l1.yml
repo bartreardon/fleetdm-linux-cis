@@ -1,0 +1,15 @@
+# Example fleet file. Merge the policies/reports/controls.scripts entries into your
+# real fleet file - applying this file as-is replaces that fleet's other settings.
+# Policy automations (run_script) need Fleet Premium and only work in fleet files.
+name: Linux servers
+policies:
+- paths: ../platforms/linux/policies/nist-ubuntu2404-cis-l1/networking/*.yml
+- paths: ../platforms/linux/policies/nist-ubuntu2404-cis-l1/os/*.yml
+- paths: ../platforms/linux/policies/nist-ubuntu2404-cis-l1/pwpolicy/*.yml
+- paths: ../platforms/linux/policies/nist-ubuntu2404-cis-l1/services/*.yml
+- paths: ../platforms/linux/policies/nist-ubuntu2404-cis-l1/ssh/*.yml
+reports:
+- path: ../platforms/linux/reports/nist-linux-evidence.yml
+controls:
+  scripts:
+  - paths: ../platforms/linux/scripts/nist-ubuntu2404-cis-l1/*.sh

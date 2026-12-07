@@ -25,6 +25,7 @@ out/
   fleets/example-ubuntu2204-cis-l1.yml                    # how to wire it into a fleet
   COVERAGE-ubuntu2204-cis-l1.md                           # every rule: status, CIS number, reason
   ee/cis/ubuntu-22.04/                                    # same checks in Fleet's own CIS layout (below)
+out-monitor/                                              # same as out/, but every policy check-only
 ```
 
 | Profile | Rules | Auto-remediate | Check-only | Skipped | Excluded by choice |
@@ -130,11 +131,22 @@ To generate all three: `--profile profiles/ubuntu2204-cis-l1.yml --profile profi
 
 ## Rolling out safely
 
-1. Set `automatic_remediation: false` in the profile. Every policy becomes
-   check-only. Apply this to the real fleet to see where you stand.
-2. Turn it on for a pilot fleet of disposable hosts, and watch script results in Fleet.
+1. **Monitor mode.** Apply `out-monitor/` first. It's generated with `--monitor`:
+   every policy is check-only (no `run_script`), whatever the profiles say, and the
+   scripts are still in the fleet's script library for a manual run from a host's
+   Scripts tab. Policy names are the same as in `out/`, so switching a fleet over
+   later keeps each policy's pass/fail history.
+   ```bash
+   python3 nist_to_fleet.py --nist-repo ../linux_security --monitor \
+     --profile profiles/ubuntu2404-cis-l1.yml --out out-monitor/
+   ```
+   To make one profile permanently check-only instead, set `automatic_remediation: false` in it.
+2. Apply `out/` to a pilot fleet of disposable hosts, and watch script results in Fleet.
 3. Move rules between `check_only` and auto in the profile as you gain confidence,
    then regenerate.
+
+Only change automations through the files: on a GitOps-managed instance, the next
+`fleetctl gitops` run reverts any change made in the Fleet UI.
 
 The SSH scripts are wrapped: they back up `sshd_config` and `sshd_config.d`,
 run `sshd -t`, roll back on failure, then reload sshd.

@@ -1,0 +1,62 @@
+# Evidence reports for the NIST SCP Linux policies. Policies give pass/fail;
+# these record the underlying values once a day so auditors can see what each
+# host actually had. Copied into the output by nist_to_fleet.py.
+- name: NIST Linux evidence - effective sshd settings
+  description: The sshd settings the NIST/CIS SSH rules check, as sshd resolves them (drop-ins, defaults). Requires fleetd.
+  query: >-
+    SELECT keyword, value FROM fleetd_sshd_config WHERE keyword IN ('permitrootlogin', 'passwordauthentication',
+    'permitemptypasswords', 'hostbasedauthentication', 'ignorerhosts', 'permituserenvironment', 'usepam',
+    'loglevel', 'maxauthtries', 'maxsessions', 'maxstartups', 'logingracetime', 'clientaliveinterval',
+    'clientalivecountmax', 'banner', 'kexalgorithms', 'ciphers', 'macs', 'allowusers', 'allowgroups',
+    'denyusers', 'denygroups', 'x11forwarding', 'disableforwarding');
+  platform: linux
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: false
+
+- name: NIST Linux evidence - kernel network and hardening parameters
+  description: Runtime values of the sysctl settings covered by the NIST/CIS kernel parameter rules.
+  query: >-
+    SELECT name, current_value FROM system_controls WHERE name IN ('net.ipv4.ip_forward',
+    'net.ipv4.conf.all.send_redirects', 'net.ipv4.conf.default.send_redirects',
+    'net.ipv4.conf.all.accept_redirects', 'net.ipv4.conf.default.accept_redirects',
+    'net.ipv4.conf.all.secure_redirects', 'net.ipv4.conf.default.secure_redirects',
+    'net.ipv4.conf.all.accept_source_route', 'net.ipv4.conf.default.accept_source_route',
+    'net.ipv4.conf.all.log_martians', 'net.ipv4.conf.default.log_martians', 'net.ipv4.conf.all.rp_filter',
+    'net.ipv4.icmp_echo_ignore_broadcasts', 'net.ipv4.icmp_ignore_bogus_error_responses',
+    'net.ipv4.tcp_syncookies', 'net.ipv6.conf.all.forwarding', 'net.ipv6.conf.all.accept_ra',
+    'net.ipv6.conf.default.accept_ra', 'net.ipv6.conf.all.accept_redirects',
+    'net.ipv6.conf.default.accept_redirects', 'kernel.randomize_va_space', 'fs.suid_dumpable');
+  platform: linux
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: false
+
+- name: NIST Linux evidence - listening network services
+  description: Processes listening on non-loopback addresses (CIS asks that only required services listen).
+  query: >-
+    SELECT DISTINCT p.name AS process, p.path, lp.port, lp.protocol, lp.address
+    FROM listening_ports lp JOIN processes p USING (pid)
+    WHERE lp.address NOT IN ('127.0.0.1', '::1') AND lp.address NOT LIKE '127.%' AND lp.port != 0;
+  platform: linux
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: false
+
+- name: NIST Linux evidence - local accounts and password ageing
+  description: Local accounts with their shell and password ageing settings (password rules, system account shells, UID 0).
+  query: >-
+    SELECT u.username, u.uid, u.gid, u.shell, u.directory, s.password_status, s.last_change, s.max, s.warning,
+    s.inactive FROM users u LEFT JOIN shadow s USING (username);
+  platform: linux
+  interval: 86400
+  observer_can_run: false
+  automations_enabled: false
+
+- name: NIST Linux evidence - SUID and SGID binaries
+  description: SUID/SGID executables in standard binary paths, to review for unexpected privilege escalation paths.
+  query: SELECT path, username, groupname, permissions FROM suid_bin;
+  platform: linux
+  interval: 86400
+  observer_can_run: true
+  automations_enabled: false

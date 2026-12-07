@@ -11,6 +11,8 @@ the coverage report rather than guessed at.
 Usage:
     python3 nist_to_fleet.py --nist-repo ../linux_security \
         --profile profiles/ubuntu2204-cis-l1.yml --out out/
+
+Add --monitor to make every policy check-only (no automatic remediation).
 """
 from __future__ import annotations
 
@@ -841,6 +843,9 @@ def generate(args) -> int:
         status = "auto"
         if not script:
             status = "check_only"
+        elif getattr(args, "monitor", False):
+            status = "check_only"
+            reason = "monitor mode (--monitor): no automatic remediation"
         elif not profile.get("automatic_remediation", True):
             status = "check_only"
             reason = "automatic_remediation is off in the profile"
@@ -853,7 +858,8 @@ def generate(args) -> int:
         for r in results:
             r.cis = cis.lookup(r.rule)
     write_output(Path(args.out), profile, results, meta)
-    if cis and profile.get("cis", {}).get("fleet_dir"):
+    # the ee/cis layout never has run_script, so it's the same in monitor mode
+    if cis and profile.get("cis", {}).get("fleet_dir") and not getattr(args, "monitor", False):
         write_fleet_cis(Path(args.out), profile, results, meta)
     if getattr(args, "manifest_dir", None):
         import json
@@ -1161,10 +1167,14 @@ def main():
     ap.add_argument("--profile", required=True, action="append", help="profile YAML (repeatable)")
     ap.add_argument("--out", required=True, help="output directory (GitOps repo layout)")
     ap.add_argument("--manifest-dir", help="also write a JSON test manifest per profile here")
+    ap.add_argument("--monitor", action="store_true",
+                    help="monitor mode: every policy is check-only (no run_script), whatever the profile says. "
+                         "Policy names are unchanged, so switching a fleet to the remediating set later keeps "
+                         "each policy's history")
     a = ap.parse_args()
     rc = 0
     for p in a.profile:
-        ns = argparse.Namespace(nist_repo=a.nist_repo, profile=p, out=a.out, manifest_dir=a.manifest_dir)
+        ns = argparse.Namespace(nist_repo=a.nist_repo, profile=p, out=a.out, manifest_dir=a.manifest_dir, monitor=a.monitor)
         rc |= generate(ns)
     return rc
 
