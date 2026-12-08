@@ -23,13 +23,15 @@ label:
   description: Hosts running Ubuntu 22.04 (scopes the NIST Ubuntu 22.04 policies)
   query: SELECT 1 FROM os_version WHERE name = 'Ubuntu' AND major = 22 AND minor = 4;
 
-# Pick one firewall and one time-sync service. Rules that belong to the
-# alternatives you didn't pick are excluded. CIS still lets you choose the time
-# service, but its current Ubuntu benchmarks cover ufw only: the nftables and
-# iptables rules are NIST's and have no CIS number.
+# Pick one firewall, one time-sync service and one logging method. Rules that
+# belong to the alternatives you didn't pick are excluded. CIS still lets you
+# choose the time service and (22.04) between rsyslog and journald, but its
+# current Ubuntu benchmarks cover ufw only: the nftables and iptables rules are
+# NIST's and have no CIS number.
 choices:
   firewall: ufw          # ufw | nftables | iptables
   time_sync: timesyncd   # timesyncd | chrony
+  logging: rsyslog       # rsyslog | journald
 
 alternatives:
   firewall:
@@ -64,6 +66,13 @@ alternatives:
       - services_package_chrony_installed
       - services_service_chronyd_enabled
       - services_chronyd_run_as_chrony_user
+  logging:
+    rsyslog:
+      - services_package_rsyslog_installed
+      - services_service_rsyslog_enabled
+      - services_rsyslog_filecreatemode
+      - os_journald_forward_to_syslog
+    journald: []
 
 # Values for variables the upstream fixes leave empty (var_x=''). Checks use
 # the same values. Numbers follow the CIS Ubuntu 22.04 benchmark.

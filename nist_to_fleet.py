@@ -77,6 +77,7 @@ class Rule:
     fix_raw: str  # as stored in the NIST rule (None/'' if absent)
     fix: str = ""  # cleaned + params filled
     unresolved_vars: list = field(default_factory=list)
+    source: str = "nist"  # nist | cis (hand-written check for a CIS recommendation, checks/cis_<os>.yml)
 
 
 @dataclass
@@ -393,26 +394,27 @@ SYSCTL_RE = re.compile(r'/sbin/sysctl -q -n -w ([\w.\-/]+)="([^"]*)"')
 SYSCTL_DIRS = ["/etc/sysctl.conf", "/etc/sysctl.d/%.conf", "/run/sysctl.d/%.conf", "/usr/local/lib/sysctl.d/%.conf"]
 
 
-def t_sysctl(rule, gate, body, ctx):
-    m = SYSCTL_RE.search(body)
-    if not m:
-        return None
-    key, val = m.group(1), resolve_vars(body, m.group(2))
-    if not val or "$" in val:
-        return None
-    runtime = f"SELECT 1 FROM system_controls WHERE name = {q(key)} AND current_value = {q(val)}"
+def sysctl_check(key: str, values: list, persist_file: str | None) -> tuple[str, str]:
+    """Runtime value and persisted value are one of `values`, and no sysctl
+    config file sets the key to anything else."""
+    vals = [str(v) for v in values]
+    if len(vals) == 1:
+        eq, ne = f"= {q(vals[0])}", f"!= {q(vals[0])}"
+    else:
+        lst = ", ".join(q(v) for v in vals)
+        eq, ne = f"IN ({lst})", f"NOT IN ({lst})"
+    runtime = f"SELECT 1 FROM system_controls WHERE name = {q(key)} AND current_value {eq}"
     # persisted: set in some sysctl config file, and never set to anything else.
     # With sysctl_persist_file (Ubuntu 24.10+), systemd no longer reads
     # /etc/sysctl.conf at boot, so a value there doesn't count as persisted
     # (a conflicting value there still fails: `sysctl --system` reads it).
     rx = rf"^\s*{re_lit(key)}\s*=\s*(\S+)"
     every = " UNION ALL ".join(captured(p, rx) for p in SYSCTL_DIRS)
-    persist_file = ctx.get("sysctl_persist_file")
     sources = [p for p in SYSCTL_DIRS if p != "/etc/sysctl.conf"] if persist_file else SYSCTL_DIRS
     persisted = " UNION ALL ".join(captured(p, rx) for p in sources)
     conf = (
-        f"EXISTS (SELECT 1 FROM ({persisted}) WHERE v = {q(val)}) "
-        f"AND NOT EXISTS (SELECT 1 FROM ({every}) WHERE v != {q(val)})"
+        f"EXISTS (SELECT 1 FROM ({persisted}) WHERE v {eq}) "
+        f"AND NOT EXISTS (SELECT 1 FROM ({every}) WHERE v {ne})"
     )
     if key.startswith("net.ipv6."):
         # hosts with IPv6 disabled don't expose net.ipv6.* — not applicable
@@ -422,10 +424,21 @@ def t_sysctl(rule, gate, body, ctx):
         )
     else:
         query = f"SELECT 1 WHERE EXISTS ({runtime}) AND {conf};"
+    val = " or ".join(vals)
     if persist_file:
         return query, (f"Set {key} = {val} at runtime (sysctl -w) and persist it in {persist_file}; "
                        "remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.")
     return query, f"Set {key} = {val} at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf."
+
+
+def t_sysctl(rule, gate, body, ctx):
+    m = SYSCTL_RE.search(body)
+    if not m:
+        return None
+    key, val = m.group(1), resolve_vars(body, m.group(2))
+    if not val or "$" in val:
+        return None
+    return sysctl_check(key, [val], ctx.get("sysctl_persist_file"))
 
 
 SYSCTL_LOOP = "for f in /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do"
@@ -476,22 +489,37 @@ def t_sshd(rule, gate, body, ctx):
 MODPROBE_RE = re.compile(r'echo "install ([\w\-]+) /bin/(?:false|true)" >> /etc/modprobe\.d/')
 
 
-def t_kernel_module(rule, gate, body, ctx):
-    m = MODPROBE_RE.search(body)
-    if not m:
-        return None
-    mod = m.group(1)
+def kmod_check(mod: str, either_sep: bool = False) -> tuple[str, str]:
+    """Module not loaded, and modprobe.d has both `install <mod> /bin/false|true`
+    and `blacklist <mod>`. either_sep: accept '-' or '_' in the name (modprobe does)."""
     loaded_name = mod.replace("-", "_")
+    name = re.sub(r"[-_]", "[-_]", re_lit(mod)) if either_sep else re_lit(mod)
     query = (
         f"SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = {q(loaded_name)}) "
-        f"AND EXISTS ({lines_matching('/etc/modprobe.d/%.conf', rf'^\s*install\s+{re_lit(mod)}\s+/bin/(false|true)\s*$')}) "
-        f"AND EXISTS ({lines_matching('/etc/modprobe.d/%.conf', rf'^\s*blacklist\s+{re_lit(mod)}\s*$')});"
+        f"AND EXISTS ({lines_matching('/etc/modprobe.d/%.conf', rf'^\s*install\s+{name}\s+/bin/(false|true)\s*$')}) "
+        f"AND EXISTS ({lines_matching('/etc/modprobe.d/%.conf', rf'^\s*blacklist\s+{name}\s*$')});"
     )
     return query, f"Add 'install {mod} /bin/false' and 'blacklist {mod}' to /etc/modprobe.d/{mod}.conf and unload the module (modprobe -r {mod})."
 
 
+def t_kernel_module(rule, gate, body, ctx):
+    m = MODPROBE_RE.search(body)
+    if not m:
+        return None
+    return kmod_check(m.group(1))
+
+
 MOUNT_OPT_RE = re.compile(r'sed -E "s/\(rw\|defaults\|seclabel\|(\w+)\)')
 MOUNT_POINT_RE = re.compile(r'printf "\^\[\[:space:\]\]\*\[\^#\]\.\*\[\[:space:\]\]%s\[\[:space:\]\]" "?([/\w]+)"?\)')
+
+
+def mount_check(mp: str, opt: str) -> tuple[str, str]:
+    # Not a separate mount → not applicable (separate-partition rules cover that)
+    query = (
+        f"SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = {q(mp)} "
+        f"AND (',' || flags || ',') NOT LIKE {q('%,' + opt + ',%')});"
+    )
+    return query, f"Add the {opt} option to the {mp} entry in /etc/fstab and remount {mp}."
 
 
 def t_mount_option(rule, gate, body, ctx):
@@ -499,13 +527,7 @@ def t_mount_option(rule, gate, body, ctx):
     p = MOUNT_POINT_RE.search(body)
     if not (o and p):
         return None
-    opt, mp = o.group(1), p.group(1)
-    # Not a separate mount → not applicable (separate-partition rules cover that)
-    query = (
-        f"SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = {q(mp)} "
-        f"AND (',' || flags || ',') NOT LIKE {q('%,' + opt + ',%')});"
-    )
-    return query, f"Add the {opt} option to the {mp} entry in /etc/fstab and remount {mp}."
+    return mount_check(p.group(1), o.group(1))
 
 
 SYSTEMCTL_ENABLE = re.compile(r"\"\$SYSTEMCTL_EXEC\" enable '([\w@\-.]+)'")
@@ -695,11 +717,15 @@ rm -rf "$_nist_bk"
 
 
 def build_script(rule: Rule, body: str, meta: dict, method: str = "") -> str:
+    if rule.source == "cis":
+        src = f"# Source: hand-written for the CIS recommendation in checks/cis_{meta['family']}.yml"
+    else:
+        src = (f"# Source: usnistgov/linux_security@{meta['nist_sha'][:12]} rules/{rule.group}/{rule.id}.yaml "
+               f"({meta['family']} {meta['version']})")
     header = [
         "#!/bin/bash",
         f"# {rule.id}: {rule.title}",
-        f"# Source: usnistgov/linux_security@{meta['nist_sha'][:12]} rules/{rule.group}/{rule.id}.yaml "
-        f"({meta['family']} {meta['version']})",
+        src,
         "# Generated by nist_to_fleet.py from the profile "
         f"{meta['profile_id']} - edit the profile/overrides and regenerate instead of editing this file.",
         "",
@@ -715,12 +741,326 @@ def build_script(rule: Rule, body: str, meta: dict, method: str = "") -> str:
 
 
 # --------------------------------------------------------------------------
+# Hand-written checks for CIS recommendations no NIST rule covers
+# (checks/cis_<os_family>.yml). Each entry is matched to a recommendation by
+# title, so one entry serves every release whose benchmark uses that title.
+# --------------------------------------------------------------------------
+
+CIS_KINDS = ("query", "kernel_module", "sysctl", "mount_option", "file", "not_in_use",
+             "packages_absent", "units_active", "sshd", "dconf")
+CIS_SSHD_DROPIN = "/etc/ssh/sshd_config.d/00-cis-hardening.conf"
+CIS_SYSCTL_FILE = "/etc/sysctl.d/60-cis-hardening.conf"
+
+
+def cis_norm(t: str) -> str:
+    """Same title normalisation as cis/build_controls.py."""
+    t = re.sub(r"\s*\((Automated|Manual)\)?\s*$", "", " ".join(str(t).split())).lower()
+    t = re.sub(r"^ensure permissions on (.*) (?:is|are) configured$", r"ensure access to \1 is configured", t)
+    return re.sub(r"[^a-z0-9-]", "", t)
+
+
+def cis_in_scope(c: dict, level: int) -> bool:
+    return any(lv.startswith("l1") or (level == 2 and lv.startswith("l2")) for lv in c.get("levels") or [])
+
+
+def fill(text: str, params: dict) -> str:
+    """Replace {param} with profile values; leaves other braces (bash ${x}) alone."""
+    return re.sub(r"\{(\w+)\}", lambda m: str(params[m.group(1)]) if m.group(1) in params else m.group(0), str(text))
+
+
+def as_list(v) -> list:
+    return [] if v is None else list(v) if isinstance(v, (list, tuple)) else [v]
+
+
+def sql_in(values) -> str:
+    return ", ".join(q(v) for v in values)
+
+
+def mode_limits(max_mode: str) -> tuple[str, str]:
+    """'0644' -> (SQL condition on file.mode, chmod spec removing everything beyond it)."""
+    m = str(max_mode).zfill(4)
+    sql, spec = [], {"u": "", "g": "", "o": ""}
+    for i, ch in enumerate(m, start=1):
+        dis = 7 & ~int(ch)
+        if dis:
+            sql.append(f"(CAST(substr(mode, {i}, 1) AS INTEGER) & {dis}) = 0")
+        if i == 1:
+            for bit, who, sym in ((4, "u", "s"), (2, "g", "s"), (1, "o", "t")):
+                if dis & bit:
+                    spec[who] += sym
+        else:
+            who = "ugo"[i - 2]
+            spec[who] = "".join(sym for bit, sym in ((4, "r"), (2, "w"), (1, "x")) if dis & bit) + spec[who]
+    chmod = ",".join(f"{w}-{p}" for w, p in spec.items() if p)
+    return " AND ".join(sql) or "1", chmod
+
+
+def file_check(spec: dict) -> tuple[str, str, str]:
+    """Owner, group and maximum mode for files (missing files pass)."""
+    paths = as_list(spec["paths"])
+    owners = as_list(spec.get("owner", "root"))
+    groups = as_list(spec.get("group", "root"))
+    mode = str(spec["mode"])
+    ftype = spec.get("type")
+    where = " OR ".join(f"path LIKE {q(p)}" if "%" in p else f"path = {q(p)}" for p in paths)
+    own = "uid = 0" if owners == ["root"] else f"uid IN (SELECT uid FROM users WHERE username IN ({sql_in(owners)}))"
+    grp = "gid = 0" if groups == ["root"] else f"gid IN (SELECT gid FROM groups WHERE groupname IN ({sql_in(groups)}))"
+    mcond, chmod = mode_limits(mode)
+    tcond = f" AND type = {q(ftype)}" if ftype else ""
+    query = f"SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE ({where}){tcond} AND NOT ({own} AND {grp} AND {mcond}));"
+    test = {"regular": "-f", "directory": "-d"}.get(ftype, "-e")
+    globs = " ".join(p.replace("%", "*") for p in paths)
+    lines = [
+        f"for f in {globs}; do",
+        f'    [ {test} "$f" ] || continue',
+        f'    [ "$(stat -Lc %U "$f")" = {owners[0]} ] || ' + (
+            f'case "$(stat -Lc %U "$f")" in {"|".join(owners)}) ;; *) chown {owners[0]} "$f" ;; esac'
+            if len(owners) > 1 else f'chown {owners[0]} "$f"'),
+        f'    case "$(stat -Lc %G "$f")" in {"|".join(groups)}) ;; *) chgrp {groups[0]} "$f" ;; esac',
+    ]
+    if chmod:
+        lines.append(f'    chmod {chmod} "$f"')
+    lines.append("done")
+    who = "/".join(owners) + ":" + "/".join(groups)
+    res = f"Set {', '.join(p.replace('%', '*') for p in paths)} to {who}, mode {mode} or stricter."
+    return query, res, "\n".join(lines) + "\n"
+
+
+def sysctl_script(key: str, value, persist_file: str | None) -> str:
+    target = persist_file or CIS_SYSCTL_FILE
+    krx = key.replace(".", r"\.")
+    return f'''key="{key}" val="{value}" target="{target}"
+mkdir -p "$(dirname "$target")"; touch "$target"
+# comment the key out of every other sysctl file, so the value in $target is the only one
+for f in /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
+    [ -f "$f" ] || continue
+    [ "$(readlink -f "$f")" = "$(readlink -f "$target")" ] && continue
+    sed -i -E 's|^(\\s*{krx}\\s*=.*)$|# \\1  # set in '"$target"' by nist_to_fleet|' "$f"
+done
+sed -i -E '/^\\s*{krx}\\s*=/d' "$target"
+printf '%s = %s\\n' "$key" "$val" >> "$target"
+if [ -e "/proc/sys/${{key//.//}}" ]; then sysctl -q -w "$key=$val"; fi
+'''
+
+
+def kmod_script(mod: str) -> str:
+    rx = re.sub(r"[-_]", "[-_]", mod)
+    return f'''mkdir -p /etc/modprobe.d
+f=/etc/modprobe.d/{mod}.conf
+grep -Eqs '^\\s*install\\s+{rx}\\s+/bin/(false|true)\\s*$' /etc/modprobe.d/*.conf || echo 'install {mod} /bin/false' >> "$f"
+grep -Eqs '^\\s*blacklist\\s+{rx}\\s*$' /etc/modprobe.d/*.conf || echo 'blacklist {mod}' >> "$f"
+modprobe -r {mod} 2>/dev/null || true
+'''
+
+
+def sshd_script(keyword: str, value: str) -> str:
+    return f'''kw="{keyword}" val="{value}" f="{CIS_SSHD_DROPIN}"
+mkdir -p /etc/ssh/sshd_config.d
+# sshd uses the first value it reads; drop the keyword everywhere, then set it in one drop-in
+sed -i -E "/^\\s*$kw\\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
+printf '%s %s\\n' "$kw" "$val" >> "$f"
+'''
+
+
+def dconf_check(v: dict) -> tuple[str, str, str]:
+    """GNOME settings in a system-wide dconf keyfile (/etc/dconf/db/local.d/) and
+    locked (locks/), so users can't override them. Keyfile lines aren't tied to
+    their [section] here: osquery reads files line by line."""
+    section, name, keys = v["section"].strip("/"), v["file"], v["keys"]
+    match = v.get("match") or {}
+    conds = []
+    for k, val in keys.items():
+        good = match.get(k, re_lit(str(val)))
+        conds.append(f"EXISTS ({lines_matching('/etc/dconf/db/local.d/%', rf'^\s*{re_lit(k)}\s*=\s*{good}\s*$')})")
+        conds.append(
+            f"NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' "
+            f"AND regex_match(line, {q(rf'^\s*{re_lit(k)}\s*=')}, 0) IS NOT NULL "
+            f"AND regex_match(line, {q(rf'^\s*{re_lit(k)}\s*=\s*{good}\s*$')}, 0) IS NULL)")
+        conds.append(f"EXISTS ({lines_matching('/etc/dconf/db/local.d/locks/%', rf'^\s*/{re_lit(section)}/{re_lit(k)}\s*$')})")
+    query = "SELECT 1 WHERE " + " AND ".join(conds) + ";"
+    settings = ", ".join(f"{k}={val}" for k, val in keys.items())
+    res = (f"Set {settings} under [{section}] in /etc/dconf/db/local.d/{name}, lock "
+           f"{', '.join('/' + section + '/' + k for k in keys)} in /etc/dconf/db/local.d/locks/{name}, then run dconf update.")
+    krx = "|".join(re.escape(k) for k in keys)
+    body = "\n".join([f"[{section}]"] + [f"{k}={val}" for k, val in keys.items()])
+    locks = "\n".join(f"/{section}/{k}" for k in keys)
+    script = rf'''kf=/etc/dconf/db/local.d/{name} lk=/etc/dconf/db/local.d/locks/{name}
+mkdir -p /etc/dconf/profile /etc/dconf/db/local.d/locks
+grep -Eqs '^\s*user-db:user' /etc/dconf/profile/user || printf 'user-db:user\n' >> /etc/dconf/profile/user
+grep -Eqs '^\s*system-db:local' /etc/dconf/profile/user || printf 'system-db:local\n' >> /etc/dconf/profile/user
+# comment the keys out of other keyfiles so this one is the only setting
+for f in /etc/dconf/db/*.d/*; do
+    [ -f "$f" ] && [ "$f" != "$kf" ] || continue
+    sed -i -E 's/^\s*({krx})\s*=/# &/' "$f"
+done
+cat > "$kf" <<'NIST_TO_FLEET_EOF'
+{body}
+NIST_TO_FLEET_EOF
+cat > "$lk" <<'NIST_TO_FLEET_EOF'
+{locks}
+NIST_TO_FLEET_EOF
+if command -v dconf >/dev/null; then dconf update; fi
+'''
+    return query, res, script
+
+
+def cis_expand(key: str, e: dict, params: dict, persist_file: str | None) -> dict:
+    """-> {query, resolution, script, note, check_only, method} for one entry."""
+    kinds = [k for k in CIS_KINDS if k in e]
+    if len(kinds) != 1:
+        sys.exit(f"checks: {key}: needs exactly one of {', '.join(CIS_KINDS)} (has {kinds or 'none'})")
+    kind = kinds[0]
+    v = e[kind]
+    params = {**params, **(e.get("params") or {})}  # entry-level values (shared query/script templates)
+    out = {"method": "cis" if kind == "query" else kind, "script": "", "check_only": False, "note": ""}
+    if kind == "query":
+        out["query"], out["resolution"] = v, e.get("resolution", "")
+    elif kind == "kernel_module":
+        out["query"], out["resolution"] = kmod_check(v, either_sep=True)
+        out["script"] = kmod_script(v)
+    elif kind == "sysctl":
+        vals = as_list(v.get("values", v.get("value")))
+        out["query"], out["resolution"] = sysctl_check(v["key"], [fill(x, params) for x in vals], persist_file)
+        out["script"] = sysctl_script(v["key"], fill(vals[0], params), persist_file)
+    elif kind == "mount_option":
+        out["query"], out["resolution"] = mount_check(v["path"], v["option"])
+        out["note"] = "remounting is left to an administrator"
+    elif kind == "file":
+        out["query"], out["resolution"], out["script"] = file_check(v)
+    elif kind == "not_in_use":
+        pkgs, units = as_list(v.get("packages")), as_list(v.get("units"))
+        out["query"] = (
+            f"SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ({sql_in(pkgs)}) AND {INSTALLED}) "
+            f"OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ({sql_in(units)}) "
+            "AND (active_state = 'active' OR unit_file_state = 'enabled'));"
+        )
+        out["resolution"] = (f"Remove {', '.join(pkgs)} (apt purge {' '.join(pkgs)}), or if another package needs it, "
+                             f"stop and mask {', '.join(units)} (systemctl stop ... && systemctl mask ...).")
+        out["script"] = "".join(f"systemctl stop {u} 2>/dev/null || true\nsystemctl mask {u}\n" for u in units)
+        out["check_only"] = True
+        out["note"] = "removing or masking a service can break software that depends on it"
+    elif kind == "packages_absent":
+        pkgs = as_list(v)
+        out["query"] = f"SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ({sql_in(pkgs)}) AND {INSTALLED});"
+        out["resolution"] = f"Remove {', '.join(pkgs)}: apt purge {' '.join(pkgs)}"
+        out["script"] = f"DEBIAN_FRONTEND=noninteractive apt-get remove -y {' '.join(pkgs)}\n"
+        out["check_only"] = True
+        out["note"] = "package removals can break software that depends on them"
+    elif kind == "units_active":
+        units = as_list(v.get("units"))
+        enabled = v.get("enabled", True)
+        cond = "active_state = 'active'" + (" AND unit_file_state = 'enabled'" if enabled else "")
+        out["query"] = "SELECT 1 WHERE " + " AND ".join(
+            f"EXISTS (SELECT 1 FROM systemd_units WHERE id = {q(u)} AND {cond})" for u in units) + ";"
+        if v.get("unless_missing"):
+            out["query"] = wrap_gate(out["query"], as_list(v["unless_missing"]))
+        verb = "Enable and start" if enabled else "Start"
+        out["resolution"] = f"{verb} {', '.join(units)}: systemctl unmask ... && systemctl " + (
+            "enable --now" if enabled else "start") + f" {' '.join(units)}"
+        out["script"] = "".join(f"systemctl unmask {u}\nsystemctl {'enable --now' if enabled else 'start'} {u}\n"
+                                for u in units)
+    elif kind == "dconf":
+        v = {**v, "keys": {k: fill(x, params) for k, x in v["keys"].items()}}
+        out["query"], out["resolution"], out["script"] = dconf_check(v)
+    elif kind == "sshd":
+        val = fill(v["value"], params)
+        out["query"] = sshd_query(v["keyword"], val)
+        out["resolution"] = f"Set '{v['keyword']} {val}' in the effective sshd configuration ({CIS_SSHD_DROPIN}), then reload sshd."
+        out["script"] = sshd_script(v["keyword"], val)
+    # entry-level overrides
+    if "query_override" in e:
+        out["query"] = e["query_override"]
+    if "resolution" in e:
+        out["resolution"] = e["resolution"]
+    if "script" in e:
+        out["script"] = "" if e["script"] == "none" else e["script"]
+        if e["script"] == "none":
+            out["note"] = e.get("script_note", out["note"] or "no automated fix (needs a human decision)")
+    if "script_note" in e:
+        out["note"] = e["script_note"]
+    if "check_only" in e:
+        out["check_only"] = bool(e["check_only"])
+    if e.get("unless_installed"):  # pass when none of these packages is installed
+        out["query"] = wrap_gate(out["query"], as_list(e["unless_installed"]))
+    out["query"] = " ".join(fill(out["query"], params).split())
+    if not out["query"].endswith(";"):
+        out["query"] += ";"
+    out["resolution"] = " ".join(fill(out["resolution"], params).split())
+    out["script"] = fill(out["script"], params)
+    return out
+
+
+def cis_results(profile: dict, params: dict, results: list, meta: dict, args, *, check_only_ids: set,
+                check_only_methods: set, exclude: set, sysctl_persist_file: str | None) -> list:
+    family, version = profile["os_family"], str(profile["os_version"])
+    path = HERE / "checks" / f"cis_{family}.yml"
+    if not path.exists():
+        return []
+    with open(path) as fh:
+        doc = yaml.safe_load(fh) or {}
+    defaults = doc.pop("_defaults", {}) or {}
+    entries = {**doc, **(profile.get("cis_overrides") or {})}
+    params = {**defaults, **params}  # profile values win
+    level = 2 if profile["tag"] == "cis_lvl2" else 1
+    choices = profile.get("choices") or {}
+    covered = {c["id"]: r.rule.id for r in results if r.status in ("auto", "check_only") for c in r.cis}
+    by_title: dict[str, list] = {}
+    for key, e in entries.items():
+        for t in as_list(e.get("titles")):
+            by_title.setdefault(cis_norm(t), []).append((key, e))
+    # entry key -> controls it matches in this benchmark
+    matched: dict[str, tuple[dict, list]] = {}
+    for c in meta["cis"].controls:
+        if c["assessment"] == "Manual" or not cis_in_scope(c, level):
+            continue
+        for key, e in by_title.get(cis_norm(c["title"]), []):
+            if e.get("only") and version not in [str(x) for x in as_list(e["only"])]:
+                continue
+            matched.setdefault(key, (e, []))[1].append(c)
+            break
+    out = []
+    for key, (e, ctls) in matched.items():
+        rule = Rule(id=key, title=ctls[0]["title"], discussion=" ".join(fill(e.get("description", ""), {**params, **(e.get("params") or {})}).split()),
+                    group=e.get("group", "os"), tags=[], refs={}, severity="", fix_raw="", source="cis")
+        mk = lambda status, rule=rule, ctls=ctls, **kw: Result(rule, status, cis=list(ctls), **kw)
+        nist = [covered[c["id"]] for c in ctls if c["id"] in covered]
+        if nist:
+            out.append(mk("excluded", reason=f"covered by NIST rule {nist[0]}"))
+            continue
+        if key in exclude:
+            out.append(mk("excluded", reason="excluded in profile"))
+            continue
+        choice = e.get("choice") or {}
+        bad = [(g, o) for g, o in choice.items() if choices.get(g) != o]
+        if bad:
+            g, o = bad[0]
+            out.append(mk("excluded", reason=f"{g} = {choices.get(g)} (rule belongs to '{o}')"))
+            continue
+        if e.get("skip"):
+            out.append(mk("skipped", method="cis", reason=e["skip"]))
+            continue
+        x = cis_expand(key, e, params, sysctl_persist_file)
+        script = build_script(rule, x["script"], meta) if x["script"] else ""
+        forced = key in check_only_ids or x["method"] in check_only_methods or x["check_only"]
+        status, reason = decide_status(script, x["note"] if not script else "", forced, profile, args)
+        if forced and status == "check_only" and x["note"] and reason.startswith("remediation can disrupt"):
+            reason = x["note"]
+        out.append(mk(status, query=x["query"], method=x["method"], script=script, reason=reason,
+                      resolution=x["resolution"]))
+    return out
+
+
+# --------------------------------------------------------------------------
 # Main generation
 # --------------------------------------------------------------------------
 
 
 def describe(rule: Rule, method: str) -> str:
     parts = [rule.discussion] if rule.discussion else []
+    if rule.source == "cis":
+        parts.append(f"Hand-written check from the CIS benchmark audit (check: {method}); no NIST SCP Linux rule "
+                     "covers this recommendation.")
+        return " ".join(parts)
     nist = (rule.refs.get("nist") or {}).get("800-53r4") or []
     disa = rule.refs.get("disa") or {}
     refs = []
@@ -736,6 +1076,19 @@ def describe(rule: Rule, method: str) -> str:
         parts.append("References: " + "; ".join(refs) + ".")
     parts.append(f"NIST SCP Linux rule {rule.id} (severity: {rule.severity or 'n/a'}; check: {method}).")
     return " ".join(parts)
+
+
+def decide_status(script: str, reason: str, forced_check_only: bool, profile: dict, args) -> tuple[str, str]:
+    """auto (policy + run_script) or check_only, and why."""
+    if not script:
+        return "check_only", reason
+    if getattr(args, "monitor", False):
+        return "check_only", "monitor mode (--monitor): no automatic remediation"
+    if not profile.get("automatic_remediation", True):
+        return "check_only", "automatic_remediation is off in the profile"
+    if forced_check_only:
+        return "check_only", reason or "remediation can disrupt hosts; run the script manually after review"
+    return "auto", reason
 
 
 def generate(args) -> int:
@@ -840,23 +1193,16 @@ def generate(args) -> int:
         else:  # inline custom script
             script = build_script(rule, str(script_mode).format(**params), meta)
 
-        status = "auto"
-        if not script:
-            status = "check_only"
-        elif getattr(args, "monitor", False):
-            status = "check_only"
-            reason = "monitor mode (--monitor): no automatic remediation"
-        elif not profile.get("automatic_remediation", True):
-            status = "check_only"
-            reason = "automatic_remediation is off in the profile"
-        elif rule.id in check_only_ids or method in check_only_methods or (ov or {}).get("check_only"):
-            status = "check_only"
-            reason = reason or "remediation can disrupt hosts; run the script manually after review"
+        forced = rule.id in check_only_ids or method in check_only_methods or bool((ov or {}).get("check_only"))
+        status, reason = decide_status(script, reason, forced, profile, args)
         results.append(Result(rule, status, query=query, method=method, script=script, reason=reason, resolution=resolution))
 
     if cis:
         for r in results:
             r.cis = cis.lookup(r.rule)
+        results += cis_results(profile, params, results, meta, args,
+                               check_only_ids=check_only_ids, check_only_methods=check_only_methods,
+                               exclude=exclude, sysctl_persist_file=sysctl_persist_file)
     write_output(Path(args.out), profile, results, meta)
     # the ee/cis layout never has run_script, so it's the same in monitor mode
     if cis and profile.get("cis", {}).get("fleet_dir") and not getattr(args, "monitor", False):
@@ -931,9 +1277,11 @@ def write_output(out: Path, profile: dict, results: list[Result], meta: dict):
         gdir = pol_root / r.rule.group
         gdir.mkdir(parents=True, exist_ok=True)
         groups.add(r.rule.group)
+        src = (f"checks/cis_{meta['family']}.yml" if r.rule.source == "cis"
+               else f"usnistgov/linux_security@{meta['nist_sha'][:12]}")
         head = (
             f"# {r.rule.id} ({r.status.replace('_', '-')}) - {profile['name']}\n"
-            f"# Generated by nist_to_fleet.py from usnistgov/linux_security@{meta['nist_sha'][:12]}. "
+            f"# Generated by nist_to_fleet.py from {src}. "
             "Do not edit; change the profile/checks and regenerate.\n"
         )
         if "fleetd_sshd_config" in r.query:
@@ -1024,16 +1372,22 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
         texts = list(dict.fromkeys(r.rule.discussion.strip() for r in rs if r.rule.discussion))
         texts = [t for t in texts if not any(t != o and t in o for o in texts)]  # drop near-duplicates
         desc = "\n\n".join(texts)
-        desc += ("\n\n" if desc else "") + "Generated from NIST SCP Linux rule(s): " + ", ".join(
-            f"{r.rule.id} ({r.method})" for r in rs) + "."
+        nist_rs = [r for r in rs if r.rule.source != "cis"]
+        cis_rs = [r for r in rs if r.rule.source == "cis"]
+        if nist_rs:
+            desc += ("\n\n" if desc else "") + "Generated from NIST SCP Linux rule(s): " + ", ".join(
+                f"{r.rule.id} ({r.method})" for r in nist_rs) + "."
+        if cis_rs:
+            desc += ("\n\n" if desc else "") + "Hand-written from the CIS audit: " + ", ".join(
+                f"{r.rule.id} ({r.method})" for r in cis_rs) + f" in checks/cis_{profile['os_family']}.yml."
         resolution = "\n".join(r.resolution or r.rule.title for r in rs)
         scripted = [r for r in rs if r.script]
         if scripted:
-            resolution += f"\n\nScript: test/scripts/CIS_{cid}.sh (the NIST remediation)."
+            resolution += f"\n\nScript: test/scripts/CIS_{cid}.sh (the remediation)."
             body = [
                 "#!/bin/bash",
                 f"# CIS {cid} - {ctl['title']}",
-                "# Applies the NIST SCP Linux remediation so the policy query passes (pass-only).",
+                "# Applies the remediation (NIST SCP Linux, or hand-written) so the policy query passes (pass-only).",
                 f"# Generated by nist_to_fleet.py ({meta['profile_id']}); do not edit.",
             ]
             for r in scripted:
@@ -1063,6 +1417,8 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
     # ---- README
     covered = {i for rs in groups.values() for r in rs for i in (c["id"] for c in r.cis)}
     covered_ssg = {s for rs in groups.values() for r in rs for s in cis.resolved.get(r.rule.id, [])}
+    # a hand-written check is written from the whole CIS audit, so it covers its recommendation fully
+    by_hand = {c["id"] for rs in groups.values() for r in rs if r.rule.source == "cis" for c in r.cis}
     nist_by_cis: dict[str, list[Result]] = {}
     for r in results:
         for c in r.cis:
@@ -1073,7 +1429,7 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
     partial = []
     for c in auto:
         need = [x for x in c.get("rules") or [] if "=" not in x]
-        if c["id"] in covered and need and not set(need) <= covered_ssg:
+        if c["id"] in covered and c["id"] not in by_hand and need and not set(need) <= covered_ssg:
             partial.append((c, [x for x in need if x not in covered_ssg]))
     # recommendations for the firewall / time service you didn't choose
     alt = lambda r: r.status == "excluded" and "rule belongs to" in r.reason
@@ -1084,7 +1440,7 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
     def why(c):
         rs = nist_by_cis.get(c["id"])
         if not rs:
-            return "no NIST rule for it"
+            return "no NIST rule or hand-written check for it"
         return "; ".join(f"`{r.rule.id}` {r.status}: {r.reason or '-'}" for r in rs)
 
     target = profile["label"]["name"]
@@ -1092,10 +1448,10 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
         f"# {target} - CIS benchmark (generated from NIST SCP Linux)", "",
         f"Fleet policies for the **{cis.benchmark}**, Level {level} (server and workstation), in the layout of "
         "Fleet's [CIS benchmarks](https://github.com/fleetdm/fleet/tree/main/ee/cis).", "",
-        "These are generated, not hand-written from the CIS PDF: each check is derived from the "
-        "[NIST SCP Linux](https://github.com/usnistgov/linux_security) remediation for the rule (or a hand-written "
-        f"override). CIS numbers and titles come from the benchmark (`{cfg['controls']}`, see cis/README.md), "
-        "linked to the NIST rules through SCAP Security Guide rule ids. Descriptions are NIST's, not CIS's. "
+        "Each check is derived from the [NIST SCP Linux](https://github.com/usnistgov/linux_security) "
+        "remediation for the rule (or a hand-written override), or, for recommendations no NIST rule covers, "
+        f"hand-written from the CIS audit procedure (`checks/cis_{profile['os_family']}.yml`). CIS numbers and titles come from the benchmark (`{cfg['controls']}`, see cis/README.md), "
+        "linked to the NIST rules through SCAP Security Guide rule ids. Descriptions are NIST's or our own, never CIS's. "
         "Review against the benchmark before treating a pass as CIS compliance.", "",
     ]
     if meta["version"] != meta["target_version"]:
@@ -1120,8 +1476,8 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
     lines += ["", "### Automated recommendations without a policy", ""]
     lines += [f"- **{c['id']}** {c['title']}: {why(c)}" for c in missing] or ["- none"]
     lines += ["", "## Org-decision policies", "",
-              "CIS lets you pick one time-sync service (the profile also picks a firewall; CIS itself now "
-              "covers ufw only). This set uses:", ""]
+              "CIS lets you pick one time-sync service and, in 22.04, rsyslog or journald for logging (the profile "
+              "also picks a firewall; CIS itself now covers ufw only). This set uses:", ""]
     for k, v in (profile.get("choices") or {}).items():
         lines.append(f"- **{k}**: {v} (change `choices.{k}` in the profile and regenerate for another option)")
     if not_chosen:
@@ -1134,9 +1490,9 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
               "- `(Fleetd Required)` policies read the fleetd tables `file_lines` and `fleetd_sshd_config`.",
               "- Policies aren't scoped to an OS version. Apply this file only to a fleet of hosts running "
               f"{target}, or add a label.",
-              "- `test/scripts/CIS_<id>.sh` are pass-only: the NIST remediation. There are no fail scripts. "
+              "- `test/scripts/CIS_<id>.sh` are pass-only: the remediation. There are no fail scripts. "
               "Run them only on disposable machines (see tests/run_container_test.sh in the generator repo).",
-              "- Where several NIST rules map to one recommendation, the policy requires all of them.",
+              "- Where several rules map to one recommendation, the policy requires all of them.",
               ]
     if partial:
         lines += ["", "### Partly covered", "",

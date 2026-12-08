@@ -193,7 +193,7 @@
  },
  {
   "id": "os_all_apparmor_profiles_in_enforce_complain_mode",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "os_disable_users_coredumps",
@@ -565,7 +565,7 @@
  },
  {
   "id": "os_package_apparmor_installed",
-  "result": "pass"
+  "result": "fail"
  },
  {
   "id": "os_partition_tmp_ensure",
@@ -645,7 +645,7 @@
  },
  {
   "id": "pwpolicy_pwquality_installed",
-  "result": "pass"
+  "result": "fail"
  },
  {
   "id": "services_has_nonlocal_mta",
@@ -713,7 +713,7 @@
  },
  {
   "id": "services_package_rsyslog_installed",
-  "result": "pass"
+  "result": "fail"
  },
  {
   "id": "services_package_samba_removed",
@@ -757,7 +757,7 @@
  },
  {
   "id": "services_service_rsyslog_enabled",
-  "result": "pass"
+  "result": "fail"
  },
  {
   "id": "services_service_timesyncd_enabled",
@@ -845,6 +845,386 @@
  },
  {
   "id": "ssh_sshd_use_strong_kex",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_firewire_core",
+  "result": "pass"
+ },
+ {
+  "id": "cis_partition_dev_shm",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_home_nosuid",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_nodev",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_nosuid",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_log_nodev",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_log_nosuid",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_log_noexec",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_log_audit_nodev",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_log_audit_nosuid",
+  "result": "pass"
+ },
+ {
+  "id": "cis_mount_var_log_audit_noexec",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_gpg_key_files",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_trusted_gpg_d",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_auth_conf_d",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_auth_conf_d_files",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_usr_share_keyrings",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_sources_list_d",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apt_sources_list_d_files",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_apparmor_restrict_unprivileged_unconfined",
+  "result": "fail"
+ },
+ {
+  "id": "cis_sysctl_fs_protected_hardlinks",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_kernel_yama_ptrace_scope",
+  "result": "fail"
+ },
+ {
+  "id": "cis_sysctl_kernel_dmesg_restrict",
+  "result": "pass"
+ },
+ {
+  "id": "cis_apport_disabled",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_kernel_kptr_restrict",
+  "result": "pass"
+ },
+ {
+  "id": "cis_coredump_processsizemax",
+  "result": "pass"
+ },
+ {
+  "id": "cis_coredump_storage",
+  "result": "pass"
+ },
+ {
+  "id": "cis_banner_motd",
+  "result": "fail"
+ },
+ {
+  "id": "cis_banner_issue",
+  "result": "pass"
+ },
+ {
+  "id": "cis_banner_issue_net",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_motd",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_motd_file_access",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sshd_banner_file_access",
+  "result": "pass"
+ },
+ {
+  "id": "cis_gdm_banner",
+  "result": "pass"
+ },
+ {
+  "id": "cis_gdm_disable_user_list",
+  "result": "pass"
+ },
+ {
+  "id": "cis_gdm_automount",
+  "result": "pass"
+ },
+ {
+  "id": "cis_gdm_autorun_never",
+  "result": "pass"
+ },
+ {
+  "id": "cis_gdm_xdmcp",
+  "result": "pass"
+ },
+ {
+  "id": "cis_dnsmasq_not_in_use",
+  "result": "pass"
+ },
+ {
+  "id": "cis_nis_server_not_in_use",
+  "result": "pass"
+ },
+ {
+  "id": "cis_telnet_server_not_in_use",
+  "result": "pass"
+ },
+ {
+  "id": "cis_tftp_server_not_in_use",
+  "result": "pass"
+ },
+ {
+  "id": "cis_ftp_client_absent",
+  "result": "pass"
+ },
+ {
+  "id": "cis_timesyncd_timeserver",
+  "result": "fail"
+ },
+ {
+  "id": "cis_timesyncd_active",
+  "result": "fail"
+ },
+ {
+  "id": "cis_cron_yearly",
+  "result": "pass"
+ },
+ {
+  "id": "cis_bluetooth_not_in_use",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_atm",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_can",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_dccp",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_rds",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_sctp",
+  "result": "pass"
+ },
+ {
+  "id": "cis_kmod_tipc",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_all_forwarding",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_default_forwarding",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_default_rp_filter",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sysctl_ipv6_conf_default_forwarding",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sshd_ciphers",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sshd_disable_forwarding",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sshd_gssapi_authentication",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sshd_macs",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sshd_pq_kex",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sudo_no_authenticate_disabled",
+  "result": "pass"
+ },
+ {
+  "id": "cis_sudo_timestamp_timeout",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pkg_libpam_runtime",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pkg_libpam_modules",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pkg_cracklib_runtime",
+  "result": "fail"
+ },
+ {
+  "id": "cis_pam_unix_enabled",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_faillock_enabled",
+  "result": "fail"
+ },
+ {
+  "id": "cis_pam_pwquality_enabled",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_pwhistory_enabled",
+  "result": "pass"
+ },
+ {
+  "id": "cis_faillock_deny",
+  "result": "pass"
+ },
+ {
+  "id": "cis_faillock_unlock_time",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pwquality_maxrepeat",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pwquality_maxsequence",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pwquality_enforce_for_root",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pwhistory_enforce_for_root",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pwhistory_use_authtok",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_unix_no_remember",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_unix_strong_hash",
+  "result": "pass"
+ },
+ {
+  "id": "cis_pam_unix_use_authtok",
+  "result": "pass"
+ },
+ {
+  "id": "cis_login_defs_encrypt_method",
+  "result": "pass"
+ },
+ {
+  "id": "cis_root_only_gid0_group",
+  "result": "pass"
+ },
+ {
+  "id": "cis_root_access_controlled",
+  "result": "pass"
+ },
+ {
+  "id": "cis_root_umask",
+  "result": "pass"
+ },
+ {
+  "id": "cis_nologin_accounts_locked",
+  "result": "pass"
+ },
+ {
+  "id": "cis_shell_tmout",
+  "result": "pass"
+ },
+ {
+  "id": "cis_journald_active",
+  "result": "pass"
+ },
+ {
+  "id": "cis_journal_remote_not_in_use",
+  "result": "pass"
+ },
+ {
+  "id": "cis_rsyslog_no_remote_input",
+  "result": "pass"
+ },
+ {
+  "id": "cis_logfile_access",
+  "result": "fail"
+ },
+ {
+  "id": "cis_aide_regular_check",
+  "result": "pass"
+ },
+ {
+  "id": "cis_etc_shells_access",
+  "result": "pass"
+ },
+ {
+  "id": "cis_opasswd_access",
+  "result": "pass"
+ },
+ {
+  "id": "cis_passwd_shadowed",
+  "result": "pass"
+ },
+ {
+  "id": "cis_shadow_no_empty_password",
   "result": "pass"
  }
 ]

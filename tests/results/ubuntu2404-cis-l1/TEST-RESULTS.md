@@ -2,14 +2,70 @@
 
 | Verdict | Policies |
 |---|---|
-| STILL FAILING after script | 4 |
-| already compliant | 126 |
-| failing (no script) | 3 |
-| fixed by script | 78 |
-| passes | 1 |
+| STILL FAILING after script | 11 |
+| already compliant | 185 |
+| failing (no script) | 7 |
+| fixed by script | 98 |
+| passes | 6 |
 
 | Rule | Status | Check | Before | Script exit | After | Verdict | Note |
 |---|---|---|---|---|---|---|---|
+| `cis_aide_regular_check` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_apport_disabled` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_apt_auth_conf_d` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_apt_auth_conf_d_files` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_apt_gpg_key_files` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_apt_sources_list_d` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_apt_sources_list_d_files` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_apt_trusted_gpg_d` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_apt_usr_share_keyrings` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_coredump_processsizemax` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_coredump_storage` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_cron_yearly` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_etc_shells_access` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_faillock_deny` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_faillock_unlock_time` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_gdm_automount` | auto | dconf | pass | 0 | pass | already compliant |  |
+| `cis_gdm_autorun_never` | auto | dconf | pass | 0 | pass | already compliant |  |
+| `cis_gdm_banner` | auto | dconf | pass | 0 | pass | already compliant |  |
+| `cis_gdm_disable_user_list` | auto | dconf | pass | 0 | pass | already compliant |  |
+| `cis_gdm_xdmcp` | auto | cis | pass | 1 | pass | already compliant |  |
+| `cis_journal_remote_not_in_use` | auto | not_in_use | pass | 0 | pass | already compliant |  |
+| `cis_journald_active` | auto | units_active | pass | 0 | pass | already compliant |  |
+| `cis_kmod_atm` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_kmod_can` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_kmod_dccp` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_kmod_firewire_core` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_kmod_rds` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_kmod_sctp` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_kmod_tipc` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
+| `cis_login_defs_encrypt_method` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_opasswd_access` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_pam_motd_file_access` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_passwd_shadowed` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_pkg_cracklib_runtime` | auto | cis | fail | 100 | fail | STILL FAILING after script | all.deb Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101:  |
+| `cis_pkg_libpam_modules` | auto | cis | pass | 100 | pass | already compliant |  |
+| `cis_pkg_libpam_runtime` | auto | cis | pass | 100 | pass | already compliant |  |
+| `cis_pwquality_enforce_for_root` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_pwquality_maxrepeat` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_pwquality_maxsequence` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_root_umask` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_shell_tmout` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_sshd_banner_file_access` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_sshd_ciphers` | auto | sshd | pass | 0 | pass | already compliant |  |
+| `cis_sshd_disable_forwarding` | auto | sshd | fail | 0 | pass | fixed by script |  |
+| `cis_sshd_gssapi_authentication` | auto | sshd | pass | 0 | pass | already compliant |  |
+| `cis_sshd_macs` | auto | sshd | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_apparmor_restrict_unprivileged_unconfined` | auto | sysctl | fail | 0 | fail | STILL FAILING after script |  |
+| `cis_sysctl_fs_protected_hardlinks` | auto | sysctl | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_ipv4_conf_all_forwarding` | auto | sysctl | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_ipv4_conf_default_forwarding` | auto | sysctl | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_ipv4_conf_default_rp_filter` | auto | sysctl | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_ipv6_conf_default_forwarding` | auto | sysctl | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_kernel_dmesg_restrict` | auto | sysctl | fail | 0 | pass | fixed by script |  |
+| `cis_sysctl_kernel_kptr_restrict` | auto | sysctl | pass | 0 | pass | already compliant |  |
+| `cis_sysctl_kernel_yama_ptrace_scope` | auto | sysctl | fail | 0 | fail | STILL FAILING after script |  |
+| `cis_timesyncd_active` | auto | units_active | fail | 0 | fail | STILL FAILING after script |  |
 | `networking_package_iptables_persistent_removed` | auto | package | pass | 0 | pass | already compliant |  |
 | `networking_package_ufw_installed` | auto | package | fail | 0 | pass | fixed by script |  |
 | `networking_service_nftables_disabled` | auto | systemd | pass | 0 | pass | already compliant |  |
@@ -114,12 +170,12 @@
 | `os_kernel_module_hfsplus_disabled` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
 | `os_kernel_module_jffs2_disabled` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
 | `os_no_rsh_trust_files` | auto | override | pass | 0 | pass | already compliant |  |
-| `os_package_apparmor_installed` | auto | package | fail | 0 | pass | fixed by script |  |
+| `os_package_apparmor_installed` | auto | package | fail | 100 | fail | STILL FAILING after script | m64.deb Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Ne |
 | `os_prelink_disable` | auto | package | pass | 0 | pass | already compliant |  |
 | `os_service_autofs_disabled` | auto | systemd | pass | 0 | pass | already compliant |  |
 | `os_service_cron_enabled` | auto | systemd | fail | 0 | pass | fixed by script |  |
 | `os_sudo_custom_logfile_used` | auto | override | fail | 0 | pass | fixed by script |  |
-| `os_sudo_installed` | auto | package | pass | 0 | pass | already compliant |  |
+| `os_sudo_installed` | auto | package | pass | 100 | pass | already compliant |  |
 | `os_sudo_pty_ensure` | auto | override | pass | 0 | pass | already compliant |  |
 | `os_sysctl_fs_suid_dumpable` | auto | sysctl | fail | 0 | pass | fixed by script |  |
 | `os_sysctl_kernel_randomize_va_space` | auto | sysctl | fail | 0 | pass | fixed by script |  |
@@ -133,15 +189,15 @@
 | `pwpolicy_pw_ocredit_set` | auto | keyvalue | fail | 0 | pass | fixed by script |  |
 | `pwpolicy_pw_ucredit_set` | auto | keyvalue | fail | 0 | pass | fixed by script |  |
 | `pwpolicy_pwquality_enforcing` | auto | keyvalue | fail | 0 | pass | fixed by script |  |
-| `pwpolicy_pwquality_installed` | auto | package | fail | 0 | pass | fixed by script |  |
+| `pwpolicy_pwquality_installed` | auto | package | fail | 100 | fail | STILL FAILING after script | all.deb Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: N |
 | `services_package_nis_removed` | auto | package | pass | 0 | pass | already compliant |  |
 | `services_package_rsh_removed` | auto | package | pass | 0 | pass | already compliant |  |
-| `services_package_rsyslog_installed` | auto | package | fail | 0 | pass | fixed by script |  |
+| `services_package_rsyslog_installed` | auto | package | fail | 100 | fail | STILL FAILING after script | m64.deb Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: N |
 | `services_package_talk_removed` | auto | package | pass | 0 | pass | already compliant |  |
 | `services_package_telnet_removed` | auto | package | pass | 0 | pass | already compliant |  |
 | `services_package_xinetd_removed` | auto | package | pass | 0 | pass | already compliant |  |
-| `services_rsyslog_filecreatemode` | auto | override | fail | 0 | pass | fixed by script |  |
-| `services_service_rsyslog_enabled` | auto | systemd | fail | 0 | pass | fixed by script |  |
+| `services_rsyslog_filecreatemode` | auto | override | fail | 5 | pass | fixed by script |  |
+| `services_service_rsyslog_enabled` | auto | systemd | fail | 1 | fail | STILL FAILING after script | Unit rsyslog.service does not exist, proceeding anyway. Failed to start rsyslog.service: Unit rsyslog.service not found. Failed to enable unit: Unit file rsyslog.service does not exist. |
 | `services_service_timesyncd_enabled` | auto | systemd | fail | 0 | fail | STILL FAILING after script |  |
 | `ssh_disable_host_auth` | auto | sshd | pass | 0 | pass | already compliant |  |
 | `ssh_file_groupowner_sshd_config` | auto | file | pass | 0 | pass | already compliant |  |
@@ -162,6 +218,45 @@
 | `ssh_sshd_set_max_sessions` | auto | sshd | pass | 0 | pass | already compliant |  |
 | `ssh_sshd_set_maxstartups` | auto | sshd | fail | 0 | pass | fixed by script |  |
 | `ssh_sshd_use_strong_kex` | auto | override | pass | 0 | pass | already compliant |  |
+| `cis_banner_issue` | check_only | cis | fail | 0 | pass | fixed by script |  |
+| `cis_banner_issue_net` | check_only | cis | fail | 0 | pass | fixed by script |  |
+| `cis_banner_motd` | check_only | cis | fail | - | fail | failing (no script) |  |
+| `cis_bluetooth_not_in_use` | check_only | not_in_use | pass | 0 | pass | already compliant |  |
+| `cis_dnsmasq_not_in_use` | check_only | not_in_use | pass | 0 | pass | already compliant |  |
+| `cis_ftp_client_absent` | check_only | packages_absent | pass | 0 | pass | already compliant |  |
+| `cis_logfile_access` | check_only | cis | fail | - | fail | failing (no script) |  |
+| `cis_mount_home_nosuid` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_log_audit_nodev` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_log_audit_noexec` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_log_audit_nosuid` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_log_nodev` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_log_noexec` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_log_nosuid` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_nodev` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_mount_var_nosuid` | check_only | mount_option | pass | - | pass | already compliant |  |
+| `cis_nis_server_not_in_use` | check_only | not_in_use | pass | 0 | pass | already compliant |  |
+| `cis_nologin_accounts_locked` | check_only | cis | pass | 0 | pass | already compliant |  |
+| `cis_pam_faillock_enabled` | check_only | cis | fail | - | fail | failing (no script) |  |
+| `cis_pam_motd` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_pam_pwhistory_enabled` | check_only | cis | fail | - | pass | passes |  |
+| `cis_pam_pwquality_enabled` | check_only | cis | fail | - | pass | passes |  |
+| `cis_pam_unix_enabled` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_pam_unix_no_remember` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_pam_unix_strong_hash` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_pam_unix_use_authtok` | check_only | cis | fail | - | pass | passes |  |
+| `cis_partition_dev_shm` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_pwhistory_enforce_for_root` | check_only | cis | fail | - | pass | passes |  |
+| `cis_pwhistory_use_authtok` | check_only | cis | fail | - | pass | passes |  |
+| `cis_root_access_controlled` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_root_only_gid0_group` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_rsyslog_no_remote_input` | check_only | cis | pass | 0 | pass | already compliant |  |
+| `cis_shadow_no_empty_password` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_sshd_pq_kex` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_sudo_no_authenticate_disabled` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_sudo_timestamp_timeout` | check_only | cis | pass | - | pass | already compliant |  |
+| `cis_telnet_server_not_in_use` | check_only | not_in_use | pass | 0 | pass | already compliant |  |
+| `cis_tftp_server_not_in_use` | check_only | not_in_use | pass | 0 | pass | already compliant |  |
+| `cis_timesyncd_timeserver` | check_only | cis | fail | - | fail | failing (no script) |  |
 | `networking_service_ufw_enabled` | check_only | override | pass | 0 | fail | STILL FAILING after script | Synchronizing state of ufw.service with SysV service script with /usr/lib/systemd/systemd-sysv-install. Executing: /usr/lib/systemd/systemd-sysv-install enable ufw |
 | `networking_set_ufw_default_rule` | check_only | override | fail | - | pass | passes |  |
 | `networking_wireless_disable_interfaces` | check_only | override | pass | 0 | pass | already compliant |  |
@@ -177,7 +272,7 @@
 | `os_accounts_unique_ids` | check_only | override | pass | - | pass | already compliant |  |
 | `os_accounts_unique_names` | check_only | override | pass | - | pass | already compliant |  |
 | `os_aide_build_db` | check_only | override | fail | 0 | pass | fixed by script |  |
-| `os_all_apparmor_profiles_in_enforce_complain_mode` | check_only | override | pass | 0 | fail | STILL FAILING after script | 9) ... Processing triggers for man-db (2.12.0-4build2) ... ***WARNING***: This remediation will not downgrade any existing AppArmor profiles. debconf: delaying package configuration, since apt-utils is not installed Cach |
+| `os_all_apparmor_profiles_in_enforce_complain_mode` | check_only | override | pass | 0 | pass | already compliant |  |
 | `os_ensure_groups_unique_ids` | check_only | override | pass | - | pass | already compliant |  |
 | `os_ensure_groups_unique_names` | check_only | override | pass | - | pass | already compliant |  |
 | `os_ensure_no_shell_for_system_accounts` | check_only | override | fail | 0 | pass | fixed by script |  |

@@ -1694,5 +1694,765 @@
   "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms' AND (value LIKE '%diffie-hellman-group1-sha1%' OR value LIKE '%diffie-hellman-group14-sha1%' OR value LIKE '%diffie-hellman-group-exchange-sha1%'));",
   "resolution": "Restrict KexAlgorithms in sshd_config to strong algorithms (no SHA-1 Diffie-Hellman groups).",
   "script": "ssh_sshd_use_strong_kex.sh"
+ },
+ {
+  "id": "cis_kmod_firewire_core",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'firewire_core') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+firewire[-_]core\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+firewire[-_]core\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install firewire-core /bin/false' and 'blacklist firewire-core' to /etc/modprobe.d/firewire-core.conf and unload the module (modprobe -r firewire-core).",
+  "script": "cis_kmod_firewire_core.sh"
+ },
+ {
+  "id": "cis_partition_dev_shm",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM mounts WHERE path = '/dev/shm';",
+  "resolution": "Mount /dev/shm as tmpfs (systemd does this by default; check /etc/fstab for an override).",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_home_nosuid",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/home' AND (',' || flags || ',') NOT LIKE '%,nosuid,%');",
+  "resolution": "Add the nosuid option to the /home entry in /etc/fstab and remount /home.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_nodev",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var' AND (',' || flags || ',') NOT LIKE '%,nodev,%');",
+  "resolution": "Add the nodev option to the /var entry in /etc/fstab and remount /var.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_nosuid",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var' AND (',' || flags || ',') NOT LIKE '%,nosuid,%');",
+  "resolution": "Add the nosuid option to the /var entry in /etc/fstab and remount /var.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_log_nodev",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var/log' AND (',' || flags || ',') NOT LIKE '%,nodev,%');",
+  "resolution": "Add the nodev option to the /var/log entry in /etc/fstab and remount /var/log.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_log_nosuid",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var/log' AND (',' || flags || ',') NOT LIKE '%,nosuid,%');",
+  "resolution": "Add the nosuid option to the /var/log entry in /etc/fstab and remount /var/log.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_log_noexec",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var/log' AND (',' || flags || ',') NOT LIKE '%,noexec,%');",
+  "resolution": "Add the noexec option to the /var/log entry in /etc/fstab and remount /var/log.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_log_audit_nodev",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var/log/audit' AND (',' || flags || ',') NOT LIKE '%,nodev,%');",
+  "resolution": "Add the nodev option to the /var/log/audit entry in /etc/fstab and remount /var/log/audit.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_log_audit_nosuid",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var/log/audit' AND (',' || flags || ',') NOT LIKE '%,nosuid,%');",
+  "resolution": "Add the nosuid option to the /var/log/audit entry in /etc/fstab and remount /var/log/audit.",
+  "script": ""
+ },
+ {
+  "id": "cis_mount_var_log_audit_noexec",
+  "status": "check_only",
+  "method": "mount_option",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM mounts WHERE path = '/var/log/audit' AND (',' || flags || ',') NOT LIKE '%,noexec,%');",
+  "resolution": "Add the noexec option to the /var/log/audit entry in /etc/fstab and remount /var/log/audit.",
+  "script": ""
+ },
+ {
+  "id": "cis_apt_gpg_key_files",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path LIKE '/usr/share/keyrings/%gpg' OR path LIKE '/etc/apt/trusted.gpg.d/%gpg') AND type = 'regular' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 3) = 0));",
+  "resolution": "Set /usr/share/keyrings/*gpg, /etc/apt/trusted.gpg.d/*gpg to root:root, mode 0644 or stricter.",
+  "script": "cis_apt_gpg_key_files.sh"
+ },
+ {
+  "id": "cis_apt_trusted_gpg_d",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/etc/apt/trusted.gpg.d') AND type = 'directory' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 2) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 2) = 0));",
+  "resolution": "Set /etc/apt/trusted.gpg.d to root:root, mode 0755 or stricter.",
+  "script": "cis_apt_trusted_gpg_d.sh"
+ },
+ {
+  "id": "cis_apt_auth_conf_d",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/etc/apt/auth.conf.d') AND type = 'directory' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 2) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 2) = 0));",
+  "resolution": "Set /etc/apt/auth.conf.d to root:root, mode 0755 or stricter.",
+  "script": "cis_apt_auth_conf_d.sh"
+ },
+ {
+  "id": "cis_apt_auth_conf_d_files",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path LIKE '/etc/apt/auth.conf.d/%') AND type = 'regular' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 7) = 0));",
+  "resolution": "Set /etc/apt/auth.conf.d/* to root:root, mode 0640 or stricter.",
+  "script": "cis_apt_auth_conf_d_files.sh"
+ },
+ {
+  "id": "cis_apt_usr_share_keyrings",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/usr/share/keyrings') AND type = 'directory' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 2) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 2) = 0));",
+  "resolution": "Set /usr/share/keyrings to root:root, mode 0755 or stricter.",
+  "script": "cis_apt_usr_share_keyrings.sh"
+ },
+ {
+  "id": "cis_apt_sources_list_d",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/etc/apt/sources.list.d') AND type = 'directory' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 2) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 2) = 0));",
+  "resolution": "Set /etc/apt/sources.list.d to root:root, mode 0755 or stricter.",
+  "script": "cis_apt_sources_list_d.sh"
+ },
+ {
+  "id": "cis_apt_sources_list_d_files",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path LIKE '/etc/apt/sources.list.d/%') AND type = 'regular' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 3) = 0));",
+  "resolution": "Set /etc/apt/sources.list.d/* to root:root, mode 0644 or stricter.",
+  "script": "cis_apt_sources_list_d_files.sh"
+ },
+ {
+  "id": "cis_sysctl_apparmor_restrict_unprivileged_unconfined",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'kernel.apparmor_restrict_unprivileged_unconfined' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.apparmor_restrict_unprivileged_unconfined\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '1');",
+  "resolution": "Set kernel.apparmor_restrict_unprivileged_unconfined = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_apparmor_restrict_unprivileged_unconfined.sh"
+ },
+ {
+  "id": "cis_sysctl_fs_protected_hardlinks",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'fs.protected_hardlinks' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*fs\\.protected_hardlinks\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '1');",
+  "resolution": "Set fs.protected_hardlinks = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_fs_protected_hardlinks.sh"
+ },
+ {
+  "id": "cis_sysctl_kernel_yama_ptrace_scope",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'kernel.yama.ptrace_scope' AND current_value IN ('1', '2', '3')) AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v IN ('1', '2', '3')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.yama\\.ptrace_scope\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v NOT IN ('1', '2', '3'));",
+  "resolution": "Set kernel.yama.ptrace_scope = 1 or 2 or 3 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_kernel_yama_ptrace_scope.sh"
+ },
+ {
+  "id": "cis_sysctl_kernel_dmesg_restrict",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'kernel.dmesg_restrict' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.dmesg_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '1');",
+  "resolution": "Set kernel.dmesg_restrict = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_kernel_dmesg_restrict.sh"
+ },
+ {
+  "id": "cis_apport_disabled",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'apport' AND status = 'install ok installed') OR (NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/apport' AND regex_match(line, '^\\s*enabled\\s*=\\s*[^0\\s]', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM systemd_units WHERE id = 'apport.service' AND active_state = 'active'));",
+  "resolution": "Set enabled=0 in /etc/default/apport, then stop and mask apport.service (or apt purge apport).",
+  "script": "cis_apport_disabled.sh"
+ },
+ {
+  "id": "cis_sysctl_kernel_kptr_restrict",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'kernel.kptr_restrict' AND current_value IN ('1', '2')) AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v IN ('1', '2')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*kernel\\.kptr_restrict\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v NOT IN ('1', '2'));",
+  "resolution": "Set kernel.kptr_restrict = 1 or 2 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_kernel_kptr_restrict.sh"
+ },
+ {
+  "id": "cis_coredump_processsizemax",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'systemd-coredump' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*ProcessSizeMax\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf' UNION ALL SELECT regex_match(line, '^\\s*ProcessSizeMax\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf') WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*ProcessSizeMax\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf' UNION ALL SELECT regex_match(line, '^\\s*ProcessSizeMax\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf') WHERE v IS NOT NULL AND v != '0'));",
+  "resolution": "Set ProcessSizeMax=0 under [Coredump] in /etc/systemd/coredump.conf.d/60-coredump.conf.",
+  "script": "cis_coredump_processsizemax.sh"
+ },
+ {
+  "id": "cis_coredump_storage",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'systemd-coredump' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*Storage\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf' UNION ALL SELECT regex_match(line, '^\\s*Storage\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf') WHERE v = 'none') AND NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*Storage\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf' UNION ALL SELECT regex_match(line, '^\\s*Storage\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf') WHERE v IS NOT NULL AND v != 'none'));",
+  "resolution": "Set Storage=none under [Coredump] in /etc/systemd/coredump.conf.d/60-coredump.conf.",
+  "script": "cis_coredump_storage.sh"
+ },
+ {
+  "id": "cis_banner_motd",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/motd' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/run/motd' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/usr/lib/motd' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/motd.d/%' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/run/motd.d/%' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/usr/lib/motd.d/%' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/update-motd.d/%') WHERE regex_match(line, '(\\\\[mrsv]|\\b[Uu][Bb][Uu][Nn][Tt][Uu]\\b)', 0) IS NOT NULL);",
+  "resolution": "Remove OS details from the motd files, and remove or rewrite the /etc/update-motd.d scripts that print them.",
+  "script": ""
+ },
+ {
+  "id": "cis_banner_issue",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/issue' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/usr/lib/issue.d/%' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/issue.d/%' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/run/issue.d/%') WHERE regex_match(line, '(\\\\[mrsv]|\\b[Uu][Bb][Uu][Nn][Tt][Uu]\\b)', 0) IS NOT NULL);",
+  "resolution": "Replace /etc/issue with your site's warning text, without OS details.",
+  "script": "cis_banner_issue.sh"
+ },
+ {
+  "id": "cis_banner_issue_net",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/issue.net' AND regex_match(line, '(\\\\[mrsv]|\\b[Uu][Bb][Uu][Nn][Tt][Uu]\\b)', 0) IS NOT NULL);",
+  "resolution": "Replace /etc/issue.net with your site's warning text, without OS details.",
+  "script": "cis_banner_issue_net.sh"
+ },
+ {
+  "id": "cis_pam_motd",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE (NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/sshd' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/login' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/su' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/gdm-password') WHERE regex_match(line, '^\\s*session\\s+(required|optional)\\s+pam_motd\\.so\\b.*\\bmotd=/run/motd\\.dynamic\\b', 0) IS NOT NULL) OR NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/run/motd.dynamic' AND regex_match(line, '(\\\\[mrsv]|\\b[Uu][Bb][Uu][Nn][Tt][Uu]\\b)', 0) IS NOT NULL)) AND (NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/sshd' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/login' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/su' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/gdm-password') WHERE regex_match(line, '^\\s*session\\s+(required|optional)\\s+pam_motd\\.so\\b.*\\bmotd=/etc/motd\\b', 0) IS NOT NULL) OR NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/motd' AND regex_match(line, '(\\\\[mrsv]|\\b[Uu][Bb][Uu][Nn][Tt][Uu]\\b)', 0) IS NOT NULL));",
+  "resolution": "Remove motd= from pam_motd lines in /etc/pam.d/, or make sure the files they name show no OS details.",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_motd_file_access",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/run/motd.dynamic' OR path = '/etc/motd' OR path = '/run/motd') AND type = 'regular' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 3) = 0));",
+  "resolution": "Set /run/motd.dynamic, /etc/motd, /run/motd to root:root, mode 0644 or stricter.",
+  "script": "cis_pam_motd_file_access.sh"
+ },
+ {
+  "id": "cis_sshd_banner_file_access",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config s JOIN file f ON f.path = s.value WHERE s.keyword = 'banner' AND NOT (f.uid = 0 AND f.gid = 0 AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(f.mode, 4, 1) AS INTEGER) & 3) = 0));",
+  "resolution": "Run: chown root:root <banner file>; chmod u-x,go-wx <banner file> (the file is sshd -T's banner value).",
+  "script": "cis_sshd_banner_file_access.sh"
+ },
+ {
+  "id": "cis_gdm_banner",
+  "status": "auto",
+  "method": "dconf",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'gdm3' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\\s*banner-message-enable\\s*=\\s*true\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' AND regex_match(line, '^\\s*banner-message-enable\\s*=', 0) IS NOT NULL AND regex_match(line, '^\\s*banner-message-enable\\s*=\\s*true\\s*$', 0) IS NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/locks/%' AND regex_match(line, '^\\s*/org\\/gnome\\/login-screen/banner-message-enable\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\\s*banner-message-text\\s*=\\s*''.+''\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' AND regex_match(line, '^\\s*banner-message-text\\s*=', 0) IS NOT NULL AND regex_match(line, '^\\s*banner-message-text\\s*=\\s*''.+''\\s*$', 0) IS NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/locks/%' AND regex_match(line, '^\\s*/org\\/gnome\\/login-screen/banner-message-text\\s*$', 0) IS NOT NULL));",
+  "resolution": "Set banner-message-enable=true, banner-message-text='Authorized users only. All activity may be monitored and reported.' under [org/gnome/login-screen] in /etc/dconf/db/local.d/60-banner-message, lock /org/gnome/login-screen/banner-message-enable, /org/gnome/login-screen/banner-message-text in /etc/dconf/db/local.d/locks/60-banner-message, then run dconf update.",
+  "script": "cis_gdm_banner.sh"
+ },
+ {
+  "id": "cis_gdm_disable_user_list",
+  "status": "auto",
+  "method": "dconf",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'gdm3' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\\s*disable-user-list\\s*=\\s*true\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' AND regex_match(line, '^\\s*disable-user-list\\s*=', 0) IS NOT NULL AND regex_match(line, '^\\s*disable-user-list\\s*=\\s*true\\s*$', 0) IS NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/locks/%' AND regex_match(line, '^\\s*/org\\/gnome\\/login-screen/disable-user-list\\s*$', 0) IS NOT NULL));",
+  "resolution": "Set disable-user-list=true under [org/gnome/login-screen] in /etc/dconf/db/local.d/60-login-screen, lock /org/gnome/login-screen/disable-user-list in /etc/dconf/db/local.d/locks/60-login-screen, then run dconf update.",
+  "script": "cis_gdm_disable_user_list.sh"
+ },
+ {
+  "id": "cis_gdm_automount",
+  "status": "auto",
+  "method": "dconf",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'gdm3' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\\s*automount\\s*=\\s*false\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' AND regex_match(line, '^\\s*automount\\s*=', 0) IS NOT NULL AND regex_match(line, '^\\s*automount\\s*=\\s*false\\s*$', 0) IS NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/locks/%' AND regex_match(line, '^\\s*/org\\/gnome\\/desktop\\/media-handling/automount\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\\s*automount-open\\s*=\\s*false\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' AND regex_match(line, '^\\s*automount-open\\s*=', 0) IS NOT NULL AND regex_match(line, '^\\s*automount-open\\s*=\\s*false\\s*$', 0) IS NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/locks/%' AND regex_match(line, '^\\s*/org\\/gnome\\/desktop\\/media-handling/automount-open\\s*$', 0) IS NOT NULL));",
+  "resolution": "Set automount=false, automount-open=false under [org/gnome/desktop/media-handling] in /etc/dconf/db/local.d/60-media-automount, lock /org/gnome/desktop/media-handling/automount, /org/gnome/desktop/media-handling/automount-open in /etc/dconf/db/local.d/locks/60-media-automount, then run dconf update.",
+  "script": "cis_gdm_automount.sh"
+ },
+ {
+  "id": "cis_gdm_autorun_never",
+  "status": "auto",
+  "method": "dconf",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'gdm3' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\\s*autorun-never\\s*=\\s*true\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/%.d/%' AND regex_match(line, '^\\s*autorun-never\\s*=', 0) IS NOT NULL AND regex_match(line, '^\\s*autorun-never\\s*=\\s*true\\s*$', 0) IS NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/locks/%' AND regex_match(line, '^\\s*/org\\/gnome\\/desktop\\/media-handling/autorun-never\\s*$', 0) IS NOT NULL));",
+  "resolution": "Set autorun-never=true under [org/gnome/desktop/media-handling] in /etc/dconf/db/local.d/60-media-autorun, lock /org/gnome/desktop/media-handling/autorun-never in /etc/dconf/db/local.d/locks/60-media-autorun, then run dconf update.",
+  "script": "cis_gdm_autorun_never.sh"
+ },
+ {
+  "id": "cis_gdm_xdmcp",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/gdm3/custom.conf' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/gdm3/daemon.conf' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/gdm/custom.conf' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/gdm/daemon.conf') WHERE regex_match(line, '^\\s*Enable\\s*=\\s*true\\b', 0) IS NOT NULL);",
+  "resolution": "Remove Enable=true from the [xdmcp] section of /etc/gdm3/custom.conf.",
+  "script": "cis_gdm_xdmcp.sh"
+ },
+ {
+  "id": "cis_dnsmasq_not_in_use",
+  "status": "check_only",
+  "method": "not_in_use",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('dnsmasq') AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('dnsmasq.service') AND (active_state = 'active' OR unit_file_state = 'enabled'));",
+  "resolution": "Remove dnsmasq (apt purge dnsmasq), or if another package needs it, stop and mask dnsmasq.service (systemctl stop ... && systemctl mask ...).",
+  "script": "cis_dnsmasq_not_in_use.sh"
+ },
+ {
+  "id": "cis_nis_server_not_in_use",
+  "status": "check_only",
+  "method": "not_in_use",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('ypserv') AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('ypserv.service') AND (active_state = 'active' OR unit_file_state = 'enabled'));",
+  "resolution": "Remove ypserv (apt purge ypserv), or if another package needs it, stop and mask ypserv.service (systemctl stop ... && systemctl mask ...).",
+  "script": "cis_nis_server_not_in_use.sh"
+ },
+ {
+  "id": "cis_telnet_server_not_in_use",
+  "status": "check_only",
+  "method": "not_in_use",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('telnetd', 'telnetd-ssl', 'inetutils-telnetd') AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('inetutils-inetd.service') AND (active_state = 'active' OR unit_file_state = 'enabled'));",
+  "resolution": "Remove telnetd, telnetd-ssl, inetutils-telnetd (apt purge telnetd telnetd-ssl inetutils-telnetd), or if another package needs it, stop and mask inetutils-inetd.service (systemctl stop ... && systemctl mask ...).",
+  "script": "cis_telnet_server_not_in_use.sh"
+ },
+ {
+  "id": "cis_tftp_server_not_in_use",
+  "status": "check_only",
+  "method": "not_in_use",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('tftpd-hpa') AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('tftpd-hpa.service') AND (active_state = 'active' OR unit_file_state = 'enabled'));",
+  "resolution": "Remove tftpd-hpa (apt purge tftpd-hpa), or if another package needs it, stop and mask tftpd-hpa.service (systemctl stop ... && systemctl mask ...).",
+  "script": "cis_tftp_server_not_in_use.sh"
+ },
+ {
+  "id": "cis_ftp_client_absent",
+  "status": "check_only",
+  "method": "packages_absent",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('ftp', 'tnftp', 'inetutils-ftp') AND status = 'install ok installed');",
+  "resolution": "Remove ftp, tnftp, inetutils-ftp: apt purge ftp tnftp inetutils-ftp",
+  "script": "cis_ftp_client_absent.sh"
+ },
+ {
+  "id": "cis_timesyncd_timeserver",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/systemd/timesyncd.conf' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/systemd/timesyncd.conf.d/%.conf') WHERE regex_match(line, '^\\s*(NTP|FallbackNTP)\\s*=\\s*\\S', 0) IS NOT NULL;",
+  "resolution": "Set NTP=<your time servers> under [Time] in /etc/systemd/timesyncd.conf.d/60-timesyncd.conf, then restart systemd-timesyncd.",
+  "script": ""
+ },
+ {
+  "id": "cis_timesyncd_active",
+  "status": "auto",
+  "method": "units_active",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id = 'systemd-timesyncd.service' AND active_state = 'active' AND unit_file_state = 'enabled');",
+  "resolution": "Enable and start systemd-timesyncd.service: systemctl unmask ... && systemctl enable --now systemd-timesyncd.service",
+  "script": "cis_timesyncd_active.sh"
+ },
+ {
+  "id": "cis_cron_yearly",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/etc/cron.yearly') AND type = 'directory' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 7) = 0));",
+  "resolution": "Set /etc/cron.yearly to root:root, mode 0700 or stricter.",
+  "script": "cis_cron_yearly.sh"
+ },
+ {
+  "id": "cis_bluetooth_not_in_use",
+  "status": "check_only",
+  "method": "not_in_use",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('bluez') AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('bluetooth.service') AND (active_state = 'active' OR unit_file_state = 'enabled'));",
+  "resolution": "Remove bluez (apt purge bluez), or if another package needs it, stop and mask bluetooth.service (systemctl stop ... && systemctl mask ...).",
+  "script": "cis_bluetooth_not_in_use.sh"
+ },
+ {
+  "id": "cis_kmod_atm",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'atm') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+atm\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+atm\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install atm /bin/false' and 'blacklist atm' to /etc/modprobe.d/atm.conf and unload the module (modprobe -r atm).",
+  "script": "cis_kmod_atm.sh"
+ },
+ {
+  "id": "cis_kmod_can",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'can') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+can\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+can\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install can /bin/false' and 'blacklist can' to /etc/modprobe.d/can.conf and unload the module (modprobe -r can).",
+  "script": "cis_kmod_can.sh"
+ },
+ {
+  "id": "cis_kmod_dccp",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'dccp') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+dccp\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+dccp\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install dccp /bin/false' and 'blacklist dccp' to /etc/modprobe.d/dccp.conf and unload the module (modprobe -r dccp).",
+  "script": "cis_kmod_dccp.sh"
+ },
+ {
+  "id": "cis_kmod_rds",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'rds') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+rds\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+rds\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install rds /bin/false' and 'blacklist rds' to /etc/modprobe.d/rds.conf and unload the module (modprobe -r rds).",
+  "script": "cis_kmod_rds.sh"
+ },
+ {
+  "id": "cis_kmod_sctp",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'sctp') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+sctp\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+sctp\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install sctp /bin/false' and 'blacklist sctp' to /etc/modprobe.d/sctp.conf and unload the module (modprobe -r sctp).",
+  "script": "cis_kmod_sctp.sh"
+ },
+ {
+  "id": "cis_kmod_tipc",
+  "status": "auto",
+  "method": "kernel_module",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'tipc') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*install\\s+tipc\\s+/bin/(false|true)\\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\\s*blacklist\\s+tipc\\s*$', 0) IS NOT NULL);",
+  "resolution": "Add 'install tipc /bin/false' and 'blacklist tipc' to /etc/modprobe.d/tipc.conf and unload the module (modprobe -r tipc).",
+  "script": "cis_kmod_tipc.sh"
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_all_forwarding",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.forwarding' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.all\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '0');",
+  "resolution": "Set net.ipv4.conf.all.forwarding = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_ipv4_conf_all_forwarding.sh"
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_default_forwarding",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.forwarding' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '0');",
+  "resolution": "Set net.ipv4.conf.default.forwarding = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_ipv4_conf_default_forwarding.sh"
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_default_rp_filter",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.rp_filter' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv4\\.conf\\.default\\.rp_filter\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '1');",
+  "resolution": "Set net.ipv4.conf.default.rp_filter = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_ipv4_conf_default_rp_filter.sh"
+ },
+ {
+  "id": "cis_sysctl_ipv6_conf_default_forwarding",
+  "status": "auto",
+  "method": "sysctl",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.forwarding') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.forwarding' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\\s*net\\.ipv6\\.conf\\.default\\.forwarding\\s*=\\s*(\\S+)', 0) IS NOT NULL) WHERE v != '0'));",
+  "resolution": "Set net.ipv6.conf.default.forwarding = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf.",
+  "script": "cis_sysctl_ipv6_conf_default_forwarding.sh"
+ },
+ {
+  "id": "cis_sshd_ciphers",
+  "status": "auto",
+  "method": "sshd",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'ciphers' AND regex_match(lower(value), '(^|,)((3des|blowfish|cast128|aes(128|192|256))-cbc|arcfour(128|256)?|rijndael-cbc@lysator\\.liu\\.se)(,|$)', 0) IS NOT NULL);",
+  "resolution": "Set 'Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr' in the effective sshd configuration, then reload sshd.",
+  "script": "cis_sshd_ciphers.sh"
+ },
+ {
+  "id": "cis_sshd_disable_forwarding",
+  "status": "auto",
+  "method": "sshd",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'disableforwarding' AND NOT (lower(value) = lower('yes')));",
+  "resolution": "Set 'DisableForwarding yes' in the effective sshd configuration (/etc/ssh/sshd_config.d/00-cis-hardening.conf), then reload sshd.",
+  "script": "cis_sshd_disable_forwarding.sh"
+ },
+ {
+  "id": "cis_sshd_gssapi_authentication",
+  "status": "auto",
+  "method": "sshd",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'gssapiauthentication' AND NOT (lower(value) = lower('no')));",
+  "resolution": "Set 'GSSAPIAuthentication no' in the effective sshd configuration (/etc/ssh/sshd_config.d/00-cis-hardening.conf), then reload sshd.",
+  "script": "cis_sshd_gssapi_authentication.sh"
+ },
+ {
+  "id": "cis_sshd_macs",
+  "status": "auto",
+  "method": "sshd",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'macs' AND regex_match(lower(value), '(^|,)(hmac-md5|hmac-md5-96|hmac-ripemd160|hmac-sha1-96|umac-64@openssh\\.com|hmac-md5-etm@openssh\\.com|hmac-md5-96-etm@openssh\\.com|hmac-ripemd160-etm@openssh\\.com|hmac-sha1-96-etm@openssh\\.com|umac-64-etm@openssh\\.com|umac-128-etm@openssh\\.com)(,|$)', 0) IS NOT NULL);",
+  "resolution": "Set 'MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256' in the effective sshd configuration, then reload sshd.",
+  "script": "cis_sshd_macs.sh"
+ },
+ {
+  "id": "cis_sshd_pq_kex",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config) OR EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms' AND value LIKE '%sntrup761x25519-sha512%');",
+  "resolution": "Add sntrup761x25519-sha512@openssh.com to KexAlgorithms (the profile's sshd_strong_kex, used by the KexAlgorithms remediation).",
+  "script": ""
+ },
+ {
+  "id": "cis_sudo_no_authenticate_disabled",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%') WHERE regex_match(line, '^[^#].*!authenticate', 0) IS NOT NULL);",
+  "resolution": "Remove !authenticate from /etc/sudoers and /etc/sudoers.d/* with visudo.",
+  "script": ""
+ },
+ {
+  "id": "cis_sudo_timestamp_timeout",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '\\btimestamp_timeout\\s*=\\s*(-?[0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT regex_match(line, '\\btimestamp_timeout\\s*=\\s*(-?[0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sudoers.d/%') WHERE v IS NOT NULL AND (CAST(v AS INTEGER) < 0 OR CAST(v AS INTEGER) > 15));",
+  "resolution": "Set 'Defaults timestamp_timeout=15' (or less) in /etc/sudoers with visudo, and remove larger or negative values.",
+  "script": ""
+ },
+ {
+  "id": "cis_pkg_libpam_runtime",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 FROM deb_packages WHERE name = 'libpam-runtime' AND status = 'install ok installed';",
+  "resolution": "Install or upgrade it: apt-get install -y libpam-runtime",
+  "script": "cis_pkg_libpam_runtime.sh"
+ },
+ {
+  "id": "cis_pkg_libpam_modules",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 FROM deb_packages WHERE name = 'libpam-modules' AND status = 'install ok installed';",
+  "resolution": "Install or upgrade it: apt-get install -y libpam-modules",
+  "script": "cis_pkg_libpam_modules.sh"
+ },
+ {
+  "id": "cis_pkg_cracklib_runtime",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 FROM deb_packages WHERE name = 'cracklib-runtime' AND status = 'install ok installed';",
+  "resolution": "Install or upgrade it: apt-get install -y cracklib-runtime",
+  "script": "cis_pkg_cracklib_runtime.sh"
+ },
+ {
+  "id": "cis_pam_unix_enabled",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-account' AND regex_match(line, '^\\s*account\\s.*\\bpam_unix\\.so\\b', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\\s*auth\\s.*\\bpam_unix\\.so\\b', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s.*\\bpam_unix\\.so\\b', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-session' AND regex_match(line, '^\\s*session\\s.*\\bpam_unix\\.so\\b', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-session-noninteractive' AND regex_match(line, '^\\s*session\\s.*\\bpam_unix\\.so\\b', 0) IS NOT NULL);",
+  "resolution": "Enable the Unix authentication profile: pam-auth-update --enable unix",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_faillock_enabled",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\\s*auth\\s.*\\bpam_faillock\\.so\\b.*\\bpreauth\\b', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\\s*auth\\s.*\\bpam_faillock\\.so\\b.*\\bauthfail\\b', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-account' AND regex_match(line, '^\\s*account\\s.*\\bpam_faillock\\.so\\b', 0) IS NOT NULL);",
+  "resolution": "Add faillock and faillock_notify profiles under /usr/share/pam-configs/ and enable them with pam-auth-update (see the CIS remediation).",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_pwquality_enabled",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s.*\\bpam_pwquality\\.so\\b', 0) IS NOT NULL;",
+  "resolution": "Install libpam-pwquality and enable its profile: pam-auth-update --enable pwquality",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_pwhistory_enabled",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s.*\\bpam_pwhistory\\.so\\b', 0) IS NOT NULL;",
+  "resolution": "Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update (see the CIS remediation).",
+  "script": ""
+ },
+ {
+  "id": "cis_faillock_deny",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*deny\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE CAST(v AS INTEGER) BETWEEN 1 AND 5) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*deny\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 5) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\\s*auth\\s+(requisite|required|sufficient)\\s+pam_faillock\\.so\\s+([^#]+\\s+)?deny\\s*=\\s*(0|[6-9]|[1-9][0-9]+)\\b', 0) IS NOT NULL);",
+  "resolution": "Set 'deny = 5' in /etc/security/faillock.conf and remove larger deny= arguments from pam_faillock in /etc/pam.d/common-auth.",
+  "script": "cis_faillock_deny.sh"
+ },
+ {
+  "id": "cis_faillock_unlock_time",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*unlock_time\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE CAST(v AS INTEGER) = 0 OR CAST(v AS INTEGER) >= 900) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\\s*unlock_time\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE v IS NOT NULL AND CAST(v AS INTEGER) BETWEEN 1 AND 899) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\\s*auth\\s+(requisite|required|sufficient)\\s+pam_faillock\\.so\\s+([^#]+\\s+)?unlock_time\\s*=\\s*([1-9]|[1-9][0-9]|[1-8][0-9][0-9])\\b', 0) IS NOT NULL);",
+  "resolution": "Set 'unlock_time = 900' in /etc/security/faillock.conf and remove shorter unlock_time= arguments from pam_faillock in /etc/pam.d/common-auth.",
+  "script": "cis_faillock_unlock_time.sh"
+ },
+ {
+  "id": "cis_pwquality_maxrepeat",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*maxrepeat\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' UNION ALL SELECT regex_match(line, '^\\s*maxrepeat\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf') WHERE CAST(v AS INTEGER) BETWEEN 1 AND 3) AND NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*maxrepeat\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' UNION ALL SELECT regex_match(line, '^\\s*maxrepeat\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf') WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 3) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+(requisite|required|sufficient)\\s+pam_pwquality\\.so\\s+([^#]+\\s+)?maxrepeat\\s*=\\s*(0|[4-9]|[1-9][0-9]+)\\b', 0) IS NOT NULL);",
+  "resolution": "Set 'maxrepeat = 3' in /etc/security/pwquality.conf.d/50-pwrepeat.conf and remove other maxrepeat settings.",
+  "script": "cis_pwquality_maxrepeat.sh"
+ },
+ {
+  "id": "cis_pwquality_maxsequence",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*maxsequence\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' UNION ALL SELECT regex_match(line, '^\\s*maxsequence\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf') WHERE CAST(v AS INTEGER) BETWEEN 1 AND 3) AND NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*maxsequence\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' UNION ALL SELECT regex_match(line, '^\\s*maxsequence\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf') WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 3) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+(requisite|required|sufficient)\\s+pam_pwquality\\.so\\s+([^#]+\\s+)?maxsequence\\s*=\\s*(0|[4-9]|[1-9][0-9]+)\\b', 0) IS NOT NULL);",
+  "resolution": "Set 'maxsequence = 3' in /etc/security/pwquality.conf.d/50-pwmaxsequence.conf and remove other maxsequence settings.",
+  "script": "cis_pwquality_maxsequence.sh"
+ },
+ {
+  "id": "cis_pwquality_enforce_for_root",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf') WHERE regex_match(line, '^\\s*enforce_for_root\\b', 0) IS NOT NULL;",
+  "resolution": "Add enforce_for_root to /etc/security/pwquality.conf.d/50-pwroot.conf.",
+  "script": "cis_pwquality_enforce_for_root.sh"
+ },
+ {
+  "id": "cis_pwhistory_enforce_for_root",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_pwhistory\\.so\\s+([^#]+\\s+)?enforce_for_root\\b', 0) IS NOT NULL;",
+  "resolution": "Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.",
+  "script": ""
+ },
+ {
+  "id": "cis_pwhistory_use_authtok",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_pwhistory\\.so\\s+([^#]+\\s+)?use_authtok\\b', 0) IS NOT NULL) OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf' AND regex_match(line, '^\\s*use_authtok\\b', 0) IS NOT NULL);",
+  "resolution": "Add use_authtok to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_unix_no_remember",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-%' AND regex_match(line, '^\\s*[^#\\s][^#]*\\s+pam_unix\\.so\\s+([^#]+\\s+)?remember=[0-9]+\\b', 0) IS NOT NULL);",
+  "resolution": "Remove remember= from pam_unix.so in the unix pam-auth-update profile (/usr/share/pam-configs/unix), then run pam-auth-update.",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_unix_strong_hash",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_unix\\.so\\s+([^#]+\\s+)?(sha512|yescrypt)\\b', 0) IS NOT NULL;",
+  "resolution": "Add yescrypt (or sha512) to the pam_unix.so password line in /usr/share/pam-configs/unix, then run pam-auth-update.",
+  "script": ""
+ },
+ {
+  "id": "cis_pam_unix_use_authtok",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_unix\\.so\\s+([^#]+\\s+)?use_authtok\\b', 0) IS NOT NULL;",
+  "resolution": "Add use_authtok to the pam_unix.so password line in /usr/share/pam-configs/unix, then run pam-auth-update.",
+  "script": ""
+ },
+ {
+  "id": "cis_login_defs_encrypt_method",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/login.defs' AND regex_match(line, '^\\s*ENCRYPT_METHOD\\s+(SHA512|YESCRYPT)\\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/login.defs' AND regex_match(line, '^\\s*ENCRYPT_METHOD\\s', 0) IS NOT NULL AND regex_match(line, '^\\s*ENCRYPT_METHOD\\s+(SHA512|YESCRYPT)\\s*$', 0) IS NULL);",
+  "resolution": "Set 'ENCRYPT_METHOD YESCRYPT' (or SHA512) in /etc/login.defs.",
+  "script": "cis_login_defs_encrypt_method.sh"
+ },
+ {
+  "id": "cis_root_only_gid0_group",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM groups WHERE gid = 0 AND groupname != 'root');",
+  "resolution": "Give any other GID 0 group a new GID (groupmod -g <gid> <group>).",
+  "script": ""
+ },
+ {
+  "id": "cis_root_access_controlled",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 FROM shadow WHERE username = 'root' AND password_status IN ('active', 'locked', 'not_set');",
+  "resolution": "Set a root password (passwd root) or lock the account (usermod -L root).",
+  "script": ""
+ },
+ {
+  "id": "cis_root_umask",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*umask\\s+([0-7]{3,4})\\b', 1) AS v FROM file_lines WHERE path LIKE '/root/.profile' UNION ALL SELECT regex_match(line, '^\\s*umask\\s+([0-7]{3,4})\\b', 1) AS v FROM file_lines WHERE path LIKE '/root/.bashrc') WHERE v IS NOT NULL AND NOT ((CAST(substr(v, -2, 1) AS INTEGER) & 2) = 2 AND (CAST(substr(v, -1, 1) AS INTEGER) & 7) = 7));",
+  "resolution": "Change any weaker umask in /root/.profile and /root/.bashrc to umask 0027.",
+  "script": "cis_root_umask.sh"
+ },
+ {
+  "id": "cis_nologin_accounts_locked",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN shadow s ON s.username = u.username WHERE u.username != 'root' AND s.password_status NOT IN ('locked', 'not_set') AND u.shell NOT IN (SELECT trim(line) FROM file_lines WHERE path LIKE '/etc/shells' AND regex_match(line, '^\\s*/', 0) IS NOT NULL AND line NOT LIKE '%nologin%'));",
+  "resolution": "Lock each one: usermod -L <user>",
+  "script": "cis_nologin_accounts_locked.sh"
+ },
+ {
+  "id": "cis_shell_tmout",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^[^#]*\\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/bash.bashrc' UNION ALL SELECT regex_match(line, '^[^#]*\\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile' UNION ALL SELECT regex_match(line, '^[^#]*\\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh') WHERE CAST(v AS INTEGER) BETWEEN 1 AND 900) AND NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^[^#]*\\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/bash.bashrc' UNION ALL SELECT regex_match(line, '^[^#]*\\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile' UNION ALL SELECT regex_match(line, '^[^#]*\\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh') WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 900) AND EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/bash.bashrc' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh') WHERE regex_match(line, '^[^#]*\\b(readonly\\s+TMOUT\\b|typeset\\s+-[a-z]*r[a-z]*\\s+TMOUT=)', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/bash.bashrc' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh') WHERE regex_match(line, '^[^#]*\\b(export\\s+([^#]*\\s)?TMOUT\\b|typeset\\s+-[a-z]*x[a-z]*\\s+TMOUT=)', 0) IS NOT NULL);",
+  "resolution": "Put 'typeset -xr TMOUT=900' in /etc/profile.d/50-tmout.sh and remove other TMOUT settings.",
+  "script": "cis_shell_tmout.sh"
+ },
+ {
+  "id": "cis_journald_active",
+  "status": "auto",
+  "method": "units_active",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id = 'systemd-journald.service' AND active_state = 'active');",
+  "resolution": "Start systemd-journald.service: systemctl unmask ... && systemctl start systemd-journald.service",
+  "script": "cis_journald_active.sh"
+ },
+ {
+  "id": "cis_journal_remote_not_in_use",
+  "status": "auto",
+  "method": "not_in_use",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name IN ('systemd-journal-remote') AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('systemd-journal-remote.socket', 'systemd-journal-remote.service') AND (active_state = 'active' OR unit_file_state = 'enabled'));",
+  "resolution": "Remove systemd-journal-remote (apt purge systemd-journal-remote), or if another package needs it, stop and mask systemd-journal-remote.socket, systemd-journal-remote.service (systemctl stop ... && systemctl mask ...).",
+  "script": "cis_journal_remote_not_in_use.sh"
+ },
+ {
+  "id": "cis_rsyslog_no_remote_input",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/rsyslog.conf' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/rsyslog.d/%.conf') WHERE regex_match(line, '^\\s*(module\\(load=\"?imtcp\"?\\)|input\\(type=\"?imtcp\"?\\b|\\$ModLoad\\s+imtcp\\b|\\$InputTCPServerRun\\b)', 0) IS NOT NULL);",
+  "resolution": "Remove the imtcp module(load=...)/input(type=...) or $ModLoad imtcp / $InputTCPServerRun lines from /etc/rsyslog.conf and /etc/rsyslog.d/, then restart rsyslog.",
+  "script": "cis_rsyslog_no_remote_input.sh"
+ },
+ {
+  "id": "cis_logfile_access",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file f WHERE f.path LIKE '/var/log/%%' AND f.type = 'regular' AND NOT ( CASE WHEN f.filename IN ('lastlog', 'wtmp', 'btmp', 'README') OR f.filename LIKE 'lastlog.%' OR f.filename LIKE 'wtmp.%' OR f.filename LIKE 'wtmp-%' OR f.filename LIKE 'btmp.%' OR f.filename LIKE 'btmp-%' THEN f.uid = 0 AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'utmp')) AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 4, 1) AS INTEGER) & 3) = 0 WHEN f.filename LIKE 'cloud-init.log%' OR f.filename LIKE 'localmessages%' OR f.filename LIKE 'waagent.log%' THEN f.uid IN (SELECT uid FROM users WHERE username IN ('root', 'syslog')) AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'adm')) AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(f.mode, 4, 1) AS INTEGER) & 3) = 0 WHEN f.filename LIKE '%.journal' OR f.filename LIKE '%.journal~' THEN f.uid = 0 AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'systemd-journal')) AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND CAST(substr(f.mode, 4, 1) AS INTEGER) = 0 ELSE (f.uid IN (SELECT uid FROM users WHERE username IN ('root', 'syslog')) AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'adm')) OR f.uid IN (SELECT uid FROM users WHERE shell NOT IN (SELECT trim(line) FROM file_lines WHERE path LIKE '/etc/shells' AND regex_match(line, '^\\s*/', 0) IS NOT NULL AND line NOT LIKE '%nologin%'))) AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND CAST(substr(f.mode, 4, 1) AS INTEGER) = 0 END));",
+  "resolution": "Fix the files the policy finds (chmod g-wx,o-rwx and chown root:adm in most cases; see the CIS remediation for the exceptions).",
+  "script": ""
+ },
+ {
+  "id": "cis_aide_regular_check",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id = 'dailyaidecheck.timer' AND active_state = 'active' AND unit_file_state = 'enabled') AND EXISTS (SELECT 1 FROM systemd_units WHERE id = 'dailyaidecheck.service' AND unit_file_state IN ('static', 'enabled'));",
+  "resolution": "Enable the timer: systemctl unmask dailyaidecheck.timer dailyaidecheck.service && systemctl enable --now dailyaidecheck.timer",
+  "script": "cis_aide_regular_check.sh"
+ },
+ {
+  "id": "cis_etc_shells_access",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/etc/shells') AND type = 'regular' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 3) = 0));",
+  "resolution": "Set /etc/shells to root:root, mode 0644 or stricter.",
+  "script": "cis_etc_shells_access.sh"
+ },
+ {
+  "id": "cis_opasswd_access",
+  "status": "auto",
+  "method": "file",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE (path = '/etc/security/opasswd' OR path = '/etc/security/opasswd.old') AND type = 'regular' AND NOT (uid = 0 AND gid = 0 AND (CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 7) = 0));",
+  "resolution": "Set /etc/security/opasswd, /etc/security/opasswd.old to root:root, mode 0600 or stricter.",
+  "script": "cis_opasswd_access.sh"
+ },
+ {
+  "id": "cis_passwd_shadowed",
+  "status": "auto",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/passwd' AND regex_match(line, '^[^:#]*:(?!x:)', 0) IS NOT NULL);",
+  "resolution": "Move password hashes to /etc/shadow: pwconv",
+  "script": "cis_passwd_shadowed.sh"
+ },
+ {
+  "id": "cis_shadow_no_empty_password",
+  "status": "check_only",
+  "method": "cis",
+  "query": "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM shadow WHERE password_status = 'empty');",
+  "resolution": "Lock accounts with an empty password (passwd -l <user>), then give them a password if they need one.",
+  "script": ""
  }
 ]

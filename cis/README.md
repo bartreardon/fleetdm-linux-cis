@@ -23,6 +23,9 @@ The NIST rules carry no CIS section numbers. Fleet's own CIS benchmarks
 | `ComplianceAsCode/` | Unmodified ComplianceAsCode control files (CIS 22.04 v2.0.0, 24.04 v1.0.0), the starting point for the SSG rule ids. BSD-3-Clause, see `ComplianceAsCode/LICENSE` |
 | `aliases.yml` | NIST rule id -> SSG rule id, where step 1 can't find it |
 
+Recommendations with no SSG rule that a NIST rule implements get hand-written
+checks in `../checks/cis_ubuntu.yml`, matched by title.
+
 The `cis_ubuntu<ver>.yml` files use ComplianceAsCode's control-file format. They
 hold each recommendation's number, title, assessment status (Automated/Manual),
 profile levels, and SSG rule ids. They contain no CIS benchmark text (descriptions,

@@ -2,23 +2,23 @@
 
 Fleet policies for the **CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0**, Level 1 (server and workstation), in the layout of Fleet's [CIS benchmarks](https://github.com/fleetdm/fleet/tree/main/ee/cis).
 
-These are generated, not hand-written from the CIS PDF: each check is derived from the [NIST SCP Linux](https://github.com/usnistgov/linux_security) remediation for the rule (or a hand-written override). CIS numbers and titles come from the benchmark (`cis/cis_ubuntu2204.yml`, see cis/README.md), linked to the NIST rules through SCAP Security Guide rule ids. Descriptions are NIST's, not CIS's. Review against the benchmark before treating a pass as CIS compliance.
+Each check is derived from the [NIST SCP Linux](https://github.com/usnistgov/linux_security) remediation for the rule (or a hand-written override), or, for recommendations no NIST rule covers, hand-written from the CIS audit procedure (`checks/cis_ubuntu.yml`). CIS numbers and titles come from the benchmark (`cis/cis_ubuntu2204.yml`, see cis/README.md), linked to the NIST rules through SCAP Security Guide rule ids. Descriptions are NIST's or our own, never CIS's. Review against the benchmark before treating a pass as CIS compliance.
 
 ## Status
 
-146 of 235 automated Level 1 recommendations have a policy (25 of them only partly, see Notes). 88 automated and 14 manual recommendations are not covered (see Limitations), and 1 belong to an option this set doesn't use (see Org-decision policies).
+226 of 235 automated Level 1 recommendations have a policy (25 of them only partly, see Notes). 3 automated and 14 manual recommendations are not covered (see Limitations), and 6 belong to an option this set doesn't use (see Org-decision policies).
 
 ## Sections covered
 
 | Section | Title | Automated recs | With a policy |
 |---|---|---|---|
-| 1 | Initial Setup | 54 | 29 |
-| 2 | Services | 42 | 32 |
-| 3 | Network | 32 | 23 |
+| 1 | Initial Setup | 54 | 54 |
+| 2 | Services | 42 | 39 |
+| 3 | Network | 32 | 32 |
 | 4 | Host Based Firewall | 4 | 4 |
-| 5 | Access Control | 66 | 36 |
-| 6 | Logging and Auditing | 15 | 6 |
-| 7 | System Maintenance | 22 | 16 |
+| 5 | Access Control | 66 | 65 |
+| 6 | Logging and Auditing | 15 | 12 |
+| 7 | System Maintenance | 22 | 20 |
 
 ## Limitations
 
@@ -43,105 +43,26 @@ Manual in the benchmark, so not checked here:
 
 ### Automated recommendations without a policy
 
-- **1.1.1.2** Ensure freevxfs kernel module is not available: no NIST rule for it
-- **1.1.1.5** Ensure jffs2 kernel module is not available: no NIST rule for it
-- **1.1.1.11** Ensure firewire-core kernel module is not available: no NIST rule for it
-- **1.1.2.2.1** Ensure /dev/shm is tmpfs or a separate partition: no NIST rule for it
-- **1.1.2.3.3** Ensure nosuid option set on /home partition: no NIST rule for it
-- **1.1.2.4.2** Ensure nodev option set on /var partition: no NIST rule for it
-- **1.1.2.4.3** Ensure nosuid option set on /var partition: no NIST rule for it
-- **1.1.2.6.2** Ensure nodev option set on /var/log partition: no NIST rule for it
-- **1.1.2.6.3** Ensure nosuid option set on /var/log partition: no NIST rule for it
-- **1.1.2.6.4** Ensure noexec option set on /var/log partition: no NIST rule for it
-- **1.1.2.7.2** Ensure nodev option set on /var/log/audit partition: no NIST rule for it
-- **1.1.2.7.3** Ensure nosuid option set on /var/log/audit partition: no NIST rule for it
-- **1.1.2.7.4** Ensure noexec option set on /var/log/audit partition: no NIST rule for it
-- **1.5.2** Ensure ptrace_scope is configured: no NIST rule for it
-- **1.5.6** Ensure Automatic Error Reporting is configured: no NIST rule for it
-- **1.6.1** Ensure /etc/motd is configured: no NIST rule for it
-- **1.6.2** Ensure /etc/issue is configured: no NIST rule for it
-- **1.6.3** Ensure /etc/issue.net is configured: no NIST rule for it
-- **1.7.2** Ensure GDM login banner is configured: no NIST rule for it
-- **1.7.3** Ensure GDM disable-user-list option is enabled: no NIST rule for it
-- **1.7.6** Ensure GDM automatic mounting of removable media is disabled: no NIST rule for it
-- **1.7.7** Ensure GDM disabling automatic mounting of removable media is not overridden: no NIST rule for it
-- **1.7.8** Ensure GDM autorun-never is enabled: no NIST rule for it
-- **1.7.9** Ensure GDM autorun-never is not overridden: no NIST rule for it
-- **1.7.10** Ensure XDMCP is not enabled: no NIST rule for it
-- **2.1.5** Ensure dnsmasq services are not in use: no NIST rule for it
-- **2.1.10** Ensure nis server services are not in use: no NIST rule for it
-- **2.1.16** Ensure tftp server services are not in use: no NIST rule for it
-- **2.2.6** Ensure ftp client is not installed: no NIST rule for it
-- **2.3.2.1** Ensure systemd-timesyncd configured with authorized timeserver: no NIST rule for it
-- **2.3.2.2** Ensure systemd-timesyncd is enabled and running: no NIST rule for it
-- **2.3.3.1** Ensure chrony is configured with authorized timeserver: no NIST rule for it
-- **2.3.3.3** Ensure chrony is enabled and running: no NIST rule for it
-- **2.4.1.7** Ensure access to /etc/cron.yearly is configured: no NIST rule for it
-- **3.1.3** Ensure bluetooth services are not in use: no NIST rule for it
-- **3.2.1** Ensure dccp kernel module is not available: no NIST rule for it
-- **3.2.2** Ensure tipc kernel module is not available: no NIST rule for it
-- **3.2.3** Ensure rds kernel module is not available: no NIST rule for it
-- **3.2.4** Ensure sctp kernel module is not available: no NIST rule for it
-- **3.3.1.2** Ensure net.ipv4.conf.all.forwarding is configured: no NIST rule for it
-- **3.3.1.3** Ensure net.ipv4.conf.default.forwarding is configured: no NIST rule for it
-- **3.3.1.13** Ensure net.ipv4.conf.default.rp_filter is configured: no NIST rule for it
-- **3.3.2.2** Ensure net.ipv6.conf.default.forwarding is configured: no NIST rule for it
-- **5.1.6** Ensure sshd Ciphers are configured: no NIST rule for it
-- **5.1.8** Ensure sshd DisableForwarding is enabled: no NIST rule for it
-- **5.1.9** Ensure sshd GSSAPIAuthentication is disabled: no NIST rule for it
-- **5.1.15** Ensure sshd MACs are configured: no NIST rule for it
-- **5.2.5** Ensure re-authentication for privilege escalation is not disabled globally: no NIST rule for it
-- **5.2.6** Ensure sudo timestamp_timeout is configured: no NIST rule for it
-- **5.3.1.1** Ensure latest version of pam is installed: no NIST rule for it
-- **5.3.1.2** Ensure latest version of libpam-modules is installed: no NIST rule for it
-- **5.3.2.1** Ensure pam_unix module is enabled: no NIST rule for it
-- **5.3.2.2** Ensure pam_faillock module is enabled: no NIST rule for it
-- **5.3.2.3** Ensure pam_pwquality module is enabled: no NIST rule for it
-- **5.3.2.4** Ensure pam_pwhistory module is enabled: no NIST rule for it
-- **5.3.3.1.1** Ensure password failed attempts lockout is configured: no NIST rule for it
-- **5.3.3.1.2** Ensure password unlock time is configured: no NIST rule for it
-- **5.3.3.2.4** Ensure password same consecutive characters is configured: no NIST rule for it
-- **5.3.3.2.5** Ensure password maximum sequential characters is configured: no NIST rule for it
-- **5.3.3.2.8** Ensure password quality is enforced for the root user: no NIST rule for it
-- **5.3.3.3.1** Ensure password history remember is configured: no NIST rule for it
-- **5.3.3.3.2** Ensure password history is enforced for the root user: no NIST rule for it
-- **5.3.3.3.3** Ensure pam_pwhistory includes use_authtok: no NIST rule for it
-- **5.3.3.4.2** Ensure pam_unix does not include remember: no NIST rule for it
-- **5.3.3.4.3** Ensure pam_unix includes a strong password hashing algorithm: no NIST rule for it
-- **5.3.3.4.4** Ensure pam_unix includes use_authtok: no NIST rule for it
-- **5.4.1.4** Ensure strong password hashing algorithm is configured: no NIST rule for it
-- **5.4.2.3** Ensure group root is the only GID 0 group: no NIST rule for it
-- **5.4.2.4** Ensure root account access is controlled: no NIST rule for it
-- **5.4.2.5** Ensure root path integrity: `os_accounts_root_path_no_write` skipped: root's PATH is a property of its login environment, which osquery can't read
-- **5.4.2.6** Ensure root user umask is configured: no NIST rule for it
-- **5.4.2.8** Ensure accounts without a valid login shell are locked: no NIST rule for it
-- **5.4.3.2** Ensure default user shell timeout is configured: no NIST rule for it
-- **6.1.1.1.1** Ensure journald service is active: no NIST rule for it
-- **6.1.1.1.4** Ensure journald ForwardToSyslog is disabled: no NIST rule for it
-- **6.1.1.2.1** Ensure systemd-journal-remote is installed: no NIST rule for it
-- **6.1.1.2.3** Ensure systemd-journal-upload is enabled and active: no NIST rule for it
-- **6.1.1.2.4** Ensure systemd-journal-remote service is not in use: no NIST rule for it
-- **6.1.2.3** Ensure journald is configured to send logs to rsyslog: no NIST rule for it
-- **6.1.2.7** Ensure rsyslog is not configured to receive logs from a remote client: no NIST rule for it
-- **6.1.3.1** Ensure access to all logfiles has been configured: no NIST rule for it
-- **6.3.2** Ensure filesystem integrity is regularly checked: no NIST rule for it
-- **7.1.9** Ensure access to /etc/shells is configured: no NIST rule for it
-- **7.1.10** Ensure access to /etc/security/opasswd is configured: no NIST rule for it
-- **7.1.11** Ensure world writable files and directories are secured: `os_file_permissions_unauthorized_world_writable` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy; run the NIST script or a find(1) audit instead
-- **7.1.12** Ensure no files or directories without an owner and a group exist: `os_file_permissions_ungroupowned` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy; `os_no_files_unowned_by_user` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy
-- **7.2.1** Ensure accounts in /etc/passwd use shadowed passwords: no NIST rule for it
-- **7.2.2** Ensure /etc/shadow password fields are not empty: no NIST rule for it
+- **5.4.2.5** Ensure root path integrity: `os_accounts_root_path_no_write` skipped: root's PATH is a property of its login environment, which osquery can't read; `cis_root_path_integrity` skipped: root's PATH is a property of its login environment, which osquery can't read
+- **7.1.11** Ensure world writable files and directories are secured: `os_file_permissions_unauthorized_world_writable` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy; run the NIST script or a find(1) audit instead; `cis_world_writable` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy
+- **7.1.12** Ensure no files or directories without an owner and a group exist: `os_file_permissions_ungroupowned` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy; `os_no_files_unowned_by_user` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy; `cis_unowned_files` skipped: needs a full filesystem walk, which is too expensive for a recurring osquery policy
 
 ## Org-decision policies
 
-CIS lets you pick one time-sync service (the profile also picks a firewall; CIS itself now covers ufw only). This set uses:
+CIS lets you pick one time-sync service and, in 22.04, rsyslog or journald for logging (the profile also picks a firewall; CIS itself now covers ufw only). This set uses:
 
 - **firewall**: ufw (change `choices.firewall` in the profile and regenerate for another option)
 - **time_sync**: timesyncd (change `choices.time_sync` in the profile and regenerate for another option)
+- **logging**: rsyslog (change `choices.logging` in the profile and regenerate for another option)
 
 Not generated, because they belong to an option not chosen:
 
+- **2.3.3.1** Ensure chrony is configured with authorized timeserver
 - **2.3.3.2** Ensure chrony is running as user _chrony
+- **2.3.3.3** Ensure chrony is enabled and running
+- **6.1.1.1.4** Ensure journald ForwardToSyslog is disabled
+- **6.1.1.2.1** Ensure systemd-journal-remote is installed
+- **6.1.1.2.3** Ensure systemd-journal-upload is enabled and active
 
 ## Optional policies
 
@@ -151,8 +72,8 @@ Level 2 recommendations are not generated; use a profile with `tag: cis_lvl2`.
 
 - `(Fleetd Required)` policies read the fleetd tables `file_lines` and `fleetd_sshd_config`.
 - Policies aren't scoped to an OS version. Apply this file only to a fleet of hosts running Ubuntu 22.04, or add a label.
-- `test/scripts/CIS_<id>.sh` are pass-only: the NIST remediation. There are no fail scripts. Run them only on disposable machines (see tests/run_container_test.sh in the generator repo).
-- Where several NIST rules map to one recommendation, the policy requires all of them.
+- `test/scripts/CIS_<id>.sh` are pass-only: the remediation. There are no fail scripts. Run them only on disposable machines (see tests/run_container_test.sh in the generator repo).
+- Where several rules map to one recommendation, the policy requires all of them.
 
 ### Partly covered
 

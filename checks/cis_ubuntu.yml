@@ -1,0 +1,1277 @@
+# Hand-written osquery checks for CIS recommendations that no NIST SCP Linux
+# rule covers. Written from each recommendation's Audit procedure in the CIS
+# Ubuntu benchmarks (22.04 v3.0.0, 24.04 v2.0.0, 26.04 v1.0.0); no CIS text is
+# copied here.
+#
+# An entry applies to every CIS recommendation whose title is in `titles`
+# (matched like cis/build_controls.py: case, punctuation and "(Automated)"
+# ignored). It's emitted only for Automated recommendations in the profile's
+# level that no NIST policy already covers. The key is the policy/script id.
+#
+# Exactly one kind per entry:
+#   query: SQL                         a returned row = pass; give resolution too
+#   kernel_module: NAME                not loaded + `install NAME /bin/false` and `blacklist NAME`
+#   sysctl: {key, value | values}      runtime + persisted, no conflicting file (values: any of)
+#   mount_option: {path, option}       if PATH is a separate mount, it has OPTION
+#   file: {paths, mode, owner, group, type}   owner/group (one or a list) and maximum mode;
+#                                      paths take SQL LIKE wildcards (%); missing files pass
+#   not_in_use: {packages, units}      packages not installed, or units neither enabled nor active
+#   packages_absent: [packages]
+#   units_active: {units, enabled}     units active (and enabled unless enabled: false)
+#   sshd: {keyword, value}             effective sshd setting (fleetd_sshd_config)
+#   dconf: {section, file, keys, match}  GNOME setting in /etc/dconf/db/local.d/ and locked
+#
+# Other keys:
+#   description     what the check verifies, in our own words
+#   group           output folder (os, services, networking, ssh, pwpolicy); default os
+#   resolution      replaces the generated one
+#   script          none | an inline script (replaces the generated one)
+#   script_note     why there's no script, or why it's check-only
+#   check_only      true: never wired to run_script
+#   query_override  replaces the generated query (keeps the generated script)
+#   unless_installed  pass when none of these packages is installed
+#   choice          {time_sync: chrony}: only for profiles that made this choice
+#   only            [2404, 2604]: only for these os_version values
+#   skip            reason: no reliable osquery check; listed in the README instead
+#   params          {name: value} used by this entry's placeholders (lets entries share
+#                   a query or script through a YAML anchor)
+#
+# {name} placeholders take the entry's params, then profile params, then _defaults below.
+# File checks follow links only where noted: osquery's file table reports a
+# symlink itself, so most entries set type: regular or type: directory.
+
+_defaults:
+  # sshd crypto lists written by the Ciphers/MACs remediations (OpenSSH defaults minus weak ones)
+  sshd_strong_ciphers: chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
+  sshd_strong_macs: hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256
+  var_faillock_deny: 5            # CIS: 5 or less, not 0
+  var_faillock_unlock_time: 900   # CIS: 0 (never) or 900 or more
+  var_pwquality_maxrepeat: 3      # CIS: 3 or less, not 0
+  var_pwquality_maxsequence: 3    # CIS: 3 or less, not 0
+  var_shell_tmout: 900            # CIS: 900 or less, not 0
+  var_pwhistory_remember: 24      # CIS: 24 or more
+  var_banner_text: Authorized users only. All activity may be monitored and reported.
+
+# ---- 1.1 filesystems ----------------------------------------------------------------
+
+cis_kmod_firewire_core:
+  titles: [Ensure firewire-core kernel module is not available]
+  kernel_module: firewire-core
+  description: The firewire-core kernel module is not loaded and can't be loaded.
+
+cis_kmod_overlay:
+  titles: [Ensure overlay kernel module is not available, Ensure overlayfs kernel module is not available]
+  kernel_module: overlay
+  description: The overlay filesystem module is not loaded and can't be loaded. Container runtimes need it.
+  check_only: true
+  script_note: container runtimes (Docker, containerd) need overlay
+
+cis_kmod_freevxfs:
+  titles: [Ensure freevxfs kernel module is not available]
+  kernel_module: freevxfs
+  description: The freevxfs (Veritas) filesystem module is not loaded and can't be loaded.
+
+cis_kmod_jffs2:
+  titles: [Ensure jffs2 kernel module is not available]
+  kernel_module: jffs2
+  description: The jffs2 (flash) filesystem module is not loaded and can't be loaded.
+
+cis_partition_dev_shm:
+  titles: [Ensure /dev/shm is tmpfs or a separate partition, Ensure /dev/shm is a separate partition]
+  query: SELECT 1 FROM mounts WHERE path = '/dev/shm';
+  description: /dev/shm is its own mount (tmpfs), so its mount options can be restricted.
+  resolution: Mount /dev/shm as tmpfs (systemd does this by default; check /etc/fstab for an override).
+  script: none
+  script_note: partitioning is a build-time decision
+
+cis_mount_tmp_nodev: {titles: [Ensure nodev option set on /tmp partition], mount_option: {path: /tmp, option: nodev}}
+cis_mount_tmp_nosuid: {titles: [Ensure nosuid option set on /tmp partition], mount_option: {path: /tmp, option: nosuid}}
+cis_mount_tmp_noexec: {titles: [Ensure noexec option set on /tmp partition], mount_option: {path: /tmp, option: noexec}}
+cis_mount_dev_shm_nodev: {titles: [Ensure nodev option set on /dev/shm partition], mount_option: {path: /dev/shm, option: nodev}}
+cis_mount_dev_shm_nosuid: {titles: [Ensure nosuid option set on /dev/shm partition], mount_option: {path: /dev/shm, option: nosuid}}
+cis_mount_dev_shm_noexec: {titles: [Ensure noexec option set on /dev/shm partition], mount_option: {path: /dev/shm, option: noexec}}
+cis_mount_home_nodev: {titles: [Ensure nodev option set on /home partition], mount_option: {path: /home, option: nodev}}
+cis_mount_home_nosuid: {titles: [Ensure nosuid option set on /home partition], mount_option: {path: /home, option: nosuid}}
+cis_mount_var_nodev: {titles: [Ensure nodev option set on /var partition], mount_option: {path: /var, option: nodev}}
+cis_mount_var_nosuid: {titles: [Ensure nosuid option set on /var partition], mount_option: {path: /var, option: nosuid}}
+cis_mount_var_tmp_nodev: {titles: [Ensure nodev option set on /var/tmp partition], mount_option: {path: /var/tmp, option: nodev}}
+cis_mount_var_tmp_nosuid: {titles: [Ensure nosuid option set on /var/tmp partition], mount_option: {path: /var/tmp, option: nosuid}}
+cis_mount_var_tmp_noexec: {titles: [Ensure noexec option set on /var/tmp partition], mount_option: {path: /var/tmp, option: noexec}}
+cis_mount_var_log_nodev: {titles: [Ensure nodev option set on /var/log partition], mount_option: {path: /var/log, option: nodev}}
+cis_mount_var_log_nosuid: {titles: [Ensure nosuid option set on /var/log partition], mount_option: {path: /var/log, option: nosuid}}
+cis_mount_var_log_noexec: {titles: [Ensure noexec option set on /var/log partition], mount_option: {path: /var/log, option: noexec}}
+cis_mount_var_log_audit_nodev: {titles: [Ensure nodev option set on /var/log/audit partition], mount_option: {path: /var/log/audit, option: nodev}}
+cis_mount_var_log_audit_nosuid: {titles: [Ensure nosuid option set on /var/log/audit partition], mount_option: {path: /var/log/audit, option: nosuid}}
+cis_mount_var_log_audit_noexec: {titles: [Ensure noexec option set on /var/log/audit partition], mount_option: {path: /var/log/audit, option: noexec}}
+
+# ---- 1.2 package management -----------------------------------------------------------
+
+cis_apt_gpg_key_files:
+  titles: [Ensure access to gpg key files are configured]
+  file: {paths: ['/usr/share/keyrings/%gpg', '/etc/apt/trusted.gpg.d/%gpg'], mode: '0644', type: regular}
+  description: APT signing keys in /usr/share/keyrings and /etc/apt/trusted.gpg.d are root:root and not writable by others.
+
+cis_apt_trusted_gpg_d:
+  titles: [Ensure access to /etc/apt/trusted.gpg.d directory is configured]
+  file: {paths: [/etc/apt/trusted.gpg.d], mode: '0755', type: directory}
+  description: /etc/apt/trusted.gpg.d is root:root, mode 0755 or stricter.
+
+cis_apt_auth_conf_d:
+  titles: [Ensure access to /etc/apt/auth.conf.d directory is configured]
+  file: {paths: [/etc/apt/auth.conf.d], mode: '0755', type: directory}
+  description: /etc/apt/auth.conf.d is root:root, mode 0755 or stricter.
+
+cis_apt_auth_conf_d_files:
+  titles: [Ensure access to files in the /etc/apt/auth.conf.d/ directory is configured]
+  file: {paths: ['/etc/apt/auth.conf.d/%'], mode: '0640', type: regular}
+  description: Repository credentials in /etc/apt/auth.conf.d are root:root, mode 0640 or stricter.
+
+cis_apt_usr_share_keyrings:
+  titles: [Ensure access to /usr/share/keyrings directory is configured]
+  file: {paths: [/usr/share/keyrings], mode: '0755', type: directory}
+  description: /usr/share/keyrings is root:root, mode 0755 or stricter.
+
+cis_apt_sources_list_d:
+  titles: [Ensure access to /etc/apt/sources.list.d directory is configured]
+  file: {paths: [/etc/apt/sources.list.d], mode: '0755', type: directory}
+  description: /etc/apt/sources.list.d is root:root, mode 0755 or stricter.
+
+cis_apt_sources_list_d_files:
+  titles: [Ensure access to files in /etc/apt/sources.list.d are configured]
+  file: {paths: ['/etc/apt/sources.list.d/%'], mode: '0644', type: regular}
+  description: Repository definitions in /etc/apt/sources.list.d are root:root, mode 0644 or stricter.
+
+cis_apt_https_sources_list:
+  titles: [Ensure repositories are set to https in /etc/apt/sources.list]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/apt/sources.list'
+      AND regex_match(line, '^\s*deb(-src)?\s+(\[[^\]]*\]\s+)?http://', 0) IS NOT NULL);
+  description: No repository in /etc/apt/sources.list is fetched over plain http.
+  resolution: Change http:// to https:// on the deb lines of /etc/apt/sources.list (the mirror must serve https), then apt-get update.
+  script: |
+    f=/etc/apt/sources.list
+    [ -f "$f" ] && sed -i -E 's#^(\s*deb(-src)?\s+(\[[^]]*\]\s+)?)http://#\1https://#' "$f"
+  check_only: true
+  script_note: a local or internal mirror may not serve https
+
+cis_apt_https_sources_list_d:
+  titles: [Ensure repositories are set to https in /etc/apt/sources.list.d directory]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/apt/sources.list.d/%.list'
+      AND regex_match(line, '^\s*deb(-src)?\s+(\[[^\]]*\]\s+)?http://', 0) IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/apt/sources.list.d/%.sources'
+      AND regex_match(line, '^\s*URIs:.*\bhttp://', 0) IS NOT NULL);
+  description: No repository in /etc/apt/sources.list.d (.list or deb822 .sources files) is fetched over plain http.
+  resolution: Change http:// to https:// in the deb lines and URIs fields under /etc/apt/sources.list.d/ (the mirror must serve https), then apt-get update.
+  script: |
+    for f in /etc/apt/sources.list.d/*.list; do
+        [ -f "$f" ] && sed -i -E 's#^(\s*deb(-src)?\s+(\[[^]]*\]\s+)?)http://#\1https://#' "$f"
+    done
+    for f in /etc/apt/sources.list.d/*.sources; do
+        [ -f "$f" ] && sed -i -E '/^\s*URIs:/ s#http://#https://#g' "$f"
+    done
+  check_only: true
+  script_note: a local or internal mirror may not serve https
+
+cis_apt_no_insecure_repositories:
+  titles: [Ensure AllowInsecureRepositories is configured]
+  query: &apt_flag_query >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/apt/apt.conf.d/%'
+      AND regex_match(line, '^\s*Acquire::{apt_option}\s+"?{apt_value}"?\s*;', 0) IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/apt/apt.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/apt/apt.conf.d/%')
+      WHERE regex_match(line, '^\s*Acquire::{apt_option}\s', 0) IS NOT NULL
+      AND regex_match(line, '^\s*Acquire::{apt_option}\s+"?{apt_value}"?\s*;', 0) IS NULL);
+  params: {apt_option: AllowInsecureRepositories, apt_value: '(0|false)', apt_set: '0'}
+  description: APT refuses repositories that aren't signed (Acquire::AllowInsecureRepositories set to false, and nothing sets it otherwise).
+  resolution: Put 'Acquire::AllowInsecureRepositories "0";' in /etc/apt/apt.conf.d/60-cis-hardening and remove other settings of it.
+  script: &apt_flag_script |
+    d=/etc/apt/apt.conf.d/60-cis-hardening
+    for f in /etc/apt/apt.conf /etc/apt/apt.conf.d/*; do
+        [ -f "$f" ] && [ "$f" != "$d" ] && sed -i -E '/^\s*Acquire::{apt_option}\s/ s#^#// #' "$f"
+    done
+    touch "$d"
+    sed -i -E '/^\s*Acquire::{apt_option}\s/d' "$d"
+    printf 'Acquire::{apt_option} "{apt_set}";\n' >> "$d"
+
+cis_apt_no_weak_repositories:
+  titles: [Ensure AllowWeakRepositories is configured]
+  query: *apt_flag_query
+  params: {apt_option: AllowWeakRepositories, apt_value: '(0|false)', apt_set: '0'}
+  description: APT refuses repositories signed only with weak algorithms (Acquire::AllowWeakRepositories set to false, and nothing sets it otherwise).
+  resolution: Put 'Acquire::AllowWeakRepositories "0";' in /etc/apt/apt.conf.d/60-cis-hardening and remove other settings of it.
+  script: *apt_flag_script
+
+cis_apt_no_downgrade_insecure:
+  titles: [Ensure AllowDowngradeToInsecureRepositories is configured]
+  query: *apt_flag_query
+  params: {apt_option: AllowDowngradeToInsecureRepositories, apt_value: '(0|false)', apt_set: '0'}
+  description: APT won't fall back to an unsigned repository after a signed one fails (Acquire::AllowDowngradeToInsecureRepositories set to false, and nothing sets it otherwise).
+  resolution: Put 'Acquire::AllowDowngradeToInsecureRepositories "0";' in /etc/apt/apt.conf.d/60-cis-hardening and remove other settings of it.
+  script: *apt_flag_script
+
+cis_apt_check_date:
+  titles: ['Ensure Acquire::Check-Date is configured']
+  query: *apt_flag_query
+  params: {apt_option: Check-Date, apt_value: '(1|true)', apt_set: 'true'}
+  description: APT rejects repository metadata dated in the future (Acquire::Check-Date set to true explicitly, and nothing sets it otherwise).
+  resolution: Put 'Acquire::Check-Date "true";' in /etc/apt/apt.conf.d/60-cis-hardening and remove other settings of it.
+  script: *apt_flag_script
+
+# ---- 1.3 AppArmor / 1.5 process hardening ------------------------------------------------
+
+cis_sysctl_apparmor_restrict_unprivileged_unconfined:
+  titles:
+    - Ensure apparmor_restrict_unprivileged_unconfined is enabled
+    - Ensure kernel.apparmor_restrict_unprivileged_unconfined is enabled
+  sysctl: {key: kernel.apparmor_restrict_unprivileged_unconfined, value: 1}
+  description: Unconfined, unprivileged processes can't use AppArmor to gain capabilities (kernel.apparmor_restrict_unprivileged_unconfined = 1).
+
+cis_sysctl_fs_protected_hardlinks:
+  titles: [Ensure fs.protected_hardlinks is configured]
+  sysctl: {key: fs.protected_hardlinks, value: 1}
+  description: Users can only hard-link files they own or can read and write (fs.protected_hardlinks = 1).
+
+cis_sysctl_fs_protected_symlinks:
+  titles: [Ensure fs.protected_symlinks is configured]
+  sysctl: {key: fs.protected_symlinks, value: 1}
+  description: Symlinks in world-writable sticky directories are only followed by their owner (fs.protected_symlinks = 1).
+
+cis_sysctl_kernel_yama_ptrace_scope:
+  titles: [Ensure kernel.yama.ptrace_scope is configured, Ensure ptrace_scope is configured]
+  sysctl: {key: kernel.yama.ptrace_scope, values: [1, 2, 3]}
+  description: Processes can only ptrace their own descendants or less (kernel.yama.ptrace_scope = 1, 2 or 3).
+
+cis_sysctl_kernel_dmesg_restrict:
+  titles: [Ensure kernel.dmesg_restrict is configured]
+  sysctl: {key: kernel.dmesg_restrict, value: 1}
+  description: Only privileged users can read the kernel log (kernel.dmesg_restrict = 1).
+
+cis_sysctl_kernel_kptr_restrict:
+  titles: [Ensure kernel.kptr_restrict is configured]
+  sysctl: {key: kernel.kptr_restrict, values: [1, 2]}
+  description: Kernel pointer addresses are hidden from unprivileged users (kernel.kptr_restrict = 1 or 2).
+
+cis_apport_disabled:
+  titles: [Ensure Automatic Error Reporting is configured, Ensure Automatic Error Reporting is not enabled]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'apport' AND status = 'install ok installed')
+    OR (NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/apport'
+        AND regex_match(line, '^\s*enabled\s*=\s*[^0\s]', 0) IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM systemd_units WHERE id = 'apport.service' AND active_state = 'active'));
+  description: Apport (automatic crash reporting) is not installed, or is disabled in /etc/default/apport and not running.
+  resolution: Set enabled=0 in /etc/default/apport, then stop and mask apport.service (or apt purge apport).
+  script: |
+    if [ -f /etc/default/apport ]; then
+        if grep -Eq '^\s*enabled\s*=' /etc/default/apport; then
+            sed -i -E 's/^\s*enabled\s*=.*/enabled=0/' /etc/default/apport
+        else
+            echo 'enabled=0' >> /etc/default/apport
+        fi
+    fi
+    systemctl stop apport.service 2>/dev/null || true
+    systemctl mask apport.service
+
+cis_coredump_processsizemax:
+  titles: [Ensure systemd-coredump ProcessSizeMax is configured]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'systemd-coredump' AND status = 'install ok installed')
+    OR (EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*ProcessSizeMax\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf'
+          UNION ALL SELECT regex_match(line, '^\s*ProcessSizeMax\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf')
+        WHERE v = '0')
+      AND NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*ProcessSizeMax\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf'
+          UNION ALL SELECT regex_match(line, '^\s*ProcessSizeMax\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf')
+        WHERE v IS NOT NULL AND v != '0'));
+  description: If systemd-coredump is installed, it doesn't process core dumps (ProcessSizeMax=0).
+  resolution: Set ProcessSizeMax=0 under [Coredump] in /etc/systemd/coredump.conf.d/60-coredump.conf.
+  script: |
+    d=/etc/systemd/coredump.conf.d; f=$d/60-coredump.conf
+    mkdir -p "$d"
+    sed -i -E 's/^\s*ProcessSizeMax\s*=/# &/' /etc/systemd/coredump.conf "$d"/*.conf 2>/dev/null
+    grep -qs '^\[Coredump\]' "$f" || printf '[Coredump]\n' >> "$f"
+    echo 'ProcessSizeMax=0' >> "$f"
+
+cis_coredump_storage:
+  titles: [Ensure systemd-coredump Storage is configured]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'systemd-coredump' AND status = 'install ok installed')
+    OR (EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf'
+          UNION ALL SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf')
+        WHERE v = 'none')
+      AND NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf'
+          UNION ALL SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/coredump.conf.d/%.conf')
+        WHERE v IS NOT NULL AND v != 'none'));
+  description: If systemd-coredump is installed, it doesn't store core dumps (Storage=none).
+  resolution: Set Storage=none under [Coredump] in /etc/systemd/coredump.conf.d/60-coredump.conf.
+  script: |
+    d=/etc/systemd/coredump.conf.d; f=$d/60-coredump.conf
+    mkdir -p "$d"
+    sed -i -E 's/^\s*Storage\s*=/# &/' /etc/systemd/coredump.conf "$d"/*.conf 2>/dev/null
+    grep -qs '^\[Coredump\]' "$f" || printf '[Coredump]\n' >> "$f"
+    echo 'Storage=none' >> "$f"
+
+# ---- 1.6 banners --------------------------------------------------------------------
+# "System information" = the getty escapes \m \r \s \v, or the OS name.
+
+cis_banner_motd:
+  titles: [Ensure /etc/motd is configured, Ensure message of the day is configured properly]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/motd'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/run/motd'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/usr/lib/motd'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/motd.d/%'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/run/motd.d/%'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/usr/lib/motd.d/%'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/update-motd.d/%')
+    WHERE regex_match(line, '(\\[mrsv]|\b[Uu][Bb][Uu][Nn][Tt][Uu]\b)', 0) IS NOT NULL);
+  description: >-
+    The message of the day (/etc/motd, motd.d directories and the /etc/update-motd.d scripts) doesn't show
+    the OS name or getty escapes (\m \r \s \v). Stock Ubuntu's update-motd.d scripts fail this.
+  resolution: Remove OS details from the motd files, and remove or rewrite the /etc/update-motd.d scripts that print them.
+  script: none
+  script_note: the message of the day is a site decision
+
+cis_banner_issue:
+  titles: [Ensure /etc/issue is configured, Ensure local login warning banner is configured properly]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/issue'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/usr/lib/issue.d/%'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/issue.d/%'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/run/issue.d/%')
+    WHERE regex_match(line, '(\\[mrsv]|\b[Uu][Bb][Uu][Nn][Tt][Uu]\b)', 0) IS NOT NULL);
+  description: The local login banner (/etc/issue and issue.d) doesn't show the OS name or getty escapes (\m \r \s \v).
+  resolution: "Replace /etc/issue with your site's warning text, without OS details."
+  script: |
+    cat > /etc/issue <<'NIST_TO_FLEET_EOF'
+    {var_banner_text}
+    NIST_TO_FLEET_EOF
+  check_only: true
+  script_note: the script replaces /etc/issue with the profile's var_banner_text; review the text first
+
+cis_banner_issue_net:
+  titles: [Ensure /etc/issue.net is configured, Ensure remote login warning banner is configured properly]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/issue.net'
+    AND regex_match(line, '(\\[mrsv]|\b[Uu][Bb][Uu][Nn][Tt][Uu]\b)', 0) IS NOT NULL);
+  description: The remote login banner (/etc/issue.net) doesn't show the OS name or getty escapes (\m \r \s \v).
+  resolution: "Replace /etc/issue.net with your site's warning text, without OS details."
+  script: |
+    cat > /etc/issue.net <<'NIST_TO_FLEET_EOF'
+    {var_banner_text}
+    NIST_TO_FLEET_EOF
+  check_only: true
+  script_note: the script replaces /etc/issue.net with the profile's var_banner_text; review the text first
+
+cis_pam_motd:
+  titles: [Ensure pam_motd is configured]
+  query: >-
+    SELECT 1 WHERE (NOT EXISTS (SELECT 1 FROM (
+          SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/sshd'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/login'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/su'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/gdm-password')
+        WHERE regex_match(line, '^\s*session\s+(required|optional)\s+pam_motd\.so\b.*\bmotd=/run/motd\.dynamic\b', 0) IS NOT NULL)
+      OR NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/run/motd.dynamic'
+        AND regex_match(line, '(\\[mrsv]|\b[Uu][Bb][Uu][Nn][Tt][Uu]\b)', 0) IS NOT NULL))
+    AND (NOT EXISTS (SELECT 1 FROM (
+          SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/sshd'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/login'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/su'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/pam.d/gdm-password')
+        WHERE regex_match(line, '^\s*session\s+(required|optional)\s+pam_motd\.so\b.*\bmotd=/etc/motd\b', 0) IS NOT NULL)
+      OR NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/motd'
+        AND regex_match(line, '(\\[mrsv]|\b[Uu][Bb][Uu][Nn][Tt][Uu]\b)', 0) IS NOT NULL));
+  description: >-
+    No pam_motd line in the sshd, login, su or gdm-password PAM stacks shows a motd file containing the OS
+    name or getty escapes. Checks the two files Ubuntu uses (/run/motd.dynamic and /etc/motd): osquery can't
+    open a path named inside another file. Stock Ubuntu fails (/run/motd.dynamic says "Welcome to Ubuntu").
+  resolution: Remove motd= from pam_motd lines in /etc/pam.d/, or make sure the files they name show no OS details.
+  script: none
+  script_note: the message of the day is a site decision
+
+cis_pam_motd_file_access:
+  titles: [Ensure access to pam_motd file is configured]
+  file: {paths: [/run/motd.dynamic, /etc/motd, /run/motd], mode: '0644', type: regular}
+  description: The motd files pam_motd shows on Ubuntu (/run/motd.dynamic, /etc/motd, /run/motd) are root:root, mode 0644 or stricter.
+
+cis_sshd_banner_file_access:
+  titles: [Ensure access to sshd warning banner is configured]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config s JOIN file f ON f.path = s.value
+    WHERE s.keyword = 'banner' AND NOT (f.uid = 0 AND f.gid = 0 AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0
+    AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0
+    AND (CAST(substr(f.mode, 4, 1) AS INTEGER) & 3) = 0));
+  group: ssh
+  description: The file sshd's Banner points to is root:root, mode 0644 or stricter.
+  resolution: "Run: chown root:root <banner file>; chmod u-x,go-wx <banner file> (the file is sshd -T's banner value)."
+  script: |
+    b=$(sshd -T 2>/dev/null | awk '$1 == "banner" && $2 ~ /^\// {print $2}')
+    if [ -n "$b" ] && [ -f "$b" ]; then
+        chown root:root "$b"
+        chmod u-xs,g-wxs,o-wxt "$b"
+    fi
+
+cis_update_notifier_motd_service:
+  titles: [Ensure update-notifier-motd.service is not in use]
+  group: services
+  not_in_use: {packages: [update-notifier-common], units: [update-notifier-motd.service]}
+  check_only: false
+  description: The update-notifier service that writes package-update notices into the login message is neither enabled nor active.
+
+cis_update_notifier_motd_timer:
+  titles: [Ensure update-notifier-motd.timer is not in use]
+  group: services
+  not_in_use: {packages: [update-notifier-common], units: [update-notifier-motd.timer]}
+  check_only: false
+  description: The timer that runs the update-notifier login-message service is neither enabled nor active.
+
+# ---- 1.7 GNOME Display Manager (pass when gdm3 isn't installed) -------------------------
+
+cis_gdm_banner:
+  titles: [Ensure GDM login banner is configured]
+  unless_installed: [gdm3]
+  dconf:
+    section: org/gnome/login-screen
+    file: 60-banner-message
+    keys: {banner-message-enable: 'true', banner-message-text: "'{var_banner_text}'"}
+    match: {banner-message-text: "'.+'"}
+  description: GDM shows a login banner (banner-message-enable=true, non-empty banner-message-text), and users can't change it.
+
+cis_gdm_disable_user_list:
+  titles: [Ensure GDM disable-user-list is configured, Ensure GDM disable-user-list option is enabled]
+  unless_installed: [gdm3]
+  dconf: {section: org/gnome/login-screen, file: 60-login-screen, keys: {disable-user-list: 'true'}}
+  description: GDM's login screen doesn't list user accounts (disable-user-list=true), and users can't change it.
+
+cis_gdm_automount:
+  titles:
+    - Ensure GDM automount is configured
+    - Ensure GDM automatic mounting of removable media is disabled
+    - Ensure GDM disabling automatic mounting of removable media is not overridden
+  unless_installed: [gdm3]
+  dconf: {section: org/gnome/desktop/media-handling, file: 60-media-automount, keys: {automount: 'false', automount-open: 'false'}}
+  description: GNOME doesn't mount or open removable media automatically (automount=false, automount-open=false), and users can't change it.
+
+cis_gdm_autorun_never:
+  titles: [Ensure GDM autorun-never is configured, Ensure GDM autorun-never is enabled, Ensure GDM autorun-never is not overridden]
+  unless_installed: [gdm3]
+  dconf: {section: org/gnome/desktop/media-handling, file: 60-media-autorun, keys: {autorun-never: 'true'}}
+  description: GNOME never runs software from inserted media (autorun-never=true), and users can't change it.
+
+cis_gdm_xdmcp:
+  titles: [Ensure XDMCP is not enabled]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/gdm3/custom.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/gdm3/daemon.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/gdm/custom.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/gdm/daemon.conf')
+    WHERE regex_match(line, '^\s*Enable\s*=\s*true\b', 0) IS NOT NULL);
+  description: >-
+    GDM's XDMCP (unencrypted remote login) is off: no Enable=true in its config. osquery reads lines without
+    their [section], so an Enable=true under [debug] also fails this check.
+  resolution: Remove Enable=true from the [xdmcp] section of /etc/gdm3/custom.conf.
+  script: |
+    for f in /etc/gdm3/custom.conf /etc/gdm3/daemon.conf /etc/gdm/custom.conf /etc/gdm/daemon.conf; do
+        [ -f "$f" ] && sed -i -E '/^\[xdmcp\]/,/^\[/ s/^\s*Enable\s*=\s*true/# &/' "$f"
+    done
+
+# ---- 2 services ----------------------------------------------------------------------
+
+cis_dnsmasq_not_in_use:
+  titles: [Ensure dnsmasq services are not in use]
+  group: services
+  not_in_use: {packages: [dnsmasq], units: [dnsmasq.service]}
+  description: dnsmasq (DNS/DHCP server) is not installed, or its service is neither enabled nor running.
+
+cis_nis_server_not_in_use:
+  titles: [Ensure nis server services are not in use]
+  group: services
+  not_in_use: {packages: [ypserv], units: [ypserv.service]}
+  description: The NIS server (ypserv) is not installed, or its service is neither enabled nor running.
+
+cis_telnet_server_not_in_use:
+  titles: [Ensure telnet server services are not in use]
+  group: services
+  not_in_use: {packages: [telnetd, telnetd-ssl, inetutils-telnetd], units: [inetutils-inetd.service]}
+  description: No telnet server is installed, or inetutils-inetd is neither enabled nor running.
+
+cis_tftp_server_not_in_use:
+  titles: [Ensure tftp server services are not in use]
+  group: services
+  not_in_use: {packages: [tftpd-hpa], units: [tftpd-hpa.service]}
+  description: The TFTP server (tftpd-hpa) is not installed, or its service is neither enabled nor running.
+
+cis_bluetooth_not_in_use:
+  titles: [Ensure bluetooth services are not in use]
+  group: services
+  not_in_use: {packages: [bluez], units: [bluetooth.service]}
+  description: BlueZ is not installed, or bluetooth.service is neither enabled nor running.
+
+cis_ftp_client_absent:
+  titles: [Ensure ftp client is not installed]
+  group: services
+  packages_absent: [ftp, tnftp, inetutils-ftp]
+  description: No FTP client (ftp, tnftp, inetutils-ftp) is installed.
+
+cis_timesyncd_timeserver:
+  titles: [Ensure systemd-timesyncd configured with authorized timeserver]
+  group: services
+  choice: {time_sync: timesyncd}
+  query: >-
+    SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/systemd/timesyncd.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/systemd/timesyncd.conf.d/%.conf')
+    WHERE regex_match(line, '^\s*(NTP|FallbackNTP)\s*=\s*\S', 0) IS NOT NULL;
+  description: systemd-timesyncd has explicit time servers (NTP= or FallbackNTP=) in timesyncd.conf or a drop-in.
+  resolution: "Set NTP=<your time servers> under [Time] in /etc/systemd/timesyncd.conf.d/60-timesyncd.conf, then restart systemd-timesyncd."
+  script: none
+  script_note: which time servers to use is a site decision
+
+cis_timesyncd_active:
+  titles: [Ensure systemd-timesyncd is enabled and running]
+  group: services
+  choice: {time_sync: timesyncd}
+  units_active: {units: [systemd-timesyncd.service]}
+  description: systemd-timesyncd is enabled and running.
+
+cis_chrony_configured:
+  titles: [Ensure chrony is configured, Ensure chrony is configured with authorized timeserver]
+  group: services
+  choice: {time_sync: chrony}
+  query: >-
+    SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/chrony/chrony.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/chrony/conf.d/%.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/chrony/sources.d/%.sources')
+    WHERE regex_match(line, '^\s*(server|pool)\s+\S', 0) IS NOT NULL;
+  description: chrony has at least one server or pool line (chrony.conf, conf.d or sources.d).
+  resolution: Add server or pool lines for your time servers to /etc/chrony/sources.d/, then run chronyc reload sources.
+  script: none
+  script_note: which time servers to use is a site decision
+
+cis_chrony_active:
+  titles: [Ensure chrony is enabled and running]
+  group: services
+  choice: {time_sync: chrony}
+  units_active: {units: [chrony.service]}
+  description: chrony is enabled and running.
+
+cis_cron_yearly:
+  titles: [Ensure access to /etc/cron.yearly is configured]
+  file: {paths: [/etc/cron.yearly], mode: '0700', type: directory}
+  description: /etc/cron.yearly is root:root with no access for group or other.
+
+# ---- 3 network -------------------------------------------------------------------------
+
+cis_kmod_atm: {titles: [Ensure atm kernel module is not available], group: networking, kernel_module: atm, description: The atm protocol module is not loaded and can't be loaded.}
+cis_kmod_can: {titles: [Ensure can kernel module is not available], group: networking, kernel_module: can, description: The CAN bus protocol module is not loaded and can't be loaded.}
+cis_kmod_dccp: {titles: [Ensure dccp kernel module is not available], group: networking, kernel_module: dccp, description: The DCCP protocol module is not loaded and can't be loaded.}
+cis_kmod_rds: {titles: [Ensure rds kernel module is not available], group: networking, kernel_module: rds, description: The RDS protocol module is not loaded and can't be loaded.}
+cis_kmod_sctp: {titles: [Ensure sctp kernel module is not available], group: networking, kernel_module: sctp, description: The SCTP protocol module is not loaded and can't be loaded.}
+cis_kmod_tipc: {titles: [Ensure tipc kernel module is not available], group: networking, kernel_module: tipc, description: The TIPC protocol module is not loaded and can't be loaded.}
+
+cis_sysctl_ipv4_conf_all_forwarding:
+  titles: [Ensure net.ipv4.conf.all.forwarding is configured]
+  group: networking
+  sysctl: {key: net.ipv4.conf.all.forwarding, value: 0}
+  description: IPv4 forwarding is off on all interfaces (net.ipv4.conf.all.forwarding = 0).
+
+cis_sysctl_ipv4_conf_default_forwarding:
+  titles: [Ensure net.ipv4.conf.default.forwarding is configured]
+  group: networking
+  sysctl: {key: net.ipv4.conf.default.forwarding, value: 0}
+  description: IPv4 forwarding is off for new interfaces (net.ipv4.conf.default.forwarding = 0).
+
+cis_sysctl_ipv4_conf_default_rp_filter:
+  titles: [Ensure net.ipv4.conf.default.rp_filter is configured]
+  group: networking
+  sysctl: {key: net.ipv4.conf.default.rp_filter, value: 1}
+  description: Strict reverse-path filtering for new interfaces (net.ipv4.conf.default.rp_filter = 1).
+
+cis_sysctl_ipv4_conf_all_route_localnet:
+  titles: [Ensure net.ipv4.conf.all.route_localnet is configured]
+  group: networking
+  sysctl: {key: net.ipv4.conf.all.route_localnet, value: 0}
+  description: Loopback addresses aren't routed to or from other interfaces (net.ipv4.conf.all.route_localnet = 0).
+
+cis_sysctl_ipv6_conf_default_forwarding:
+  titles: [Ensure net.ipv6.conf.default.forwarding is configured]
+  group: networking
+  sysctl: {key: net.ipv6.conf.default.forwarding, value: 0}
+  description: IPv6 forwarding is off for new interfaces (net.ipv6.conf.default.forwarding = 0). Passes when IPv6 is disabled.
+
+# ---- 5.1 SSH ----------------------------------------------------------------------------
+
+cis_sshd_ciphers:
+  titles: [Ensure sshd Ciphers are configured]
+  group: ssh
+  sshd: {keyword: Ciphers, value: '{sshd_strong_ciphers}'}
+  query_override: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'ciphers'
+    AND regex_match(lower(value), '(^|,)((3des|blowfish|cast128|aes(128|192|256))-cbc|arcfour(128|256)?|rijndael-cbc@lysator\.liu\.se)(,|$)', 0) IS NOT NULL);
+  description: sshd offers no weak ciphers (CBC modes, arcfour, rijndael-cbc).
+  resolution: "Set 'Ciphers {sshd_strong_ciphers}' in the effective sshd configuration, then reload sshd."
+
+cis_sshd_macs:
+  titles: [Ensure sshd MACs are configured]
+  group: ssh
+  sshd: {keyword: MACs, value: '{sshd_strong_macs}'}
+  query_override: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'macs'
+    AND regex_match(lower(value), '(^|,)(hmac-md5|hmac-md5-96|hmac-ripemd160|hmac-sha1-96|umac-64@openssh\.com|hmac-md5-etm@openssh\.com|hmac-md5-96-etm@openssh\.com|hmac-ripemd160-etm@openssh\.com|hmac-sha1-96-etm@openssh\.com|umac-64-etm@openssh\.com|umac-128-etm@openssh\.com)(,|$)', 0) IS NOT NULL);
+  description: >-
+    sshd offers no weak MACs (MD5, RIPEMD-160, 96-bit truncations, 64-bit UMAC, UMAC-128-ETM). OpenSSH's
+    default list includes some of them, so a stock install fails.
+  resolution: "Set 'MACs {sshd_strong_macs}' in the effective sshd configuration, then reload sshd."
+
+cis_sshd_disable_forwarding:
+  titles: [Ensure sshd DisableForwarding is enabled]
+  group: ssh
+  sshd: {keyword: DisableForwarding, value: 'yes'}
+  description: sshd disables all forwarding (X11, agent, TCP, StreamLocal).
+
+cis_sshd_gssapi_authentication:
+  titles: [Ensure sshd GSSAPIAuthentication is disabled]
+  group: ssh
+  sshd: {keyword: GSSAPIAuthentication, value: 'no'}
+  description: sshd doesn't accept GSSAPI (Kerberos) authentication.
+
+cis_sshd_pq_kex:
+  titles: [Ensure sshd post-quantum cryptography key exchange algorithms are configured]
+  only: [2204, 2404]
+  group: ssh
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config)
+    OR EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms' AND value LIKE '%sntrup761x25519-sha512%');
+  description: sshd offers the post-quantum key exchange sntrup761x25519-sha512.
+  resolution: Add sntrup761x25519-sha512@openssh.com to KexAlgorithms (the profile's sshd_strong_kex, used by the KexAlgorithms remediation).
+  script: none
+  script_note: KexAlgorithms is set by the KexAlgorithms remediation (profile param sshd_strong_kex)
+
+cis_sshd_pq_kex_openssh10:
+  titles: [Ensure sshd post-quantum cryptography key exchange algorithms are configured]
+  only: [2604]
+  group: ssh
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config)
+    OR (EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms' AND value LIKE '%sntrup761x25519-sha512%')
+      AND EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms' AND value LIKE '%mlkem768x25519-sha256%'));
+  description: sshd offers the post-quantum key exchanges sntrup761x25519-sha512 and mlkem768x25519-sha256 (OpenSSH 9.9 and later).
+  resolution: Add sntrup761x25519-sha512 and mlkem768x25519-sha256 to KexAlgorithms (the profile's sshd_strong_kex, used by the KexAlgorithms remediation).
+  script: none
+  script_note: KexAlgorithms is set by the KexAlgorithms remediation (profile param sshd_strong_kex)
+
+cis_sshd_config_d_access:
+  titles: [Ensure access to /etc/ssh/sshd_config.d/ directory is configured]
+  group: ssh
+  file: {paths: [/etc/ssh/sshd_config.d], mode: '0700', type: directory}
+  description: The sshd drop-in directory /etc/ssh/sshd_config.d is root:root and closed to group and others (0700).
+
+# ---- 5.2 sudo ---------------------------------------------------------------------------
+
+cis_sudo_no_authenticate_disabled:
+  titles: [Ensure re-authentication for privilege escalation is not disabled globally]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+    WHERE regex_match(line, '^[^#].*!authenticate', 0) IS NOT NULL);
+  description: No sudoers rule disables re-authentication (!authenticate).
+  resolution: Remove !authenticate from /etc/sudoers and /etc/sudoers.d/* with visudo.
+  script: none
+  script_note: sudoers edits are left to an administrator (visudo)
+
+cis_sudo_timestamp_timeout:
+  titles: [Ensure sudo timestamp_timeout is configured, Ensure sudo authentication timeout is configured correctly]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT regex_match(line, '\btimestamp_timeout\s*=\s*(-?[0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sudoers'
+      UNION ALL SELECT regex_match(line, '\btimestamp_timeout\s*=\s*(-?[0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+    WHERE v IS NOT NULL AND (CAST(v AS INTEGER) < 0 OR CAST(v AS INTEGER) > 15));
+  description: >-
+    sudo's credential cache isn't disabled or longer than 15 minutes: any timestamp_timeout in sudoers is
+    0 to 15. Unset means sudo's default (15 minutes on Ubuntu).
+  resolution: Set 'Defaults timestamp_timeout=15' (or less) in /etc/sudoers with visudo, and remove larger or negative values.
+  script: none
+  script_note: sudoers edits are left to an administrator (visudo)
+
+# ---- 5.3 PAM ----------------------------------------------------------------------------
+
+cis_pkg_libpam_runtime:
+  titles: [Ensure latest version of pam is installed]
+  group: pwpolicy
+  query: SELECT 1 FROM deb_packages WHERE name = 'libpam-runtime' AND status = 'install ok installed';
+  description: >-
+    libpam-runtime is installed. Whether it's the latest version needs apt (apt list --upgradable), which
+    osquery can't run; Fleet's software inventory shows the installed version.
+  resolution: "Install or upgrade it: apt-get install -y libpam-runtime"
+  script: DEBIAN_FRONTEND=noninteractive apt-get install -y libpam-runtime
+
+cis_pkg_libpam_modules:
+  titles: [Ensure latest version of libpam-modules is installed, Ensure libpam-modules is installed]
+  group: pwpolicy
+  query: SELECT 1 FROM deb_packages WHERE name = 'libpam-modules' AND status = 'install ok installed';
+  description: >-
+    libpam-modules is installed. Whether it's the latest version needs apt (apt list --upgradable), which
+    osquery can't run; Fleet's software inventory shows the installed version.
+  resolution: "Install or upgrade it: apt-get install -y libpam-modules"
+  script: DEBIAN_FRONTEND=noninteractive apt-get install -y libpam-modules
+
+cis_pkg_cracklib_runtime:
+  titles: [Ensure latest version of cracklib-runtime is installed]
+  group: pwpolicy
+  query: SELECT 1 FROM deb_packages WHERE name = 'cracklib-runtime' AND status = 'install ok installed';
+  description: >-
+    cracklib-runtime (the dictionary pam_pwquality checks against) is installed. Whether it's the latest
+    version needs apt, which osquery can't run.
+  resolution: "Install or upgrade it: apt-get install -y cracklib-runtime"
+  script: DEBIAN_FRONTEND=noninteractive apt-get install -y cracklib-runtime
+
+# PAM stack changes (common-*) are check-only: CIS does them with pam-auth-update
+# profiles, and a broken stack locks everyone out.
+
+cis_pam_unix_enabled:
+  titles: [Ensure pam_unix module is enabled]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-account' AND regex_match(line, '^\s*account\s.*\bpam_unix\.so\b', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\s*auth\s.*\bpam_unix\.so\b', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s.*\bpam_unix\.so\b', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-session' AND regex_match(line, '^\s*session\s.*\bpam_unix\.so\b', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-session-noninteractive' AND regex_match(line, '^\s*session\s.*\bpam_unix\.so\b', 0) IS NOT NULL);
+  description: pam_unix is in all five common PAM stacks (account, auth, password, session, session-noninteractive).
+  resolution: "Enable the Unix authentication profile: pam-auth-update --enable unix"
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pam_faillock_enabled:
+  titles: [Ensure pam_faillock module is enabled]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\s*auth\s.*\bpam_faillock\.so\b.*\bpreauth\b', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth' AND regex_match(line, '^\s*auth\s.*\bpam_faillock\.so\b.*\bauthfail\b', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-account' AND regex_match(line, '^\s*account\s.*\bpam_faillock\.so\b', 0) IS NOT NULL);
+  description: pam_faillock runs before (preauth) and after (authfail) authentication in common-auth, and in common-account.
+  resolution: Add faillock and faillock_notify profiles under /usr/share/pam-configs/ and enable them with pam-auth-update (see the CIS remediation).
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pam_pwquality_enabled:
+  titles: [Ensure pam_pwquality module is enabled]
+  group: pwpolicy
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+    AND regex_match(line, '^\s*password\s.*\bpam_pwquality\.so\b', 0) IS NOT NULL;
+  description: pam_pwquality checks new passwords (common-password).
+  resolution: "Install libpam-pwquality and enable its profile: pam-auth-update --enable pwquality"
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pam_pwhistory_enabled:
+  titles: [Ensure pam_pwhistory module is enabled]
+  group: pwpolicy
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+    AND regex_match(line, '^\s*password\s.*\bpam_pwhistory\.so\b', 0) IS NOT NULL;
+  description: pam_pwhistory stops reuse of recent passwords (common-password).
+  resolution: Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update (see the CIS remediation).
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_faillock_deny:
+  titles: [Ensure password failed attempts lockout is configured]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*deny\s*=\s*([0-9]+)', 1) AS v
+        FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE CAST(v AS INTEGER) BETWEEN 1 AND 5)
+    AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*deny\s*=\s*([0-9]+)', 1) AS v
+        FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 5)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth'
+        AND regex_match(line, '^\s*auth\s+(requisite|required|sufficient)\s+pam_faillock\.so\s+([^#]+\s+)?deny\s*=\s*(0|[6-9]|[1-9][0-9]+)\b', 0) IS NOT NULL);
+  description: Accounts lock after at most 5 failed logins (deny = 1 to 5 in /etc/security/faillock.conf, not overridden on the pam_faillock line).
+  resolution: Set 'deny = {var_faillock_deny}' in /etc/security/faillock.conf and remove larger deny= arguments from pam_faillock in /etc/pam.d/common-auth.
+  script: |
+    f=/etc/security/faillock.conf
+    touch "$f"
+    if grep -Eq '^\s*#?\s*deny\s*=' "$f"; then
+        sed -i -E 's/^\s*#?\s*deny\s*=.*/deny = {var_faillock_deny}/' "$f"
+    else
+        echo 'deny = {var_faillock_deny}' >> "$f"
+    fi
+
+cis_faillock_unlock_time:
+  titles: [Ensure password unlock time is configured]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*unlock_time\s*=\s*([0-9]+)', 1) AS v
+        FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE CAST(v AS INTEGER) = 0 OR CAST(v AS INTEGER) >= 900)
+    AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*unlock_time\s*=\s*([0-9]+)', 1) AS v
+        FROM file_lines WHERE path LIKE '/etc/security/faillock.conf') WHERE v IS NOT NULL AND CAST(v AS INTEGER) BETWEEN 1 AND 899)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-auth'
+        AND regex_match(line, '^\s*auth\s+(requisite|required|sufficient)\s+pam_faillock\.so\s+([^#]+\s+)?unlock_time\s*=\s*([1-9]|[1-9][0-9]|[1-8][0-9][0-9])\b', 0) IS NOT NULL);
+  description: Locked accounts stay locked for at least 15 minutes, or until an administrator unlocks them (unlock_time = 0 or 900+ in /etc/security/faillock.conf).
+  resolution: Set 'unlock_time = {var_faillock_unlock_time}' in /etc/security/faillock.conf and remove shorter unlock_time= arguments from pam_faillock in /etc/pam.d/common-auth.
+  script: |
+    f=/etc/security/faillock.conf
+    touch "$f"
+    if grep -Eq '^\s*#?\s*unlock_time\s*=' "$f"; then
+        sed -i -E 's/^\s*#?\s*unlock_time\s*=.*/unlock_time = {var_faillock_unlock_time}/' "$f"
+    else
+        echo 'unlock_time = {var_faillock_unlock_time}' >> "$f"
+    fi
+
+cis_pwquality_maxrepeat:
+  titles: [Ensure password same consecutive characters is configured]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*maxrepeat\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf'
+          UNION ALL SELECT regex_match(line, '^\s*maxrepeat\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf')
+        WHERE CAST(v AS INTEGER) BETWEEN 1 AND 3)
+    AND NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*maxrepeat\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf'
+          UNION ALL SELECT regex_match(line, '^\s*maxrepeat\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf')
+        WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 3)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+        AND regex_match(line, '^\s*password\s+(requisite|required|sufficient)\s+pam_pwquality\.so\s+([^#]+\s+)?maxrepeat\s*=\s*(0|[4-9]|[1-9][0-9]+)\b', 0) IS NOT NULL);
+  description: New passwords can't repeat a character more than 3 times in a row (pwquality maxrepeat = 1 to 3).
+  resolution: Set 'maxrepeat = {var_pwquality_maxrepeat}' in /etc/security/pwquality.conf.d/50-pwrepeat.conf and remove other maxrepeat settings.
+  script: |
+    d=/etc/security/pwquality.conf.d
+    mkdir -p "$d"
+    sed -i -E 's/^\s*maxrepeat\s*=/# &/' /etc/security/pwquality.conf "$d"/*.conf 2>/dev/null
+    printf 'maxrepeat = %s\n' '{var_pwquality_maxrepeat}' > "$d/50-pwrepeat.conf"
+
+cis_pwquality_maxsequence:
+  titles: [Ensure password maximum sequential characters is configured]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*maxsequence\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf'
+          UNION ALL SELECT regex_match(line, '^\s*maxsequence\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf')
+        WHERE CAST(v AS INTEGER) BETWEEN 1 AND 3)
+    AND NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*maxsequence\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf'
+          UNION ALL SELECT regex_match(line, '^\s*maxsequence\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf')
+        WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 3)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+        AND regex_match(line, '^\s*password\s+(requisite|required|sufficient)\s+pam_pwquality\.so\s+([^#]+\s+)?maxsequence\s*=\s*(0|[4-9]|[1-9][0-9]+)\b', 0) IS NOT NULL);
+  description: New passwords can't contain sequences (abc, 123) longer than 3 characters (pwquality maxsequence = 1 to 3).
+  resolution: Set 'maxsequence = {var_pwquality_maxsequence}' in /etc/security/pwquality.conf.d/50-pwmaxsequence.conf and remove other maxsequence settings.
+  script: |
+    d=/etc/security/pwquality.conf.d
+    mkdir -p "$d"
+    sed -i -E 's/^\s*maxsequence\s*=/# &/' /etc/security/pwquality.conf "$d"/*.conf 2>/dev/null
+    printf 'maxsequence = %s\n' '{var_pwquality_maxsequence}' > "$d/50-pwmaxsequence.conf"
+
+cis_pwquality_enforce_for_root:
+  titles: [Ensure password quality is enforced for the root user]
+  group: pwpolicy
+  query: >-
+    SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf.d/%.conf')
+    WHERE regex_match(line, '^\s*enforce_for_root\b', 0) IS NOT NULL;
+  description: Password quality rules also apply when root sets a password (enforce_for_root in pwquality.conf or pwquality.conf.d).
+  resolution: Add enforce_for_root to /etc/security/pwquality.conf.d/50-pwroot.conf.
+  script: |
+    mkdir -p /etc/security/pwquality.conf.d
+    printf 'enforce_for_root\n' > /etc/security/pwquality.conf.d/50-pwroot.conf
+
+cis_pwhistory_remember:
+  titles: [Ensure password history remember is configured]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=([0-9]+)\b', 2) AS v
+          FROM file_lines WHERE path LIKE '/etc/pam.d/common-password')
+        WHERE CAST(v AS INTEGER) >= {var_pwhistory_remember})
+    OR EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*remember\s*=\s*([0-9]+)', 1) AS v
+          FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf')
+        WHERE CAST(v AS INTEGER) >= {var_pwhistory_remember}
+        AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+          AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=', 0) IS NOT NULL));
+  description: pam_pwhistory remembers at least the last {var_pwhistory_remember} passwords (remember= on its common-password line, or in /etc/security/pwhistory.conf).
+  resolution: Add remember={var_pwhistory_remember} to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pwhistory_enforce_for_root:
+  titles: [Ensure password history is enforced for the root user]
+  group: pwpolicy
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+    AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?enforce_for_root\b', 0) IS NOT NULL;
+  description: Password history also applies when root sets a password (enforce_for_root on the pam_pwhistory line).
+  resolution: Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pwhistory_use_authtok:
+  titles: [Ensure pam_pwhistory includes use_authtok]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+      AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?use_authtok\b', 0) IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf'
+      AND regex_match(line, '^\s*use_authtok\b', 0) IS NOT NULL);
+  description: pam_pwhistory checks the password the earlier module accepted (use_authtok on its line, or in /etc/security/pwhistory.conf).
+  resolution: Add use_authtok to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pam_unix_no_remember:
+  titles: [Ensure pam_unix does not include remember]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-%'
+    AND regex_match(line, '^\s*[^#\s][^#]*\s+pam_unix\.so\s+([^#]+\s+)?remember=[0-9]+\b', 0) IS NOT NULL);
+  description: pam_unix doesn't keep password history (no remember= in /etc/pam.d/common-*); pam_pwhistory does that instead.
+  resolution: Remove remember= from pam_unix.so in the unix pam-auth-update profile (/usr/share/pam-configs/unix), then run pam-auth-update.
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pam_unix_strong_hash:
+  titles: [Ensure pam_unix includes a strong password hashing algorithm]
+  group: pwpolicy
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+    AND regex_match(line, '^\s*password\s+[^#]+\s+pam_unix\.so\s+([^#]+\s+)?(sha512|yescrypt)\b', 0) IS NOT NULL;
+  description: pam_unix hashes new passwords with sha512 or yescrypt.
+  resolution: Add yescrypt (or sha512) to the pam_unix.so password line in /usr/share/pam-configs/unix, then run pam-auth-update.
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+cis_pam_unix_use_authtok:
+  titles: [Ensure pam_unix includes use_authtok]
+  group: pwpolicy
+  query: >-
+    SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password'
+    AND regex_match(line, '^\s*password\s+[^#]+\s+pam_unix\.so\s+([^#]+\s+)?use_authtok\b', 0) IS NOT NULL;
+  description: pam_unix sets the password the earlier modules (pwquality, pwhistory) accepted (use_authtok on its password line).
+  resolution: Add use_authtok to the pam_unix.so password line in /usr/share/pam-configs/unix, then run pam-auth-update.
+  script: none
+  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+
+# ---- 5.4 accounts -----------------------------------------------------------------------
+
+cis_login_defs_encrypt_method:
+  titles: [Ensure strong password hashing algorithm is configured]
+  group: pwpolicy
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/login.defs'
+      AND regex_match(line, '^\s*ENCRYPT_METHOD\s+(SHA512|YESCRYPT)\s*$', 0) IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/login.defs'
+      AND regex_match(line, '^\s*ENCRYPT_METHOD\s', 0) IS NOT NULL
+      AND regex_match(line, '^\s*ENCRYPT_METHOD\s+(SHA512|YESCRYPT)\s*$', 0) IS NULL);
+  description: Tools that set passwords from /etc/login.defs hash them with SHA512 or YESCRYPT (ENCRYPT_METHOD).
+  resolution: Set 'ENCRYPT_METHOD YESCRYPT' (or SHA512) in /etc/login.defs.
+  script: |
+    if grep -Eq '^\s*#?\s*ENCRYPT_METHOD\s' /etc/login.defs; then
+        sed -i -E 's/^\s*#?\s*ENCRYPT_METHOD\s.*/ENCRYPT_METHOD YESCRYPT/' /etc/login.defs
+    else
+        echo 'ENCRYPT_METHOD YESCRYPT' >> /etc/login.defs
+    fi
+
+cis_root_only_gid0_group:
+  titles: [Ensure group root is the only GID 0 group]
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM groups WHERE gid = 0 AND groupname != 'root');
+  description: root is the only group with GID 0.
+  resolution: Give any other GID 0 group a new GID (groupmod -g <gid> <group>).
+  script: none
+  script_note: which group changes needs a human decision
+
+cis_root_access_controlled:
+  titles: [Ensure root account access is controlled]
+  query: SELECT 1 FROM shadow WHERE username = 'root' AND password_status IN ('active', 'locked', 'not_set');
+  description: root either has a password or is locked; it never has an empty password.
+  resolution: "Set a root password (passwd root) or lock the account (usermod -L root)."
+  script: none
+  script_note: whether root gets a password or is locked is a site decision
+
+cis_root_path_integrity:
+  titles: [Ensure root path integrity]
+  skip: root's PATH is a property of its login environment, which osquery can't read
+
+cis_root_umask:
+  titles: [Ensure root user umask is configured]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT regex_match(line, '^\s*umask\s+([0-7]{3,4})\b', 1) AS v FROM file_lines WHERE path LIKE '/root/.profile'
+      UNION ALL SELECT regex_match(line, '^\s*umask\s+([0-7]{3,4})\b', 1) AS v FROM file_lines WHERE path LIKE '/root/.bashrc')
+    WHERE v IS NOT NULL AND NOT ((CAST(substr(v, -2, 1) AS INTEGER) & 2) = 2 AND (CAST(substr(v, -1, 1) AS INTEGER) & 7) = 7));
+  description: Root's /root/.profile and /root/.bashrc don't set a umask weaker than 027 (numeric umasks only).
+  resolution: Change any weaker umask in /root/.profile and /root/.bashrc to umask 0027.
+  script: |
+    for f in /root/.profile /root/.bashrc; do
+        [ -f "$f" ] && sed -i -E 's/^(\s*)umask\s+[0-7]{3,4}\b/\1umask 0027/' "$f"
+    done
+
+cis_nologin_accounts_locked:
+  titles: [Ensure accounts without a valid login shell are locked]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN shadow s ON s.username = u.username
+    WHERE u.username != 'root' AND s.password_status NOT IN ('locked', 'not_set')
+    AND u.shell NOT IN (SELECT trim(line) FROM file_lines WHERE path LIKE '/etc/shells'
+      AND regex_match(line, '^\s*/', 0) IS NOT NULL AND line NOT LIKE '%nologin%'));
+  description: Every account except root whose shell isn't a valid login shell (in /etc/shells, not nologin) is locked.
+  resolution: "Lock each one: usermod -L <user>"
+  script: |
+    shells=$(awk '/^\// && !/nologin/' /etc/shells)
+    awk -F: '$1 != "root" {print $1 ":" $7}' /etc/passwd | while IFS=: read -r u sh; do
+        printf '%s\n' "$shells" | grep -qxF -- "$sh" && continue
+        passwd -S "$u" 2>/dev/null | awk '{exit ($2 ~ /^L/) ? 0 : 1}' || usermod -L "$u"
+    done
+  check_only: true
+  script_note: locking accounts can stop services that log in with them
+
+cis_shell_tmout:
+  titles: [Ensure default user shell timeout is configured]
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^[^#]*\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/bash.bashrc'
+          UNION ALL SELECT regex_match(line, '^[^#]*\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile'
+          UNION ALL SELECT regex_match(line, '^[^#]*\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh')
+        WHERE CAST(v AS INTEGER) BETWEEN 1 AND 900)
+    AND NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^[^#]*\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/bash.bashrc'
+          UNION ALL SELECT regex_match(line, '^[^#]*\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile'
+          UNION ALL SELECT regex_match(line, '^[^#]*\bTMOUT=([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh')
+        WHERE v IS NOT NULL AND CAST(v AS INTEGER) NOT BETWEEN 1 AND 900)
+    AND EXISTS (SELECT 1 FROM (
+          SELECT line FROM file_lines WHERE path LIKE '/etc/bash.bashrc'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh')
+        WHERE regex_match(line, '^[^#]*\b(readonly\s+TMOUT\b|typeset\s+-[a-z]*r[a-z]*\s+TMOUT=)', 0) IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM (
+          SELECT line FROM file_lines WHERE path LIKE '/etc/bash.bashrc'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/profile.d/%.sh')
+        WHERE regex_match(line, '^[^#]*\b(export\s+([^#]*\s)?TMOUT\b|typeset\s+-[a-z]*x[a-z]*\s+TMOUT=)', 0) IS NOT NULL);
+  description: Idle shells time out after at most 15 minutes, and users can't change it (TMOUT 1 to 900, readonly and exported).
+  resolution: Put 'typeset -xr TMOUT={var_shell_tmout}' in /etc/profile.d/50-tmout.sh and remove other TMOUT settings.
+  script: |
+    f=/etc/profile.d/50-tmout.sh
+    # TMOUT set readonly twice makes every login print an error: keep one definition
+    for g in /etc/bash.bashrc /etc/profile /etc/profile.d/*.sh; do
+        [ -f "$g" ] && [ "$g" != "$f" ] && sed -i -E '/^[^#]*\bTMOUT\b/ s/^/# /' "$g"
+    done
+    printf '%s\n' '# Set by nist_to_fleet (CIS default user shell timeout)' 'typeset -xr TMOUT={var_shell_tmout}' > "$f"
+
+# ---- 6 logging and auditing ----------------------------------------------------------------
+
+cis_journald_active:
+  titles: [Ensure journald service is active, Ensure journald service is enabled and active]
+  units_active: {units: [systemd-journald.service], enabled: false}
+  description: systemd-journald is running.
+
+cis_journal_remote_not_in_use:
+  titles: [Ensure systemd-journal-remote service is not in use]
+  group: services
+  not_in_use:
+    packages: [systemd-journal-remote]
+    units: [systemd-journal-remote.socket, systemd-journal-remote.service]
+  check_only: false
+  description: The host doesn't accept remote journal uploads (systemd-journal-remote socket and service neither enabled nor active).
+
+# 22.04 splits logging into a journald branch and an rsyslog branch; the
+# profile's choices.logging picks one (24.04 and 26.04 assume rsyslog).
+
+cis_journald_forward_to_syslog_off:
+  titles: [Ensure journald ForwardToSyslog is disabled]
+  choice: {logging: journald}
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf'
+          UNION ALL SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf.d/%.conf')
+        WHERE lower(v) = '{fwd_value}')
+    AND NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf'
+          UNION ALL SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf.d/%.conf')
+        WHERE v IS NOT NULL AND lower(v) != '{fwd_value}');
+  params: {fwd_value: 'no'}
+  description: journald keeps logs itself and doesn't pass them to a syslog daemon (ForwardToSyslog=no, and nothing sets it otherwise).
+  resolution: Set ForwardToSyslog=no under [Journal] in /etc/systemd/journald.conf.d/60-cis-logging.conf, remove other ForwardToSyslog settings, and restart systemd-journald.
+  script: &journald_fwd_script |
+    d=/etc/systemd/journald.conf.d
+    mkdir -p "$d"
+    for f in /etc/systemd/journald.conf "$d"/*.conf; do
+        [ -f "$f" ] && sed -i -E '/^\s*ForwardToSyslog\s*=/ s/^/# /' "$f"
+    done
+    printf '[Journal]\nForwardToSyslog={fwd_value}\n' > "$d/60-cis-logging.conf"
+    systemctl restart systemd-journald.service
+
+cis_journald_forward_to_syslog_on:
+  titles: [Ensure journald is configured to send logs to rsyslog]
+  choice: {logging: rsyslog}
+  # Ubuntu's compiled-in default is yes, so an unset value passes
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+          SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf'
+          UNION ALL SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf.d/%.conf')
+        WHERE v IS NOT NULL AND lower(v) != 'yes');
+  params: {fwd_value: 'yes'}
+  description: journald passes its logs on to rsyslog (ForwardToSyslog is yes, Ubuntu's default, and nothing sets it otherwise).
+  resolution: Set ForwardToSyslog=yes under [Journal] in /etc/systemd/journald.conf.d/60-cis-logging.conf, remove other ForwardToSyslog settings, and restart systemd-journald.
+  script: *journald_fwd_script
+
+cis_journal_remote_installed:
+  titles: [Ensure systemd-journal-remote is installed]
+  choice: {logging: journald}
+  group: services
+  query: SELECT 1 FROM deb_packages WHERE name = 'systemd-journal-remote' AND status = 'install ok installed';
+  description: systemd-journal-remote, which provides systemd-journal-upload for sending the journal to a log server, is installed.
+  resolution: "Install it: apt-get install -y systemd-journal-remote"
+  script: DEBIAN_FRONTEND=noninteractive apt-get install -y systemd-journal-remote
+
+cis_journal_upload_active:
+  titles: [Ensure systemd-journal-upload is enabled and active]
+  choice: {logging: journald}
+  group: services
+  units_active: {units: [systemd-journal-upload.service]}
+  check_only: true
+  script_note: the upload URL and certificates in /etc/systemd/journal-upload.conf must be set first
+  description: systemd-journal-upload is enabled and running, sending the journal to the central log server.
+
+cis_rsyslog_no_remote_input:
+  titles: [Ensure rsyslog is not configured to receive logs from a remote client]
+  choice: {logging: rsyslog}
+  group: services
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM (
+      SELECT line FROM file_lines WHERE path LIKE '/etc/rsyslog.conf'
+      UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/rsyslog.d/%.conf')
+    WHERE regex_match(line, '^\s*(module\(load="?imtcp"?\)|input\(type="?imtcp"?\b|\$ModLoad\s+imtcp\b|\$InputTCPServerRun\b)', 0) IS NOT NULL);
+  description: rsyslog doesn't load its TCP input (imtcp), so it doesn't accept logs from other hosts.
+  resolution: Remove the imtcp module(load=...)/input(type=...) or $ModLoad imtcp / $InputTCPServerRun lines from /etc/rsyslog.conf and /etc/rsyslog.d/, then restart rsyslog.
+  script: |
+    for f in /etc/rsyslog.conf /etc/rsyslog.d/*.conf; do
+        [ -f "$f" ] && sed -i -E '/^\s*(module\(load="?imtcp"?\)|input\(type="?imtcp"?|\$ModLoad\s+imtcp|\$InputTCPServerRun)/ s/^/# /' "$f"
+    done
+    systemctl restart rsyslog.service 2>/dev/null || true
+  check_only: true
+  script_note: a central log server needs imtcp; check the host's role first
+
+cis_logfile_access:
+  titles: [Ensure access to all logfiles has been configured]
+  group: services
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file f WHERE f.path LIKE '/var/log/%%' AND f.type = 'regular' AND NOT (
+      CASE
+        WHEN f.filename IN ('lastlog', 'wtmp', 'btmp', 'README') OR f.filename LIKE 'lastlog.%'
+          OR f.filename LIKE 'wtmp.%' OR f.filename LIKE 'wtmp-%' OR f.filename LIKE 'btmp.%' OR f.filename LIKE 'btmp-%'
+        THEN f.uid = 0 AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'utmp'))
+          AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0
+          AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(f.mode, 4, 1) AS INTEGER) & 3) = 0
+        WHEN f.filename LIKE 'cloud-init.log%' OR f.filename LIKE 'localmessages%' OR f.filename LIKE 'waagent.log%'
+        THEN f.uid IN (SELECT uid FROM users WHERE username IN ('root', 'syslog'))
+          AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'adm'))
+          AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0
+          AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(f.mode, 4, 1) AS INTEGER) & 3) = 0
+        WHEN f.filename LIKE '%.journal' OR f.filename LIKE '%.journal~'
+        THEN f.uid = 0 AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'systemd-journal'))
+          AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0
+          AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND CAST(substr(f.mode, 4, 1) AS INTEGER) = 0
+        ELSE (f.uid IN (SELECT uid FROM users WHERE username IN ('root', 'syslog'))
+            AND f.gid IN (SELECT gid FROM groups WHERE groupname IN ('root', 'adm'))
+          OR f.uid IN (SELECT uid FROM users WHERE shell NOT IN (SELECT trim(line) FROM file_lines
+            WHERE path LIKE '/etc/shells' AND regex_match(line, '^\s*/', 0) IS NOT NULL AND line NOT LIKE '%nologin%')))
+          AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(f.mode, 2, 1) AS INTEGER) & 1) = 0
+          AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & 3) = 0 AND CAST(substr(f.mode, 4, 1) AS INTEGER) = 0
+      END));
+  description: >-
+    Files under /var/log are owned by root, syslog or a service account, and not readable by other users
+    (0640, or 0664 for lastlog/wtmp/btmp and 0644 for cloud-init/waagent logs). Reads every file under
+    /var/log, recursively.
+  resolution: Fix the files the policy finds (chmod g-wx,o-rwx and chown root:adm in most cases; see the CIS remediation for the exceptions).
+  script: none
+  script_note: which account owns each log depends on the package that writes it; fix per file
+
+cis_aide_regular_check:
+  titles: [Ensure filesystem integrity is regularly checked]
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id = 'dailyaidecheck.timer'
+      AND active_state = 'active' AND unit_file_state = 'enabled')
+    AND EXISTS (SELECT 1 FROM systemd_units WHERE id = 'dailyaidecheck.service' AND unit_file_state IN ('static', 'enabled'));
+  description: AIDE's daily check runs (dailyaidecheck.timer enabled and active).
+  resolution: "Enable the timer: systemctl unmask dailyaidecheck.timer dailyaidecheck.service && systemctl enable --now dailyaidecheck.timer"
+  script: |
+    systemctl unmask dailyaidecheck.timer dailyaidecheck.service
+    systemctl enable --now dailyaidecheck.timer
+
+# ---- 7 system maintenance ---------------------------------------------------------------
+
+cis_etc_shells_access:
+  titles: [Ensure access to /etc/shells is configured]
+  file: {paths: [/etc/shells], mode: '0644', type: regular}
+  description: /etc/shells is root:root, mode 0644 or stricter.
+
+cis_opasswd_access:
+  titles: [Ensure access to /etc/security/opasswd is configured]
+  file: {paths: [/etc/security/opasswd, /etc/security/opasswd.old], mode: '0600', type: regular}
+  description: /etc/security/opasswd (old password hashes) and opasswd.old are root:root, mode 0600 or stricter.
+
+cis_world_writable:
+  titles: [Ensure world writable files and directories are secured]
+  skip: needs a full filesystem walk, which is too expensive for a recurring osquery policy
+
+cis_unowned_files:
+  titles: [Ensure no files or directories without an owner and a group exist]
+  skip: needs a full filesystem walk, which is too expensive for a recurring osquery policy
+
+cis_passwd_shadowed:
+  titles: [Ensure accounts in /etc/passwd use shadowed passwords]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/passwd'
+    AND regex_match(line, '^[^:#]*:(?!x:)', 0) IS NOT NULL);
+  description: Every account in /etc/passwd has x in the password field, so its hash lives in /etc/shadow.
+  resolution: "Move password hashes to /etc/shadow: pwconv"
+  script: pwconv
+
+cis_user_dot_dirs_access:
+  titles: [Ensure local interactive user dot directories access is configured]
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u CROSS JOIN file f ON f.directory = u.directory
+      WHERE u.directory NOT IN ('', '/')
+      AND u.shell IN (SELECT trim(line) FROM file_lines WHERE path LIKE '/etc/shells'
+        AND regex_match(line, '^\s*/', 0) IS NOT NULL AND line NOT LIKE '%nologin%')
+      AND f.type = 'directory' AND f.filename LIKE '.%' AND f.filename NOT IN ('.', '..')
+      AND NOT (f.uid = u.uid AND f.gid = u.gid
+        AND (CAST(substr(f.mode, 1, 1) AS INTEGER) & 7) = 0
+        AND (CAST(substr(f.mode, 3, 1) AS INTEGER) & (CASE WHEN f.filename = '.ssh' THEN 7 ELSE 2 END)) = 0
+        AND CAST(substr(f.mode, 4, 1) AS INTEGER) = 0));
+  description: >-
+    Dot directories in interactive users' home directories belong to the user and their primary group,
+    are 0750 or stricter, and .ssh is 0700 or stricter.
+  resolution: For each interactive user, chown the dot directories in their home to user:primary-group, chmod them g-w,o-rwx, and chmod .ssh go-rwx.
+  script: |
+    valid=$(awk '/^\s*\// && !/nologin/ {print $1}' /etc/shells)
+    awk -F: '{print $1 ":" $4 ":" $6 ":" $7}' /etc/passwd | while IFS=: read -r u g home sh; do
+        printf '%s\n' "$valid" | grep -qxF -- "$sh" || continue
+        case "$home" in ''|/) continue ;; esac
+        [ -d "$home" ] || continue
+        find "$home" -mindepth 1 -maxdepth 1 -type d -name '.*' | while IFS= read -r d; do
+            chown "$u:$g" "$d"
+            chmod u-s,g-ws,o-rwxt "$d"
+            [ "$(basename "$d")" = .ssh ] && chmod g-rwx "$d"
+        done
+    done
+  check_only: true
+  script_note: changes ownership and modes in users' home directories
+
+cis_shadow_no_empty_password:
+  titles: [Ensure /etc/shadow password fields are not empty]
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM shadow WHERE password_status = 'empty');
+  description: No account in /etc/shadow has an empty password field.
+  resolution: "Lock accounts with an empty password (passwd -l <user>), then give them a password if they need one."
+  script: none
+  script_note: which accounts need a password is a site decision

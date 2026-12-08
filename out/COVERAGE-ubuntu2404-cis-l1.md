@@ -1,18 +1,74 @@
 # Coverage: NIST SCP Linux - Ubuntu 24.04 - CIS Level 1 (server and workstation)
 
-Source: usnistgov/linux_security@671b07e07ec8, tag `cis_lvl1`, ubuntu 2404: **235 rules**.
+Source: usnistgov/linux_security@671b07e07ec8, tag `cis_lvl1`, ubuntu 2404: **349 rules**.
 
 CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 
 | Status | Rules | Meaning |
 |---|---|---|
-| auto | 152 | Policy plus run_script remediation |
-| check_only | 60 | Policy only; script (if any) is in the scripts library for manual runs |
-| skipped | 7 | No reliable osquery check; not emitted |
-| excluded | 16 | Removed by a profile choice or exclude list |
+| auto | 208 | Policy plus run_script remediation |
+| check_only | 99 | Policy only; script (if any) is in the scripts library for manual runs |
+| skipped | 10 | No reliable osquery check; not emitted |
+| excluded | 32 | Removed by a profile choice or exclude list |
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
+| `cis_aide_regular_check` | Ensure filesystem integrity is regularly checked | 6.3.2 | auto | cis |  |
+| `cis_apport_disabled` | Ensure Automatic Error Reporting is configured | 1.5.7 | auto | cis |  |
+| `cis_apt_auth_conf_d` | Ensure access to /etc/apt/auth.conf.d directory is configured | 1.2.1.5 | auto | file |  |
+| `cis_apt_auth_conf_d_files` | Ensure access to files in the /etc/apt/auth.conf.d/ directory is configured | 1.2.1.6 | auto | file |  |
+| `cis_apt_gpg_key_files` | Ensure access to gpg key files are configured | 1.2.1.3 | auto | file |  |
+| `cis_apt_sources_list_d` | Ensure access to /etc/apt/sources.list.d directory is configured | 1.2.1.8 | auto | file |  |
+| `cis_apt_sources_list_d_files` | Ensure access to files in /etc/apt/sources.list.d are configured | 1.2.1.9 | auto | file |  |
+| `cis_apt_trusted_gpg_d` | Ensure access to /etc/apt/trusted.gpg.d directory is configured | 1.2.1.4 | auto | file |  |
+| `cis_apt_usr_share_keyrings` | Ensure access to /usr/share/keyrings directory is configured | 1.2.1.7 | auto | file |  |
+| `cis_coredump_processsizemax` | Ensure systemd-coredump ProcessSizeMax is configured | 1.5.11 | auto | cis |  |
+| `cis_coredump_storage` | Ensure systemd-coredump Storage is configured | 1.5.12 | auto | cis |  |
+| `cis_cron_yearly` | Ensure access to /etc/cron.yearly is configured | 2.4.1.7 | auto | file |  |
+| `cis_etc_shells_access` | Ensure access to /etc/shells is configured | 7.1.9 | auto | file |  |
+| `cis_faillock_deny` | Ensure password failed attempts lockout is configured | 5.3.3.1.1 | auto | cis |  |
+| `cis_faillock_unlock_time` | Ensure password unlock time is configured | 5.3.3.1.2 | auto | cis |  |
+| `cis_gdm_automount` | Ensure GDM automount is configured | 1.7.4 | auto | dconf |  |
+| `cis_gdm_autorun_never` | Ensure GDM autorun-never is configured | 1.7.5 | auto | dconf |  |
+| `cis_gdm_banner` | Ensure GDM login banner is configured | 1.7.1 | auto | dconf |  |
+| `cis_gdm_disable_user_list` | Ensure GDM disable-user-list is configured | 1.7.2 | auto | dconf |  |
+| `cis_gdm_xdmcp` | Ensure XDMCP is not enabled | 1.7.6 | auto | cis |  |
+| `cis_journal_remote_not_in_use` | Ensure systemd-journal-remote service is not in use | 6.1.1.1.2 | auto | not_in_use |  |
+| `cis_journald_active` | Ensure journald service is active | 6.1.1.1.1 | auto | units_active |  |
+| `cis_kmod_atm` | Ensure atm kernel module is not available | 3.2.1 | auto | kernel_module |  |
+| `cis_kmod_can` | Ensure can kernel module is not available | 3.2.2 | auto | kernel_module |  |
+| `cis_kmod_dccp` | Ensure dccp kernel module is not available | 3.2.3 | auto | kernel_module |  |
+| `cis_kmod_firewire_core` | Ensure firewire-core kernel module is not available | 1.1.1.9 | auto | kernel_module |  |
+| `cis_kmod_rds` | Ensure rds kernel module is not available | 3.2.4 | auto | kernel_module |  |
+| `cis_kmod_sctp` | Ensure sctp kernel module is not available | 3.2.5 | auto | kernel_module |  |
+| `cis_kmod_tipc` | Ensure tipc kernel module is not available | 3.2.6 | auto | kernel_module |  |
+| `cis_login_defs_encrypt_method` | Ensure strong password hashing algorithm is configured | 5.4.1.4 | auto | cis |  |
+| `cis_opasswd_access` | Ensure access to /etc/security/opasswd is configured | 7.1.10 | auto | file |  |
+| `cis_pam_motd_file_access` | Ensure access to pam_motd file is configured | 1.6.9 | auto | file |  |
+| `cis_passwd_shadowed` | Ensure accounts in /etc/passwd use shadowed passwords | 7.2.1 | auto | cis |  |
+| `cis_pkg_cracklib_runtime` | Ensure latest version of cracklib-runtime is installed | 5.3.1.4 | auto | cis |  |
+| `cis_pkg_libpam_modules` | Ensure latest version of libpam-modules is installed | 5.3.1.2 | auto | cis |  |
+| `cis_pkg_libpam_runtime` | Ensure latest version of pam is installed | 5.3.1.1 | auto | cis |  |
+| `cis_pwquality_enforce_for_root` | Ensure password quality is enforced for the root user | 5.3.3.2.8 | auto | cis |  |
+| `cis_pwquality_maxrepeat` | Ensure password same consecutive characters is configured | 5.3.3.2.4 | auto | cis |  |
+| `cis_pwquality_maxsequence` | Ensure password maximum sequential characters is configured | 5.3.3.2.5 | auto | cis |  |
+| `cis_root_umask` | Ensure root user umask is configured | 5.4.2.6 | auto | cis |  |
+| `cis_shell_tmout` | Ensure default user shell timeout is configured | 5.4.3.2 | auto | cis |  |
+| `cis_sshd_banner_file_access` | Ensure access to sshd warning banner is configured | 1.6.10 | auto | cis |  |
+| `cis_sshd_ciphers` | Ensure sshd Ciphers are configured | 5.1.6 | auto | sshd |  |
+| `cis_sshd_disable_forwarding` | Ensure sshd DisableForwarding is enabled | 5.1.8 | auto | sshd |  |
+| `cis_sshd_gssapi_authentication` | Ensure sshd GSSAPIAuthentication is disabled | 5.1.9 | auto | sshd |  |
+| `cis_sshd_macs` | Ensure sshd MACs are configured | 5.1.15 | auto | sshd |  |
+| `cis_sysctl_apparmor_restrict_unprivileged_unconfined` | Ensure apparmor_restrict_unprivileged_unconfined is enabled | 1.3.1.4 | auto | sysctl |  |
+| `cis_sysctl_fs_protected_hardlinks` | Ensure fs.protected_hardlinks is configured | 1.5.1 | auto | sysctl |  |
+| `cis_sysctl_ipv4_conf_all_forwarding` | Ensure net.ipv4.conf.all.forwarding is configured | 3.3.1.2 | auto | sysctl |  |
+| `cis_sysctl_ipv4_conf_default_forwarding` | Ensure net.ipv4.conf.default.forwarding is configured | 3.3.1.3 | auto | sysctl |  |
+| `cis_sysctl_ipv4_conf_default_rp_filter` | Ensure net.ipv4.conf.default.rp_filter is configured | 3.3.1.13 | auto | sysctl |  |
+| `cis_sysctl_ipv6_conf_default_forwarding` | Ensure net.ipv6.conf.default.forwarding is configured | 3.3.2.2 | auto | sysctl |  |
+| `cis_sysctl_kernel_dmesg_restrict` | Ensure kernel.dmesg_restrict is configured | 1.5.5 | auto | sysctl |  |
+| `cis_sysctl_kernel_kptr_restrict` | Ensure kernel.kptr_restrict is configured | 1.5.8 | auto | sysctl |  |
+| `cis_sysctl_kernel_yama_ptrace_scope` | Ensure kernel.yama.ptrace_scope is configured | 1.5.3 | auto | sysctl |  |
+| `cis_timesyncd_active` | Ensure systemd-timesyncd is enabled and running | 2.3.2.2 | auto | units_active |  |
 | `networking_package_iptables_persistent_removed` | Remove iptables-persistent Package | - | auto | package |  |
 | `networking_package_ufw_installed` | Install ufw Package | 4.1.1 | auto | package |  |
 | `networking_service_nftables_disabled` | Verify nftables Service is Disabled | - | auto | systemd |  |
@@ -165,6 +221,45 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `ssh_sshd_set_max_sessions` | Set SSH MaxSessions limit | 5.1.18 | auto | sshd |  |
 | `ssh_sshd_set_maxstartups` | Ensure SSH MaxStartups is configured | 5.1.17 | auto | sshd |  |
 | `ssh_sshd_use_strong_kex` | Use Only Strong Key Exchange algorithms | 5.1.12 | auto | override |  |
+| `cis_banner_issue` | Ensure /etc/issue is configured | 1.6.2 | check_only | cis | the script replaces /etc/issue with the profile's var_banner_text; review the text first |
+| `cis_banner_issue_net` | Ensure /etc/issue.net is configured | 1.6.3 | check_only | cis | the script replaces /etc/issue.net with the profile's var_banner_text; review the text first |
+| `cis_banner_motd` | Ensure /etc/motd is configured | 1.6.1 | check_only | cis | the message of the day is a site decision |
+| `cis_bluetooth_not_in_use` | Ensure bluetooth services are not in use | 3.1.3 | check_only | not_in_use | removing or masking a service can break software that depends on it |
+| `cis_dnsmasq_not_in_use` | Ensure dnsmasq services are not in use | 2.1.9 | check_only | not_in_use | removing or masking a service can break software that depends on it |
+| `cis_ftp_client_absent` | Ensure ftp client is not installed | 2.2.6 | check_only | packages_absent | package removals can break software that depends on them |
+| `cis_logfile_access` | Ensure access to all logfiles has been configured | 6.1.3.1 | check_only | cis | which account owns each log depends on the package that writes it; fix per file |
+| `cis_mount_home_nosuid` | Ensure nosuid option set on /home partition | 1.1.2.3.3 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_log_audit_nodev` | Ensure nodev option set on /var/log/audit partition | 1.1.2.7.2 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_log_audit_noexec` | Ensure noexec option set on /var/log/audit partition | 1.1.2.7.4 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_log_audit_nosuid` | Ensure nosuid option set on /var/log/audit partition | 1.1.2.7.3 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_log_nodev` | Ensure nodev option set on /var/log partition | 1.1.2.6.2 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_log_noexec` | Ensure noexec option set on /var/log partition | 1.1.2.6.4 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_log_nosuid` | Ensure nosuid option set on /var/log partition | 1.1.2.6.3 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_nodev` | Ensure nodev option set on /var partition | 1.1.2.4.2 | check_only | mount_option | remounting is left to an administrator |
+| `cis_mount_var_nosuid` | Ensure nosuid option set on /var partition | 1.1.2.4.3 | check_only | mount_option | remounting is left to an administrator |
+| `cis_nis_server_not_in_use` | Ensure nis server services are not in use | 2.1.13 | check_only | not_in_use | removing or masking a service can break software that depends on it |
+| `cis_nologin_accounts_locked` | Ensure accounts without a valid login shell are locked | 5.4.2.8 | check_only | cis | locking accounts can stop services that log in with them |
+| `cis_pam_faillock_enabled` | Ensure pam_faillock module is enabled | 5.3.2.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_motd` | Ensure pam_motd is configured | 1.6.4 | check_only | cis | the message of the day is a site decision |
+| `cis_pam_pwhistory_enabled` | Ensure pam_pwhistory module is enabled | 5.3.2.4 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_pwquality_enabled` | Ensure pam_pwquality module is enabled | 5.3.2.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_unix_enabled` | Ensure pam_unix module is enabled | 5.3.2.1 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_unix_no_remember` | Ensure pam_unix does not include remember | 5.3.3.4.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_unix_strong_hash` | Ensure pam_unix includes a strong password hashing algorithm | 5.3.3.4.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_unix_use_authtok` | Ensure pam_unix includes use_authtok | 5.3.3.4.4 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_partition_dev_shm` | Ensure /dev/shm is tmpfs or a separate partition | 1.1.2.2.1 | check_only | cis | partitioning is a build-time decision |
+| `cis_pwhistory_enforce_for_root` | Ensure password history is enforced for the root user | 5.3.3.3.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pwhistory_use_authtok` | Ensure pam_pwhistory includes use_authtok | 5.3.3.3.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_root_access_controlled` | Ensure root account access is controlled | 5.4.2.4 | check_only | cis | whether root gets a password or is locked is a site decision |
+| `cis_root_only_gid0_group` | Ensure group root is the only GID 0 group | 5.4.2.3 | check_only | cis | which group changes needs a human decision |
+| `cis_rsyslog_no_remote_input` | Ensure rsyslog is not configured to receive logs from a remote client | 6.1.2.6 | check_only | cis | a central log server needs imtcp; check the host's role first |
+| `cis_shadow_no_empty_password` | Ensure /etc/shadow password fields are not empty | 7.2.2 | check_only | cis | which accounts need a password is a site decision |
+| `cis_sshd_pq_kex` | Ensure sshd post-quantum cryptography key exchange algorithms are configured | 5.1.23 | check_only | cis | KexAlgorithms is set by the KexAlgorithms remediation (profile param sshd_strong_kex) |
+| `cis_sudo_no_authenticate_disabled` | Ensure re-authentication for privilege escalation is not disabled globally | 5.2.5 | check_only | cis | sudoers edits are left to an administrator (visudo) |
+| `cis_sudo_timestamp_timeout` | Ensure sudo timestamp_timeout is configured | 5.2.6 | check_only | cis | sudoers edits are left to an administrator (visudo) |
+| `cis_telnet_server_not_in_use` | Ensure telnet server services are not in use | 2.1.19 | check_only | not_in_use | removing or masking a service can break software that depends on it |
+| `cis_tftp_server_not_in_use` | Ensure tftp server services are not in use | 2.1.20 | check_only | not_in_use | removing or masking a service can break software that depends on it |
+| `cis_timesyncd_timeserver` | Ensure systemd-timesyncd configured with authorized timeserver | 2.3.2.1 | check_only | cis | which time servers to use is a site decision |
 | `networking_service_ufw_enabled` | Verify ufw Enabled | 4.1.2 | check_only | override | remediation can disrupt hosts; run the script manually after review |
 | `networking_set_ufw_default_rule` | Ensure ufw Default Deny Firewall Policy | 4.1.3, 4.1.5 | check_only | override | default-deny needs allow rules for required services first, or hosts become unreachable |
 | `networking_wireless_disable_interfaces` | Deactivate Wireless Network Interfaces | 3.1.2 | check_only | override | remediation can disrupt hosts; run the script manually after review |
@@ -225,6 +320,9 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `services_service_cups_disabled` | Disable the CUPS Service | 2.1.14 | check_only | systemd | remediation can disrupt hosts; run the script manually after review |
 | `ssh_sshd_disable_root_login` | Disable SSH Root Login | 5.1.20 | check_only | sshd | remediation can disrupt hosts; run the script manually after review |
 | `ssh_sshd_limit_user_access` | Limit Users' SSH Access | 5.1.4 | check_only | override | which users may log in is an organisational decision |
+| `cis_root_path_integrity` | Ensure root path integrity | 5.4.2.5 | skipped | cis | root's PATH is a property of its login environment, which osquery can't read |
+| `cis_unowned_files` | Ensure no files or directories without an owner and a group exist | 7.1.12 | skipped | cis | needs a full filesystem walk, which is too expensive for a recurring osquery policy |
+| `cis_world_writable` | Ensure world writable files and directories are secured | 7.1.11 | skipped | cis | needs a full filesystem walk, which is too expensive for a recurring osquery policy |
 | `os_accounts_dot_group_ownership` | User Initialization Files Must Be Group-Owned By The Primary Group | 7.2.10 | skipped | override | needs a per-user glob over hidden files in every home directory; osquery's file table can't take a LIKE pattern built from another table's column |
 | `os_accounts_dot_user_ownership` | User Initialization Files Must Be Owned By the Primary User | 7.2.10 | skipped | override | needs a per-user glob over hidden files in every home directory; osquery's file table can't take a LIKE pattern built from another table's column |
 | `os_accounts_root_path_no_write` | Ensure that Root's Path Does Not Include World or Group-Writable Directories | 5.4.2.5 | skipped | override | root's PATH is a property of its login environment, which osquery can't read |
@@ -232,6 +330,22 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `os_file_permissions_ungroupowned` | Ensure All Files Are Owned by a Group | 7.1.12 | skipped | override | needs a full filesystem walk, which is too expensive for a recurring osquery policy |
 | `os_grub2_uefi_password` | Set the UEFI Boot Loader Password | 1.4.1 | skipped | override | covered by os_grub2_password on Ubuntu (the same /boot/grub/grub.cfg is used on UEFI hosts) |
 | `os_no_files_unowned_by_user` | Ensure All Files Are Owned by a User | 7.1.12 | skipped | override | needs a full filesystem walk, which is too expensive for a recurring osquery policy |
+| `cis_chrony_active` | Ensure chrony is enabled and running | 2.3.3.3 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |
+| `cis_chrony_configured` | Ensure chrony is configured | 2.3.3.1 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |
+| `cis_journald_forward_to_syslog_on` | Ensure journald is configured to send logs to rsyslog | 6.1.1.1.3 | excluded | - | covered by NIST rule os_journald_forward_to_syslog |
+| `cis_kmod_freevxfs` | Ensure freevxfs kernel module is not available | 1.1.1.2 | excluded | - | covered by NIST rule os_kernel_module_freevxfs_disabled |
+| `cis_kmod_jffs2` | Ensure jffs2 kernel module is not available | 1.1.1.5 | excluded | - | covered by NIST rule os_kernel_module_jffs2_disabled |
+| `cis_mount_dev_shm_nodev` | Ensure nodev option set on /dev/shm partition | 1.1.2.2.2 | excluded | - | covered by NIST rule os_mount_option_dev_shm_nodev |
+| `cis_mount_dev_shm_noexec` | Ensure noexec option set on /dev/shm partition | 1.1.2.2.4 | excluded | - | covered by NIST rule os_mount_option_dev_shm_noexec |
+| `cis_mount_dev_shm_nosuid` | Ensure nosuid option set on /dev/shm partition | 1.1.2.2.3 | excluded | - | covered by NIST rule os_mount_option_dev_shm_nosuid |
+| `cis_mount_home_nodev` | Ensure nodev option set on /home partition | 1.1.2.3.2 | excluded | - | covered by NIST rule os_mount_option_home_nodev |
+| `cis_mount_tmp_nodev` | Ensure nodev option set on /tmp partition | 1.1.2.1.2 | excluded | - | covered by NIST rule os_mount_option_tmp_nodev |
+| `cis_mount_tmp_noexec` | Ensure noexec option set on /tmp partition | 1.1.2.1.4 | excluded | - | covered by NIST rule os_mount_option_tmp_noexec |
+| `cis_mount_tmp_nosuid` | Ensure nosuid option set on /tmp partition | 1.1.2.1.3 | excluded | - | covered by NIST rule os_mount_option_tmp_nosuid |
+| `cis_mount_var_tmp_nodev` | Ensure nodev option set on /var/tmp partition | 1.1.2.5.2 | excluded | - | covered by NIST rule os_mount_option_var_tmp_nodev |
+| `cis_mount_var_tmp_noexec` | Ensure noexec option set on /var/tmp partition | 1.1.2.5.4 | excluded | - | covered by NIST rule os_mount_option_var_tmp_noexec |
+| `cis_mount_var_tmp_nosuid` | Ensure nosuid option set on /var/tmp partition | 1.1.2.5.3 | excluded | - | covered by NIST rule os_mount_option_var_tmp_nosuid |
+| `cis_pwhistory_remember` | Ensure password history remember is configured | 5.3.3.3.1 | excluded | - | covered by NIST rule pwpolicy_limited_pw_reuse |
 | `networking_nftables_ensure_default_deny_policy` | Ensure nftables Default Deny Firewall Policy | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_package_iptables_installed` | Install iptables Package | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
 | `networking_package_iptables_persistent_installed` | Install iptables-persistent Package | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
