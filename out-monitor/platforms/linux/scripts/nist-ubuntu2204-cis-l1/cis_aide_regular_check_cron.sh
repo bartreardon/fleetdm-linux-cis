@@ -10,5 +10,5 @@ fi
 chown root:root /etc/cron.daily/aide
 chmod 0755 /etc/cron.daily/aide
 if [ -f /etc/default/aide ]; then
-  sed -i -E 's/^([[:space:]]*CRON_DAILY_RUN[[:space:]]*=).*/\1yes/' /etc/default/aide
+  sed -i --follow-symlinks -E 's/^([[:space:]]*CRON_DAILY_RUN[[:space:]]*=).*/\1yes/' /etc/default/aide
 fi

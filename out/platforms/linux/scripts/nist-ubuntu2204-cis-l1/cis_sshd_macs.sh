@@ -10,7 +10,7 @@ cp -a /etc/ssh/sshd_config "$_nist_bk/" 2>/dev/null
 kw="MACs" val="hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256" f="/etc/ssh/sshd_config.d/00-cis-hardening.conf"
 mkdir -p /etc/ssh/sshd_config.d
 # sshd uses the first value it reads; drop the keyword everywhere, then set it in one drop-in
-sed -i -E "/^\s*$kw\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
+sed -i --follow-symlinks -E "/^\s*$kw\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
 printf '%s %s\n' "$kw" "$val" >> "$f"
 
 # --- added by nist_to_fleet: validate, roll back on error, reload sshd

@@ -8,8 +8,8 @@ mkdir -p "$(dirname "$target")"; touch "$target"
 for f in /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
     [ -f "$f" ] || continue
     [ "$(readlink -f "$f")" = "$(readlink -f "$target")" ] && continue
-    sed -i -E 's|^(\s*net\.ipv4\.conf\.all\.forwarding\s*=.*)$|# \1  # set in '"$target"' by nist_to_fleet|' "$f"
+    sed -i --follow-symlinks -E 's|^(\s*net\.ipv4\.conf\.all\.forwarding\s*=.*)$|# \1  # set in '"$target"' by nist_to_fleet|' "$f"
 done
-sed -i -E '/^\s*net\.ipv4\.conf\.all\.forwarding\s*=/d' "$target"
+sed -i --follow-symlinks -E '/^\s*net\.ipv4\.conf\.all\.forwarding\s*=/d' "$target"
 printf '%s = %s\n' "$key" "$val" >> "$target"
 if [ -e "/proc/sys/${key//.//}" ]; then sysctl -q -w "$key=$val"; fi

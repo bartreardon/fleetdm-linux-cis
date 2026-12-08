@@ -11,7 +11,7 @@
 f=/etc/security/faillock.conf
 touch "$f"
 if grep -Eq '^\s*#?\s*deny\s*=' "$f"; then
-    sed -i -E 's/^\s*#?\s*deny\s*=.*/deny = 5/' "$f"
+    sed -i --follow-symlinks -E 's/^\s*#?\s*deny\s*=.*/deny = 5/' "$f"
 else
     echo 'deny = 5' >> "$f"
 fi
