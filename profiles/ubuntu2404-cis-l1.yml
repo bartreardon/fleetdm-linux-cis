@@ -23,8 +23,10 @@ label:
   description: Hosts running Ubuntu 24.04 (scopes the NIST Ubuntu 24.04 policies)
   query: SELECT 1 FROM os_version WHERE name = 'Ubuntu' AND major = 24 AND minor = 4;
 
-# CIS lets you pick one firewall and one time-sync service. Rules that belong
-# to the alternatives you didn't pick are excluded.
+# Pick one firewall and one time-sync service. Rules that belong to the
+# alternatives you didn't pick are excluded. CIS still lets you choose the time
+# service, but its current Ubuntu benchmarks cover ufw only: the nftables and
+# iptables rules are NIST's and have no CIS number.
 choices:
   firewall: ufw          # ufw | nftables | iptables
   time_sync: timesyncd   # timesyncd | chrony

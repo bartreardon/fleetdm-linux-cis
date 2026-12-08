@@ -4,7 +4,7 @@
   description: 'To assure accountability and prevent unauthenticated access, interactive users must be
     identified and authenticated to prevent potential misuse and compromise of the system. References:
     CCI: CCI-000135, CCI-000764, CCI-000804; STIG: RHEL-08-020240, RHEL-09-411030. NIST SCP Linux rule
-    os_accounts_unique_ids (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0:
+    os_accounts_unique_ids (severity: medium; check: override). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0:
     7.2.5 Ensure no duplicate UIDs exist.'
   resolution: Give every account in /etc/passwd a unique UID (usermod -u).
   query: SELECT 1 WHERE NOT EXISTS (SELECT uid FROM users GROUP BY uid HAVING count(*) > 1);

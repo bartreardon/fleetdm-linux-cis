@@ -4,7 +4,7 @@
   description: 'Because the Avahi daemon service keeps an open network port, it is subject to network
     attacks. Its functionality is convenient but is only appropriate if the local network can be trusted.
     References: NIST 800-53: CM-6, CM-7; CCI: CCI-000366. NIST SCP Linux rule services_service_avahi_daemon_disabled
-    (severity: medium; check: systemd). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.2 Ensure avahi
+    (severity: medium; check: systemd). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.1.2 Ensure avahi
     daemon services are not in use.'
   resolution: 'Stop, disable and mask avahi-daemon.service (and avahi-daemon.socket if present): systemctl
     disable --now avahi-daemon.service && systemctl mask avahi-daemon.service Remediation script: services_service_avahi_daemon_disabled.sh

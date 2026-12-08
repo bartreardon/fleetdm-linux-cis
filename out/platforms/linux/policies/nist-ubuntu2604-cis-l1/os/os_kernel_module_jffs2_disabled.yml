@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Disable Mounting of jffs2
   description: 'Linux kernel modules which implement filesystems that are not needed by the local system
     should be disabled. References: NIST 800-53: CM-6, CM-7. NIST SCP Linux rule os_kernel_module_jffs2_disabled
-    (severity: low; check: kernel_module). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 1.1.1.5 Ensure jffs2
-    kernel module is not available.'
+    (severity: low; check: kernel_module). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 1.1.1.5 Ensure
+    jffs2 kernel module is not available.'
   resolution: 'Add ''install jffs2 /bin/false'' and ''blacklist jffs2'' to /etc/modprobe.d/jffs2.conf
     and unload the module (modprobe -r jffs2). Remediation script: os_kernel_module_jffs2_disabled.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'jffs2') AND EXISTS (SELECT

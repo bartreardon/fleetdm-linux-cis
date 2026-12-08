@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 24.04 L1 - Ensure journald is configured to compress large log files
   description: 'Log files that are not properly compressed run the risk of growing so large that they
     fill up the log partition. Valuable logging information could be lost if the log partition becomes
-    full. NIST SCP Linux rule os_journald_compress (severity: medium; check: lineinfile). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 6.1.2.3 Ensure journald Compress is configured.'
+    full. NIST SCP Linux rule os_journald_compress (severity: medium; check: lineinfile). CIS Ubuntu Linux
+    24.04 LTS Benchmark v2.0.0: 6.1.1.1.7 Ensure journald Compress is configured.'
   resolution: 'Set ''Compress=yes'' in /etc/systemd/journald.conf. Remediation script: os_journald_compress.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Compress\s*=\s*(\S+)', 1)
     AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Compress\s*=\s*(\S+)',

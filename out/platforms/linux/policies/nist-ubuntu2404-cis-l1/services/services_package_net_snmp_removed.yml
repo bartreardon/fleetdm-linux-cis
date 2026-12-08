@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 24.04 L1 - Uninstall net-snmp Package
   description: 'If there is no need to run SNMP server software, removing the package provides a safeguard
     against its activation. NIST SCP Linux rule services_package_net_snmp_removed (severity: unknown;
-    check: package). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.15 Ensure snmp services are not in
-    use.'
+    check: package). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 2.1.18 Ensure snmp services are not
+    in use.'
   resolution: 'Remove the snmpd package: apt-get remove -y snmpd Remediation script: services_package_net_snmp_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'snmpd' AND status = 'install

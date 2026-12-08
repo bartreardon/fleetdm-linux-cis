@@ -5,8 +5,8 @@
     if configured incorrectly can lead to insecure and vulnerable configurations. Therefore, service configuration
     files should be owned by the correct user to prevent unauthorized changes. References: NIST 800-53:
     AC-6, CM-6; CCI: CCI-000366; STIG: RHEL-09-232230. NIST SCP Linux rule os_file_owner_cron_weekly (severity:
-    medium; check: file). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.4.1.5 Ensure permissions on /etc/cron.weekly
-    are configured.'
+    medium; check: file). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.4.1.5 Ensure access to /etc/cron.weekly
+    is configured.'
   resolution: 'Run: chown 0 /etc/cron.weekly Remediation script: os_file_owner_cron_weekly.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/cron.weekly' AND NOT (uid =
     0));

@@ -8,8 +8,7 @@
     characters in a password helps to exponentially increase the time and/or resources required to compromise
     the password. References: NIST 800-53: CM-6, IA-5; CCI: CCI-004066; STIG: RHEL-08-020230, RHEL-09-611090,
     UBTU-20-010054, UBTU-22-611035. NIST SCP Linux rule pwpolicy_pw_minlen_set (severity: medium; check:
-    keyvalue). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.3.3.2.2 Ensure minimum password length is
-    configured.'
+    keyvalue). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 5.3.3.2.2 Ensure password length is configured.'
   resolution: 'Set ''minlen = 14'' in /etc/security/pwquality.conf. Remediation script: pwpolicy_pw_minlen_set.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*minlen\s*=\s*(\S+)', 1) AS
     v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' AND regex_match(line, '^\s*minlen\s*=\s*(\S+)',

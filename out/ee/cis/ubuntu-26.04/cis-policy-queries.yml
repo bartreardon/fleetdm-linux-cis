@@ -1,4 +1,4 @@
-# CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 - Fleet policies generated from NIST SCP Linux (usnistgov/linux_security@671b07e07ec8) by nist_to_fleet.py.
+# CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 - Fleet policies generated from NIST SCP Linux (usnistgov/linux_security@671b07e07ec8) by nist_to_fleet.py.
 # Do not edit; change the profile/checks and regenerate.
 ---
 apiVersion: v1
@@ -105,7 +105,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure usb-storage kernel module is not available (Fleetd Required)
-  cis_id: 1.1.1.9
+  cis_id: 1.1.1.10
   platforms: Linux
   platform: linux
   description: |
@@ -115,7 +115,7 @@ spec:
   resolution: |
     Add 'install usb-storage /bin/false' and 'blacklist usb-storage' to /etc/modprobe.d/usb-storage.conf and unload the module (modprobe -r usb-storage).
 
-    Script: test/scripts/CIS_1.1.1.9.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.1.1.10.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM kernel_modules WHERE name = 'usb_storage') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\s*install\s+usb-storage\s+/bin/(false|true)\s*$', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/modprobe.d/%.conf' AND regex_match(line, '^\s*blacklist\s+usb-storage\s*$', 0) IS NOT NULL);
   purpose: Informational
@@ -124,7 +124,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure /tmp is a separate partition
+  name: CIS - Ensure /tmp is tmpfs or a separate partition
   cis_id: 1.1.2.1.1
   platforms: Linux
   platform: linux
@@ -342,7 +342,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure AppArmor is installed
+  name: CIS - Ensure apparmor packages are installed
   cis_id: 1.3.1.1
   platforms: Linux
   platform: linux
@@ -362,7 +362,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure AppArmor is enabled in the bootloader configuration (Fleetd Required)
+  name: CIS - Ensure AppArmor is enabled (Fleetd Required)
   cis_id: 1.3.1.2
   platforms: Linux
   platform: linux
@@ -376,26 +376,6 @@ spec:
     Script: test/scripts/CIS_1.3.1.2.sh (the NIST remediation).
   query: |
     SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/grub' AND regex_match(line, '^\s*GRUB_CMDLINE_LINUX=.*\bapparmor=1\b', 0) IS NOT NULL AND regex_match(line, '\bsecurity=apparmor\b', 0) IS NOT NULL;
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure all AppArmor Profiles are in enforce or complain mode
-  cis_id: 1.3.1.3
-  platforms: Linux
-  platform: linux
-  description: |
-    Security configuration requirements vary from site to site. Some sites may mandate a policy that is stricter than the default policy, which is perfectly acceptable. This recommendation is intended to ensure that any policies that exist on the system are activated.
-
-    Generated from NIST SCP Linux rule(s): os_all_apparmor_profiles_in_enforce_complain_mode (override).
-  resolution: |
-    Load all AppArmor profiles in enforce or complain mode (aa-enforce / aa-complain /etc/apparmor.d/*).
-
-    Script: test/scripts/CIS_1.3.1.3.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'apparmor' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM apparmor_profiles) AND NOT EXISTS (SELECT 1 FROM apparmor_profiles WHERE mode NOT IN ('enforce', 'complain')));
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
@@ -444,44 +424,20 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure address space layout randomization is enabled (Fleetd Required)
-  cis_id: 1.5.1
+  name: CIS - Ensure fs.suid_dumpable is configured (Fleetd Required)
+  cis_id: 1.5.4
   platforms: Linux
   platform: linux
   description: |
-    Address space layout randomization (ASLR) makes it more difficult for an attacker to predict the location of attack code they have introduced into a process's address space during an attempt at exploitation. Additionally, ASLR makes it more difficult for an attacker to know the location of existing code in order to re-purpose it using return oriented programming (ROP) techniques.
-
-    Generated from NIST SCP Linux rule(s): os_sysctl_kernel_randomize_va_space (sysctl).
-  resolution: |
-    Set kernel.randomize_va_space = 2 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-
-    Script: test/scripts/CIS_1.5.1.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'kernel.randomize_va_space' AND current_value = '2') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '2') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '2');
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure core dumps are restricted (Fleetd Required)
-  cis_id: 1.5.3
-  platforms: Linux
-  platform: linux
-  description: |
-    A core dump includes a memory image taken at the time the operating system terminates an application. The memory image could contain sensitive data and is generally useful only for developers trying to debug problems.
-
     The core dump of a setuid program is more likely to contain sensitive data, as the program itself runs with greater privileges than the user who initiated execution of the program. Disabling the ability for any setuid program to write a core file decreases the risk of unauthorized access of such data.
 
-    Generated from NIST SCP Linux rule(s): os_disable_users_coredumps (override), os_sysctl_fs_suid_dumpable (sysctl).
+    Generated from NIST SCP Linux rule(s): os_sysctl_fs_suid_dumpable (sysctl).
   resolution: |
-    Add '* hard core 0' to /etc/security/limits.conf and remove other '* hard core' lines from /etc/security/limits.d/.
     Set fs.suid_dumpable = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_1.5.3.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.5.4.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/limits.conf' AND regex_match(line, '^\s*\*\s+hard\s+core\s+0\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/limits.d/%.conf' AND regex_match(line, '^\s*\*\s+hard\s+core\s+', 0) IS NOT NULL AND regex_match(line, '^\s*\*\s+hard\s+core\s+0\s*$', 0) IS NULL))
-      AND EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'fs.suid_dumpable' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'fs.suid_dumpable' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*fs\.suid_dumpable\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
@@ -489,7 +445,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure prelink is not installed
-  cis_id: 1.5.4
+  cis_id: 1.5.6
   platforms: Linux
   platform: linux
   description: |
@@ -499,7 +455,7 @@ spec:
   resolution: |
     Remove the prelink package: apt-get remove -y prelink
 
-    Script: test/scripts/CIS_1.5.4.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.5.6.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'prelink' AND status = 'install ok installed');
   purpose: Informational
@@ -508,8 +464,68 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
+  name: CIS - Ensure kernel.randomize_va_space is configured (Fleetd Required)
+  cis_id: 1.5.9
+  platforms: Linux
+  platform: linux
+  description: |
+    Address space layout randomization (ASLR) makes it more difficult for an attacker to predict the location of attack code they have introduced into a process's address space during an attempt at exploitation. Additionally, ASLR makes it more difficult for an attacker to know the location of existing code in order to re-purpose it using return oriented programming (ROP) techniques.
+
+    Generated from NIST SCP Linux rule(s): os_sysctl_kernel_randomize_va_space (sysctl).
+  resolution: |
+    Set kernel.randomize_va_space = 2 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_1.5.9.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'kernel.randomize_va_space' AND current_value = '2') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '2') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*kernel\.randomize_va_space\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '2');
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure core file size is configured (Fleetd Required)
+  cis_id: 1.5.10
+  platforms: Linux
+  platform: linux
+  description: |
+    A core dump includes a memory image taken at the time the operating system terminates an application. The memory image could contain sensitive data and is generally useful only for developers trying to debug problems.
+
+    Generated from NIST SCP Linux rule(s): os_disable_users_coredumps (override).
+  resolution: |
+    Add '* hard core 0' to /etc/security/limits.conf and remove other '* hard core' lines from /etc/security/limits.d/.
+
+    Script: test/scripts/CIS_1.5.10.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/limits.conf' AND regex_match(line, '^\s*\*\s+hard\s+core\s+0\s*$', 0) IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/limits.d/%.conf' AND regex_match(line, '^\s*\*\s+hard\s+core\s+', 0) IS NOT NULL AND regex_match(line, '^\s*\*\s+hard\s+core\s+0\s*$', 0) IS NULL);
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure sshd warning Banner is configured (Fleetd Required)
+  cis_id: 1.6.5, 5.1.6
+  platforms: Linux
+  platform: linux
+  description: |
+    The warning message reinforces policy awareness during the logon process and facilitates possible legal action against attackers. Alternatively, systems whose ownership should not be obvious should ensure usage of a banner that does not provide easy attribution.
+
+    Generated from NIST SCP Linux rule(s): ssh_sshd_enable_warning_banner_net (sshd).
+  resolution: |
+    Set 'Banner /etc/issue.net' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
+
+    Script: test/scripts/CIS_1.6.5.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'banner' AND NOT (lower(value) = lower('/etc/issue.net')));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
   name: CIS - Ensure access to /etc/motd is configured
-  cis_id: 1.6.4
+  cis_id: 1.6.6
   platforms: Linux
   platform: linux
   description: |
@@ -525,7 +541,7 @@ spec:
     Run: chown 0 /etc/motd
     Run: chmod u-xs,g-xws,o-xwt /etc/motd
 
-    Script: test/scripts/CIS_1.6.4.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.6.6.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/motd' AND NOT (gid = 0)))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/motd' AND NOT (uid = 0)))
@@ -537,7 +553,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure access to /etc/issue is configured
-  cis_id: 1.6.5
+  cis_id: 1.6.7
   platforms: Linux
   platform: linux
   description: |
@@ -553,7 +569,7 @@ spec:
     Run: chown 0 /etc/issue
     Run: chmod u-xs,g-xws,o-xwt /etc/issue
 
-    Script: test/scripts/CIS_1.6.5.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.6.7.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/issue' AND NOT (gid = 0)))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/issue' AND NOT (uid = 0)))
@@ -565,7 +581,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure access to /etc/issue.net is configured
-  cis_id: 1.6.6
+  cis_id: 1.6.8
   platforms: Linux
   platform: linux
   description: |
@@ -581,7 +597,7 @@ spec:
     Run: chown 0 /etc/issue.net
     Run: chmod u-xs,g-xws,o-xwt /etc/issue.net
 
-    Script: test/scripts/CIS_1.6.6.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.6.8.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/issue.net' AND NOT (gid = 0)))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/issue.net' AND NOT (uid = 0)))
@@ -592,8 +608,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure GDM screen locks when the user is idle (Fleetd Required)
-  cis_id: 1.7.4, 1.7.5
+  name: CIS - Ensure GDM screen lock is configured (Fleetd Required)
+  cis_id: 1.7.3
   platforms: Linux
   platform: linux
   description: |
@@ -603,7 +619,7 @@ spec:
   resolution: |
     Set lock-enabled=true under [org/gnome/desktop/screensaver] in /etc/dconf/db/local.d/ and run dconf update.
 
-    Script: test/scripts/CIS_1.7.4.sh (the NIST remediation).
+    Script: test/scripts/CIS_1.7.3.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'gdm3' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%' AND regex_match(line, '^\s*lock-enabled\s*=\s*true\s*$', 0) IS NOT NULL));
   purpose: Informational
@@ -881,7 +897,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure web proxy server services are not in use
-  cis_id: 2.1.17
+  cis_id: 2.1.18
   platforms: Linux
   platform: linux
   description: |
@@ -891,7 +907,7 @@ spec:
   resolution: |
     Remove the squid package: apt-get remove -y squid
 
-    Script: test/scripts/CIS_2.1.17.sh (the NIST remediation).
+    Script: test/scripts/CIS_2.1.18.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'squid' AND status = 'install ok installed');
   purpose: Informational
@@ -901,7 +917,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure web server services are not in use
-  cis_id: 2.1.18
+  cis_id: 2.1.19
   platforms: Linux
   platform: linux
   description: |
@@ -912,7 +928,7 @@ spec:
     Remove the apache2 package: apt-get remove -y apache2
     Remove the nginx package: apt-get remove -y nginx
 
-    Script: test/scripts/CIS_2.1.18.sh (the NIST remediation).
+    Script: test/scripts/CIS_2.1.19.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'apache2' AND status = 'install ok installed'))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'nginx' AND status = 'install ok installed'));
@@ -923,7 +939,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure xinetd services are not in use
-  cis_id: 2.1.19
+  cis_id: 2.1.20
   platforms: Linux
   platform: linux
   description: |
@@ -933,7 +949,7 @@ spec:
   resolution: |
     Remove the xinetd package: apt-get remove -y xinetd
 
-    Script: test/scripts/CIS_2.1.19.sh (the NIST remediation).
+    Script: test/scripts/CIS_2.1.20.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'xinetd' AND status = 'install ok installed');
   purpose: Informational
@@ -942,8 +958,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure mail transfer agent is configured for local-only mode (Fleetd Required)
-  cis_id: 2.1.21
+  name: CIS - Ensure mail transfer agents are configured for local-only mode (Fleetd Required)
+  cis_id: 2.1.22
   platforms: Linux
   platform: linux
   description: |
@@ -956,7 +972,7 @@ spec:
     Configure the mail server to listen on loopback only (for postfix, inet_interfaces = loopback-only).
     Set 'inet_interfaces=loopback-only' in /etc/postfix/main.cf.
 
-    Script: test/scripts/CIS_2.1.21.sh (the NIST remediation).
+    Script: test/scripts/CIS_2.1.22.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM listening_ports WHERE port = 25 AND protocol = 6 AND address NOT IN ('127.0.0.1', '::1') AND address NOT LIKE '127.%'))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'postfix' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*inet_interfaces\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/postfix/main.cf' AND regex_match(line, '^\s*inet_interfaces\s*=\s*(\S+)', 0) IS NOT NULL) WHERE lower(v) = lower('loopback-only')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*inet_interfaces\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/postfix/main.cf' AND regex_match(line, '^\s*inet_interfaces\s*=\s*(\S+)', 0) IS NOT NULL) WHERE NOT (lower(v) = lower('loopback-only')))));
@@ -966,7 +982,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure NIS Client is not installed
+  name: CIS - Ensure nis client is not installed
   cis_id: 2.2.1
   platforms: Linux
   platform: linux
@@ -1130,7 +1146,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/crontab are configured
+  name: CIS - Ensure access to /etc/crontab is configured
   cis_id: 2.4.1.2
   platforms: Linux
   platform: linux
@@ -1158,7 +1174,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/cron.hourly are configured
+  name: CIS - Ensure access to /etc/cron.hourly is configured
   cis_id: 2.4.1.3
   platforms: Linux
   platform: linux
@@ -1186,7 +1202,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/cron.daily are configured
+  name: CIS - Ensure access to /etc/cron.daily is configured
   cis_id: 2.4.1.4
   platforms: Linux
   platform: linux
@@ -1214,7 +1230,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/cron.weekly are configured
+  name: CIS - Ensure access to /etc/cron.weekly is configured
   cis_id: 2.4.1.5
   platforms: Linux
   platform: linux
@@ -1242,7 +1258,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/cron.monthly are configured
+  name: CIS - Ensure access to /etc/cron.monthly is configured
   cis_id: 2.4.1.6
   platforms: Linux
   platform: linux
@@ -1270,8 +1286,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/cron.d are configured
-  cis_id: 2.4.1.7
+  name: CIS - Ensure access to /etc/cron.d is configured
+  cis_id: 2.4.1.8
   platforms: Linux
   platform: linux
   description: |
@@ -1287,7 +1303,7 @@ spec:
     Run: chown 0 /etc/cron.d
     Run: chmod u-s,g-xwrs,o-xwrt /etc/cron.d
 
-    Script: test/scripts/CIS_2.4.1.7.sh (the NIST remediation).
+    Script: test/scripts/CIS_2.4.1.8.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/cron.d' AND NOT (gid = 0)))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/cron.d' AND NOT (uid = 0)))
@@ -1298,8 +1314,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure crontab is restricted to authorized users
-  cis_id: 2.4.1.8
+  name: CIS - Ensure access to crontab is configured
+  cis_id: 2.4.1.9
   platforms: Linux
   platform: linux
   description: |
@@ -1313,7 +1329,7 @@ spec:
     Run: chown 0 /etc/cron.allow
     Run: chmod u-xs,g-xws,o-xwrt /etc/cron.allow
 
-    Script: test/scripts/CIS_2.4.1.8.sh (the NIST remediation).
+    Script: test/scripts/CIS_2.4.1.9.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/cron.allow' AND NOT (gid = (SELECT gid FROM groups WHERE groupname = 'crontab'))))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/cron.allow' AND NOT (uid = 0)))
@@ -1324,7 +1340,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure at is restricted to authorized users
+  name: CIS - Ensure access to at is configured
   cis_id: 2.4.2.1
   platforms: Linux
   platform: linux
@@ -1350,7 +1366,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure wireless interfaces are disabled
+  name: CIS - Ensure wireless interfaces are not available
   cis_id: 3.1.2
   platforms: Linux
   platform: linux
@@ -1370,54 +1386,68 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure ip forwarding is disabled (Fleetd Required)
-  cis_id: 3.3.1
+  name: CIS - Ensure net.ipv4.ip_forward is configured (Fleetd Required)
+  cis_id: 3.3.1.1
   platforms: Linux
   platform: linux
   description: |
     Routing protocol daemons are typically used on routers to exchange network topology information with other routers. If this capability is used when not required, system network information may be unnecessarily transmitted across the network.
 
-    IP forwarding permits the kernel to forward packets from one network interface to another. The ability to forward packets between two networks is only appropriate for systems acting as routers.
-
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_ip_forward (sysctl), networking_sysctl_net_ipv6_conf_all_forwarding (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_ip_forward (sysctl).
   resolution: |
     Set net.ipv4.ip_forward = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv6.conf.all.forwarding = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.1.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.1.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.ip_forward' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.forwarding') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.forwarding' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.ip_forward' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.ip_forward\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure packet redirect sending is disabled (Fleetd Required)
-  cis_id: 3.3.2
+  name: CIS - Ensure net.ipv4.conf.all.send_redirects is configured (Fleetd Required)
+  cis_id: 3.3.1.4
   platforms: Linux
   platform: linux
   description: |
     ICMP redirect messages are used by routers to inform hosts that a more direct route exists for a particular destination. These messages contain information from the system's route table possibly revealing portions of the network topology. The ability to send ICMP redirects is only appropriate for systems acting as routers.
 
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_send_redirects (sysctl), networking_sysctl_net_ipv4_conf_default_send_redirects (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_send_redirects (sysctl).
   resolution: |
     Set net.ipv4.conf.all.send_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv4.conf.default.send_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.2.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.4.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.send_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.send_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.send_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure bogus icmp responses are ignored (Fleetd Required)
-  cis_id: 3.3.3
+  name: CIS - Ensure net.ipv4.conf.default.send_redirects is configured (Fleetd Required)
+  cis_id: 3.3.1.5
+  platforms: Linux
+  platform: linux
+  description: |
+    ICMP redirect messages are used by routers to inform hosts that a more direct route exists for a particular destination. These messages contain information from the system's route table possibly revealing portions of the network topology. The ability to send ICMP redirects is only appropriate for systems acting as routers.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_default_send_redirects (sysctl).
+  resolution: |
+    Set net.ipv4.conf.default.send_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.1.5.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.send_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.send_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv4.icmp_ignore_bogus_error_responses is configured (Fleetd Required)
+  cis_id: 3.3.1.6
   platforms: Linux
   platform: linux
   description: |
@@ -1427,7 +1457,7 @@ spec:
   resolution: |
     Set net.ipv4.icmp_ignore_bogus_error_responses = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.3.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.6.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.icmp_ignore_bogus_error_responses' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1');
   purpose: Informational
@@ -1436,8 +1466,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure broadcast icmp requests are ignored (Fleetd Required)
-  cis_id: 3.3.4
+  name: CIS - Ensure net.ipv4.icmp_echo_ignore_broadcasts is configured (Fleetd Required)
+  cis_id: 3.3.1.7
   platforms: Linux
   platform: linux
   description: |
@@ -1447,7 +1477,7 @@ spec:
   resolution: |
     Set net.ipv4.icmp_echo_ignore_broadcasts = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.4.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.7.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.icmp_echo_ignore_broadcasts' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1');
   purpose: Informational
@@ -1456,56 +1486,88 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure icmp redirects are not accepted (Fleetd Required)
-  cis_id: 3.3.5
+  name: CIS - Ensure net.ipv4.conf.all.accept_redirects is configured (Fleetd Required)
+  cis_id: 3.3.1.8
   platforms: Linux
   platform: linux
   description: |
     ICMP redirect messages are used by routers to inform hosts that a more direct route exists for a particular destination. These messages modify the host's route table and are unauthenticated. An illicit ICMP redirect message could result in a man-in-the-middle attack. This feature of the IPv4 protocol has few legitimate uses. It should be disabled unless absolutely required."
 
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_accept_redirects (sysctl), networking_sysctl_net_ipv4_conf_default_accept_redirects (sysctl), networking_sysctl_net_ipv6_conf_all_accept_redirects (sysctl), networking_sysctl_net_ipv6_conf_default_accept_redirects (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_accept_redirects (sysctl).
   resolution: |
     Set net.ipv4.conf.all.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv4.conf.default.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv6.conf.all.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv6.conf.default.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.5.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.8.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_redirects') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')))
-      AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_redirects') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure secure icmp redirects are not accepted (Fleetd Required)
-  cis_id: 3.3.6
+  name: CIS - Ensure net.ipv4.conf.default.accept_redirects is configured (Fleetd Required)
+  cis_id: 3.3.1.9
+  platforms: Linux
+  platform: linux
+  description: |
+    ICMP redirect messages are used by routers to inform hosts that a more direct route exists for a particular destination. These messages modify the host's route table and are unauthenticated. An illicit ICMP redirect message could result in a man-in-the-middle attack. This feature of the IPv4 protocol has few legitimate uses. It should be disabled unless absolutely required.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_default_accept_redirects (sysctl).
+  resolution: |
+    Set net.ipv4.conf.default.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.1.9.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv4.conf.all.secure_redirects is configured (Fleetd Required)
+  cis_id: 3.3.1.10
   platforms: Linux
   platform: linux
   description: |
     Accepting "secure" ICMP redirects (from those gateways listed as default gateways) has few legitimate uses. It should be disabled unless it is absolutely required.
 
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_secure_redirects (sysctl), networking_sysctl_net_ipv4_conf_default_secure_redirects (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_secure_redirects (sysctl).
   resolution: |
     Set net.ipv4.conf.all.secure_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv4.conf.default.secure_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.6.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.10.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.secure_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.secure_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.secure_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure reverse path filtering is enabled (Fleetd Required)
-  cis_id: 3.3.7
+  name: CIS - Ensure net.ipv4.conf.default.secure_redirects is configured (Fleetd Required)
+  cis_id: 3.3.1.11
+  platforms: Linux
+  platform: linux
+  description: |
+    Accepting "secure" ICMP redirects (from those gateways listed as default gateways) has few legitimate uses. It should be disabled unless it is absolutely required.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_default_secure_redirects (sysctl).
+  resolution: |
+    Set net.ipv4.conf.default.secure_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.1.11.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.secure_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.secure_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv4.conf.all.rp_filter is configured (Fleetd Required)
+  cis_id: 3.3.1.12
   platforms: Linux
   platform: linux
   description: |
@@ -1515,7 +1577,7 @@ spec:
   resolution: |
     Set net.ipv4.conf.all.rp_filter = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.7.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.12.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.rp_filter' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.rp_filter\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1');
   purpose: Informational
@@ -1524,60 +1586,88 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure source routed packets are not accepted (Fleetd Required)
-  cis_id: 3.3.8
+  name: CIS - Ensure net.ipv4.conf.all.accept_source_route is configured (Fleetd Required)
+  cis_id: 3.3.1.14
   platforms: Linux
   platform: linux
   description: |
     Source-routed packets allow the source of the packet to suggest routers forward the packet along a different path than configured on the router, which can be used to bypass network security measures. This requirement applies only to the forwarding of source-routerd traffic, such as when IPv4 forwarding is enabled and the system is functioning as a router. Accepting source-routed packets in the IPv4 protocol has few legitimate uses. It should be disabled unless it is absolutely required.
 
-    Source-routed packets allow the source of the packet to suggest routers forward the packet along a different path than configured on the router, which can be used to bypass network security measures. Accepting source-routed packets in the IPv4 protocol has few legitimate uses. It should be disabled unless it is absolutely required, such as when IPv4 forwarding is enabled and the system is legitimately functioning as a router.
-
-    Source-routed packets allow the source of the packet to suggest routers forward the packet along a different path than configured on the router, which can be used to bypass network security measures. This requirement applies only to the forwarding of source-routerd traffic, such as when IPv6 forwarding is enabled and the system is functioning as a router. Accepting source-routed packets in the IPv6 protocol has few legitimate uses. It should be disabled unless it is absolutely required.
-
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_accept_source_route (sysctl), networking_sysctl_net_ipv4_conf_default_accept_source_route (sysctl), networking_sysctl_net_ipv6_conf_all_accept_source_route (sysctl), networking_sysctl_net_ipv6_conf_default_accept_source_route (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_accept_source_route (sysctl).
   resolution: |
     Set net.ipv4.conf.all.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv4.conf.default.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv6.conf.all.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv6.conf.default.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.8.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.14.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'))
-      AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_source_route') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')))
-      AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_source_route') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure suspicious packets are logged (Fleetd Required)
-  cis_id: 3.3.9
+  name: CIS - Ensure net.ipv4.conf.default.accept_source_route is configured (Fleetd Required)
+  cis_id: 3.3.1.15
+  platforms: Linux
+  platform: linux
+  description: |
+    Source-routed packets allow the source of the packet to suggest routers forward the packet along a different path than configured on the router, which can be used to bypass network security measures. Accepting source-routed packets in the IPv4 protocol has few legitimate uses. It should be disabled unless it is absolutely required, such as when IPv4 forwarding is enabled and the system is legitimately functioning as a router.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_default_accept_source_route (sysctl).
+  resolution: |
+    Set net.ipv4.conf.default.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.1.15.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0');
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv4.conf.all.log_martians is configured (Fleetd Required)
+  cis_id: 3.3.1.16
   platforms: Linux
   platform: linux
   description: |
     The presence of "martian" packets (which have impossible addresses) as well as spoofed packets, source-routed packets, and redirects could be a sign of nefarious network activity. Logging these packets enables this activity to be detected.
 
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_log_martians (sysctl), networking_sysctl_net_ipv4_conf_default_log_martians (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_all_log_martians (sysctl).
   resolution: |
     Set net.ipv4.conf.all.log_martians = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
-    Set net.ipv4.conf.default.log_martians = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.9.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.16.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.log_martians' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1'))
-      AND EXISTS (SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.log_martians' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1'));
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.log_martians' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.all\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure tcp syn cookies is enabled (Fleetd Required)
-  cis_id: 3.3.10
+  name: CIS - Ensure net.ipv4.conf.default.log_martians is configured (Fleetd Required)
+  cis_id: 3.3.1.17
+  platforms: Linux
+  platform: linux
+  description: |
+    The presence of "martian" packets (which have impossible addresses) as well as spoofed packets, source-routed packets, and redirects could be a sign of nefarious network activity. Logging these packets enables this activity to be detected.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv4_conf_default_log_martians (sysctl).
+  resolution: |
+    Set net.ipv4.conf.default.log_martians = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.1.17.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.log_martians' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.conf\.default\.log_martians\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1');
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv4.tcp_syncookies is configured (Fleetd Required)
+  cis_id: 3.3.1.18
   platforms: Linux
   platform: linux
   description: |
@@ -1587,7 +1677,7 @@ spec:
   resolution: |
     Set net.ipv4.tcp_syncookies = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.10.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.1.18.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.tcp_syncookies' AND current_value = '1') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '1') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv4\.tcp_syncookies\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '1');
   purpose: Informational
@@ -1596,22 +1686,140 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure ipv6 router advertisements are not accepted (Fleetd Required)
-  cis_id: 3.3.11
+  name: CIS - Ensure net.ipv6.conf.all.forwarding is configured (Fleetd Required)
+  cis_id: 3.3.2.1
+  platforms: Linux
+  platform: linux
+  description: |
+    IP forwarding permits the kernel to forward packets from one network interface to another. The ability to forward packets between two networks is only appropriate for systems acting as routers.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_all_forwarding (sysctl).
+  resolution: |
+    Set net.ipv6.conf.all.forwarding = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.2.1.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.forwarding') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.forwarding' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.forwarding\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv6.conf.all.accept_redirects is configured (Fleetd Required)
+  cis_id: 3.3.2.3
+  platforms: Linux
+  platform: linux
+  description: |
+    An illicit ICMP redirect message could result in a man-in-the-middle attack.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_all_accept_redirects (sysctl).
+  resolution: |
+    Set net.ipv6.conf.all.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.2.3.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_redirects') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv6.conf.default.accept_redirects is configured (Fleetd Required)
+  cis_id: 3.3.2.4
+  platforms: Linux
+  platform: linux
+  description: |
+    An illicit ICMP redirect message could result in a man-in-the-middle attack.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_default_accept_redirects (sysctl).
+  resolution: |
+    Set net.ipv6.conf.default.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.2.4.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_redirects') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_redirects' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_redirects\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv6.conf.all.accept_source_route is configured (Fleetd Required)
+  cis_id: 3.3.2.5
+  platforms: Linux
+  platform: linux
+  description: |
+    Source-routed packets allow the source of the packet to suggest routers forward the packet along a different path than configured on the router, which can be used to bypass network security measures. This requirement applies only to the forwarding of source-routerd traffic, such as when IPv6 forwarding is enabled and the system is functioning as a router. Accepting source-routed packets in the IPv6 protocol has few legitimate uses. It should be disabled unless it is absolutely required.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_all_accept_source_route (sysctl).
+  resolution: |
+    Set net.ipv6.conf.all.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.2.5.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_source_route') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv6.conf.default.accept_source_route is configured (Fleetd Required)
+  cis_id: 3.3.2.6
+  platforms: Linux
+  platform: linux
+  description: |
+    Source-routed packets allow the source of the packet to suggest routers forward the packet along a different path than configured on the router, which can be used to bypass network security measures. This requirement applies only to the forwarding of source-routerd traffic, such as when IPv6 forwarding is enabled and the system is functioning as a router. Accepting source-routed packets in the IPv6 protocol has few legitimate uses. It should be disabled unless it is absolutely required.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_default_accept_source_route (sysctl).
+  resolution: |
+    Set net.ipv6.conf.default.accept_source_route = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.2.6.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_source_route') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_source_route' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_source_route\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv6.conf.all.accept_ra is configured (Fleetd Required)
+  cis_id: 3.3.2.7
   platforms: Linux
   platform: linux
   description: |
     An illicit router advertisement message could result in a man-in-the-middle attack.
 
-    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_all_accept_ra (sysctl), networking_sysctl_net_ipv6_conf_default_accept_ra (sysctl).
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_all_accept_ra (sysctl).
   resolution: |
     Set net.ipv6.conf.all.accept_ra = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
+
+    Script: test/scripts/CIS_3.3.2.7.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_ra') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_ra' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure net.ipv6.conf.default.accept_ra is configured (Fleetd Required)
+  cis_id: 3.3.2.8
+  platforms: Linux
+  platform: linux
+  description: |
+    An illicit router advertisement message could result in a man-in-the-middle attack.
+
+    Generated from NIST SCP Linux rule(s): networking_sysctl_net_ipv6_conf_default_accept_ra (sysctl).
+  resolution: |
     Set net.ipv6.conf.default.accept_ra = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf; remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files.
 
-    Script: test/scripts/CIS_3.3.11.sh (the NIST remediation).
+    Script: test/scripts/CIS_3.3.2.8.sh (the NIST remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_ra') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.all.accept_ra' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.all\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')))
-      AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_ra') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_ra' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0')));
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_ra') OR (EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv6.conf.default.accept_ra' AND current_value = '0') AND EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v = '0') AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/run/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL UNION ALL SELECT regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/usr/local/lib/sysctl.d/%.conf' AND regex_match(line, '^\s*net\.ipv6\.conf\.default\.accept_ra\s*=\s*(\S+)', 0) IS NOT NULL) WHERE v != '0'));
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
@@ -1619,7 +1827,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure ufw is installed
-  cis_id: 4.2.1
+  cis_id: 4.1.1
   platforms: Linux
   platform: linux
   description: |
@@ -1629,7 +1837,7 @@ spec:
   resolution: |
     Install the ufw package: apt-get install -y ufw
 
-    Script: test/scripts/CIS_4.2.1.sh (the NIST remediation).
+    Script: test/scripts/CIS_4.1.1.sh (the NIST remediation).
   query: |
     SELECT 1 FROM deb_packages WHERE name = 'ufw' AND status = 'install ok installed';
   purpose: Informational
@@ -1638,28 +1846,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure iptables-persistent is not installed with ufw
-  cis_id: 4.2.2
-  platforms: Linux
-  platform: linux
-  description: |
-    Running both ufw and the services included in the iptables-persistent package may lead to conflict.
-
-    Generated from NIST SCP Linux rule(s): networking_package_iptables_persistent_removed (package).
-  resolution: |
-    Remove the iptables-persistent package: apt-get remove -y iptables-persistent
-
-    Script: test/scripts/CIS_4.2.2.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'ufw' AND status = 'install ok installed') OR (NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'iptables-persistent' AND status = 'install ok installed'));
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure ufw service is enabled (Fleetd Required)
-  cis_id: 4.2.3
+  name: CIS - Ensure ufw service is configured (Fleetd Required)
+  cis_id: 4.1.2
   platforms: Linux
   platform: linux
   description: |
@@ -1669,7 +1857,7 @@ spec:
   resolution: |
     Allow the inbound traffic you need first (for example ufw allow OpenSSH), then run ufw --force enable. The NIST script only enables the systemd unit; ufw itself also has to be switched on.
 
-    Script: test/scripts/CIS_4.2.3.sh (the NIST remediation).
+    Script: test/scripts/CIS_4.1.2.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'ufw' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM systemd_units WHERE id = 'ufw.service' AND active_state = 'active' AND unit_file_state = 'enabled') AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/ufw.conf' AND regex_match(line, '^\s*ENABLED\s*=\s*yes\s*$', 0) IS NOT NULL));
   purpose: Informational
@@ -1678,28 +1866,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure ufw loopback traffic is configured (Fleetd Required)
-  cis_id: 4.2.4
-  platforms: Linux
-  platform: linux
-  description: |
-    Loopback traffic is generated between processes on machine and is typically critical to operation of the system. The loopback interface is the only place that loopback network traffic should be seen, all other interfaces should ignore traffic on this network as an anti-spoofing measure.
-
-    Generated from NIST SCP Linux rule(s): networking_set_ufw_loopback_traffic (override).
-  resolution: |
-    Run: ufw allow in on lo; ufw allow out on lo; ufw deny in from 127.0.0.0/8; ufw deny in from ::1
-
-    Script: test/scripts/CIS_4.2.4.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'ufw' AND status = 'install ok installed') OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/user.rules' AND regex_match(line, '^-A ufw-user-input -i lo -j ACCEPT', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/user.rules' AND regex_match(line, '^-A ufw-user-output -o lo -j ACCEPT', 0) IS NOT NULL) AND EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/ufw/user.rules' AND regex_match(line, '^-A ufw-user-input -s 127\.0\.0\.0/8 -j DROP', 0) IS NOT NULL));
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure ufw default deny firewall policy (Fleetd Required)
-  cis_id: 4.2.7
+  name: CIS - Ensure ufw incoming default is configured (Fleetd Required)
+  cis_id: 4.1.3, 4.1.5
   platforms: Linux
   platform: linux
   description: |
@@ -1716,27 +1884,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure nftables is not in use with iptables
-  cis_id: 4.4.1.2
-  platforms: Linux
-  platform: linux
-  description: |
-    Running both firewalld and nftables may lead to conflict. nftables is actually one of the backends for firewalld management tools.
-
-    Generated from NIST SCP Linux rule(s): networking_service_nftables_disabled (systemd).
-  resolution: |
-    Stop, disable and mask nftables.service (and nftables.socket if present): systemctl disable --now nftables.service && systemctl mask nftables.service
-
-    Script: test/scripts/CIS_4.4.1.2.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'firewalld' AND status = 'install ok installed') OR NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'nftables' AND status = 'install ok installed') OR (NOT EXISTS (SELECT 1 FROM systemd_units WHERE (id = 'nftables.service' AND (active_state = 'active' OR unit_file_state NOT IN ('masked', 'disabled'))) OR (id = 'nftables.socket' AND active_state = 'active')));
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure permissions on /etc/ssh/sshd_config are configured
+  name: CIS - Ensure access to /etc/ssh/sshd_config is configured
   cis_id: 5.1.1
   platforms: Linux
   platform: linux
@@ -1760,8 +1908,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on SSH private host key files are configured
-  cis_id: 5.1.2
+  name: CIS - Ensure access to SSH private host key files is configured
+  cis_id: 5.1.3
   platforms: Linux
   platform: linux
   description: |
@@ -1771,7 +1919,7 @@ spec:
   resolution: |
     Set SSH host private keys owned by root:root to mode 0600: chmod 0600 /etc/ssh/*_key
 
-    Script: test/scripts/CIS_5.1.2.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.3.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path LIKE '/etc/ssh/%_key' AND type = 'regular' AND uid = 0 AND gid = 0 AND NOT (CAST(substr(mode, 1, 1) AS INTEGER) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND substr(mode, 3, 2) = '00'));
   purpose: Informational
@@ -1780,8 +1928,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on SSH public host key files are configured
-  cis_id: 5.1.3
+  name: CIS - Ensure access to SSH public host key files is configured
+  cis_id: 5.1.4
   platforms: Linux
   platform: linux
   description: |
@@ -1791,7 +1939,7 @@ spec:
   resolution: |
     Run: chmod u-xs,g-xws,o-xwt /etc/ssh/*.pub
 
-    Script: test/scripts/CIS_5.1.3.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.4.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path LIKE '/etc/ssh/%.pub' AND NOT ((CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode, 3, 1) AS INTEGER) & 3) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 3) = 0));
   purpose: Informational
@@ -1801,7 +1949,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd access is configured (Fleetd Required)
-  cis_id: 5.1.4
+  cis_id: 5.1.5
   platforms: Linux
   platform: linux
   description: |
@@ -1818,28 +1966,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure sshd Banner is configured (Fleetd Required)
-  cis_id: 5.1.5
-  platforms: Linux
-  platform: linux
-  description: |
-    The warning message reinforces policy awareness during the logon process and facilitates possible legal action against attackers. Alternatively, systems whose ownership should not be obvious should ensure usage of a banner that does not provide easy attribution.
-
-    Generated from NIST SCP Linux rule(s): ssh_sshd_enable_warning_banner_net (sshd).
-  resolution: |
-    Set 'Banner /etc/issue.net' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
-
-    Script: test/scripts/CIS_5.1.5.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'banner' AND NOT (lower(value) = lower('/etc/issue.net')));
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
   name: CIS - Ensure sshd ClientAliveInterval and ClientAliveCountMax are configured (Fleetd Required)
-  cis_id: 5.1.7
+  cis_id: 5.1.8
   platforms: Linux
   platform: linux
   description: |
@@ -1852,7 +1980,7 @@ spec:
     Set 'ClientAliveInterval 300' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
     Set 'ClientAliveCountMax 3' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.7.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.8.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'clientaliveinterval' AND NOT (CAST(value AS INTEGER) BETWEEN 1 AND 300)))
       AND EXISTS (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'clientalivecountmax' AND NOT (CAST(value AS INTEGER) BETWEEN 1 AND 3)));
@@ -1863,7 +1991,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd HostbasedAuthentication is disabled (Fleetd Required)
-  cis_id: 5.1.10
+  cis_id: 5.1.11
   platforms: Linux
   platform: linux
   description: |
@@ -1873,7 +2001,7 @@ spec:
   resolution: |
     Set 'HostbasedAuthentication no' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.10.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.11.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'hostbasedauthentication' AND NOT (lower(value) = lower('no')));
   purpose: Informational
@@ -1883,7 +2011,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd IgnoreRhosts is enabled (Fleetd Required)
-  cis_id: 5.1.11
+  cis_id: 5.1.12
   platforms: Linux
   platform: linux
   description: |
@@ -1893,7 +2021,7 @@ spec:
   resolution: |
     Set 'IgnoreRhosts yes' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.11.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.12.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'ignorerhosts' AND NOT (lower(value) = lower('yes')));
   purpose: Informational
@@ -1903,7 +2031,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd KexAlgorithms is configured (Fleetd Required)
-  cis_id: 5.1.12
+  cis_id: 5.1.13
   platforms: Linux
   platform: linux
   description: |
@@ -1913,7 +2041,7 @@ spec:
   resolution: |
     Restrict KexAlgorithms in sshd_config to strong algorithms (no SHA-1 Diffie-Hellman groups).
 
-    Script: test/scripts/CIS_5.1.12.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.13.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'kexalgorithms' AND (value LIKE '%diffie-hellman-group1-sha1%' OR value LIKE '%diffie-hellman-group14-sha1%' OR value LIKE '%diffie-hellman-group-exchange-sha1%'));
   purpose: Informational
@@ -1923,7 +2051,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd LoginGraceTime is configured (Fleetd Required)
-  cis_id: 5.1.13
+  cis_id: 5.1.15
   platforms: Linux
   platform: linux
   description: |
@@ -1933,7 +2061,7 @@ spec:
   resolution: |
     Set 'LoginGraceTime 60' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.13.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.15.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'logingracetime' AND NOT (CAST(value AS INTEGER) BETWEEN 1 AND 60));
   purpose: Informational
@@ -1943,7 +2071,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd LogLevel is configured (Fleetd Required)
-  cis_id: 5.1.14
+  cis_id: 5.1.16
   platforms: Linux
   platform: linux
   description: |
@@ -1953,7 +2081,7 @@ spec:
   resolution: |
     Set 'LogLevel INFO' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.14.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.16.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'loglevel' AND NOT (lower(value) = lower('INFO')));
   purpose: Informational
@@ -1963,7 +2091,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd MaxAuthTries is configured (Fleetd Required)
-  cis_id: 5.1.16
+  cis_id: 5.1.18
   platforms: Linux
   platform: linux
   description: |
@@ -1973,7 +2101,7 @@ spec:
   resolution: |
     Set 'MaxAuthTries 4' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.16.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.18.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'maxauthtries' AND NOT (CAST(value AS INTEGER) BETWEEN 1 AND 4));
   purpose: Informational
@@ -1983,7 +2111,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd MaxSessions is configured (Fleetd Required)
-  cis_id: 5.1.17
+  cis_id: 5.1.19
   platforms: Linux
   platform: linux
   description: |
@@ -1993,7 +2121,7 @@ spec:
   resolution: |
     Set 'MaxSessions 10' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.17.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.19.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'maxsessions' AND NOT (CAST(value AS INTEGER) BETWEEN 1 AND 10));
   purpose: Informational
@@ -2003,7 +2131,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd MaxStartups is configured (Fleetd Required)
-  cis_id: 5.1.18
+  cis_id: 5.1.20
   platforms: Linux
   platform: linux
   description: |
@@ -2013,7 +2141,7 @@ spec:
   resolution: |
     Set 'MaxStartups 10:30:60' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.18.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.20.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'maxstartups' AND NOT (lower(value) = lower('10:30:60')));
   purpose: Informational
@@ -2023,7 +2151,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd PermitEmptyPasswords is disabled (Fleetd Required)
-  cis_id: 5.1.19
+  cis_id: 5.1.21
   platforms: Linux
   platform: linux
   description: |
@@ -2033,7 +2161,7 @@ spec:
   resolution: |
     Set 'PermitEmptyPasswords no' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.19.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.21.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'permitemptypasswords' AND NOT (lower(value) = lower('no')));
   purpose: Informational
@@ -2043,7 +2171,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd PermitRootLogin is disabled (Fleetd Required)
-  cis_id: 5.1.20
+  cis_id: 5.1.22
   platforms: Linux
   platform: linux
   description: |
@@ -2053,7 +2181,7 @@ spec:
   resolution: |
     Set 'PermitRootLogin no' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.20.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.22.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'permitrootlogin' AND NOT (lower(value) = lower('no')));
   purpose: Informational
@@ -2063,7 +2191,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd PermitUserEnvironment is disabled (Fleetd Required)
-  cis_id: 5.1.21
+  cis_id: 5.1.23
   platforms: Linux
   platform: linux
   description: |
@@ -2073,7 +2201,7 @@ spec:
   resolution: |
     Set 'PermitUserEnvironment no' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.21.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.23.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'permituserenvironment' AND NOT (lower(value) = lower('no')));
   purpose: Informational
@@ -2083,7 +2211,7 @@ apiVersion: v1
 kind: policy
 spec:
   name: CIS - Ensure sshd UsePAM is enabled (Fleetd Required)
-  cis_id: 5.1.22
+  cis_id: 5.1.24
   platforms: Linux
   platform: linux
   description: |
@@ -2093,7 +2221,7 @@ spec:
   resolution: |
     Set 'UsePAM yes' in the effective sshd configuration (written to /etc/ssh/sshd_config.d/00-complianceascode-hardening.conf), then reload sshd.
 
-    Script: test/scripts/CIS_5.1.22.sh (the NIST remediation).
+    Script: test/scripts/CIS_5.1.24.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM fleetd_sshd_config WHERE keyword = 'usepam' AND NOT (lower(value) = lower('yes')));
   purpose: Informational
@@ -2184,7 +2312,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure libpam-pwquality is installed
+  name: CIS - Ensure latest version of libpam-pwquality is installed
   cis_id: 5.3.1.3
   platforms: Linux
   platform: linux
@@ -2224,7 +2352,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure minimum password length is configured (Fleetd Required)
+  name: CIS - Ensure password length is configured (Fleetd Required)
   cis_id: 5.3.3.2.2
   platforms: Linux
   platform: linux
@@ -2522,88 +2650,8 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure journald Compress is configured (Fleetd Required)
-  cis_id: 6.1.2.3
-  platforms: Linux
-  platform: linux
-  description: |
-    Log files that are not properly compressed run the risk of growing so large that they fill up the log partition. Valuable logging information could be lost if the log partition becomes full.
-
-    Generated from NIST SCP Linux rule(s): os_journald_compress (lineinfile).
-  resolution: |
-    Set 'Compress=yes' in /etc/systemd/journald.conf.
-
-    Script: test/scripts/CIS_6.1.2.3.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Compress\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Compress\s*=\s*(\S+)', 0) IS NOT NULL) WHERE lower(v) = lower('yes')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Compress\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Compress\s*=\s*(\S+)', 0) IS NOT NULL) WHERE NOT (lower(v) = lower('yes')));
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure journald Storage is configured (Fleetd Required)
-  cis_id: 6.1.2.4
-  platforms: Linux
-  platform: linux
-  description: |
-    Log files contain valuable data and need to be persistent to aid in possible investigations.
-
-    Generated from NIST SCP Linux rule(s): os_journald_storage (lineinfile).
-  resolution: |
-    Set 'Storage=persistent' in /etc/systemd/journald.conf.
-
-    Script: test/scripts/CIS_6.1.2.4.sh (the NIST remediation).
-  query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Storage\s*=\s*(\S+)', 0) IS NOT NULL) WHERE lower(v) = lower('persistent')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Storage\s*=\s*(\S+)', 0) IS NOT NULL) WHERE NOT (lower(v) = lower('persistent')));
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure rsyslog is installed
-  cis_id: 6.1.3.1
-  platforms: Linux
-  platform: linux
-  description: |
-    The rsyslog package provides the rsyslog daemon, which provides system logging services.
-
-    Generated from NIST SCP Linux rule(s): services_package_rsyslog_installed (package).
-  resolution: |
-    Install the rsyslog package: apt-get install -y rsyslog
-
-    Script: test/scripts/CIS_6.1.3.1.sh (the NIST remediation).
-  query: |
-    SELECT 1 FROM deb_packages WHERE name = 'rsyslog' AND status = 'install ok installed';
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
-  name: CIS - Ensure rsyslog service is enabled and active
-  cis_id: 6.1.3.2
-  platforms: Linux
-  platform: linux
-  description: |
-    The rsyslog service must be running in order to provide logging services, which are essential to system administration.
-
-    Generated from NIST SCP Linux rule(s): services_service_rsyslog_enabled (systemd).
-  resolution: |
-    Enable and start rsyslog.service: systemctl unmask rsyslog.service && systemctl enable --now rsyslog.service
-
-    Script: test/scripts/CIS_6.1.3.2.sh (the NIST remediation).
-  query: |
-    SELECT 1 FROM systemd_units WHERE id = 'rsyslog.service' AND active_state = 'active' AND unit_file_state = 'enabled';
-  purpose: Informational
-  tags: compliance, CIS, CIS_Level1
----
-apiVersion: v1
-kind: policy
-spec:
   name: CIS - Ensure journald is configured to send logs to rsyslog (Fleetd Required)
-  cis_id: 6.1.3.3
+  cis_id: 6.1.1.1.3
   platforms: Linux
   platform: linux
   description: |
@@ -2613,7 +2661,7 @@ spec:
   resolution: |
     Set 'ForwardToSyslog=yes' in /etc/systemd/journald.conf.
 
-    Script: test/scripts/CIS_6.1.3.3.sh (the NIST remediation).
+    Script: test/scripts/CIS_6.1.1.1.3.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 0) IS NOT NULL) WHERE lower(v) = lower('yes')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)', 0) IS NOT NULL) WHERE NOT (lower(v) = lower('yes')));
   purpose: Informational
@@ -2622,8 +2670,88 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
+  name: CIS - Ensure journald Storage is configured (Fleetd Required)
+  cis_id: 6.1.1.1.6
+  platforms: Linux
+  platform: linux
+  description: |
+    Log files contain valuable data and need to be persistent to aid in possible investigations.
+
+    Generated from NIST SCP Linux rule(s): os_journald_storage (lineinfile).
+  resolution: |
+    Set 'Storage=persistent' in /etc/systemd/journald.conf.
+
+    Script: test/scripts/CIS_6.1.1.1.6.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Storage\s*=\s*(\S+)', 0) IS NOT NULL) WHERE lower(v) = lower('persistent')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Storage\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Storage\s*=\s*(\S+)', 0) IS NOT NULL) WHERE NOT (lower(v) = lower('persistent')));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure journald Compress is configured (Fleetd Required)
+  cis_id: 6.1.1.1.7
+  platforms: Linux
+  platform: linux
+  description: |
+    Log files that are not properly compressed run the risk of growing so large that they fill up the log partition. Valuable logging information could be lost if the log partition becomes full.
+
+    Generated from NIST SCP Linux rule(s): os_journald_compress (lineinfile).
+  resolution: |
+    Set 'Compress=yes' in /etc/systemd/journald.conf.
+
+    Script: test/scripts/CIS_6.1.1.1.7.sh (the NIST remediation).
+  query: |
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Compress\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Compress\s*=\s*(\S+)', 0) IS NOT NULL) WHERE lower(v) = lower('yes')) AND NOT EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*Compress\s*=\s*(\S+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/systemd/journald.conf' AND regex_match(line, '^\s*Compress\s*=\s*(\S+)', 0) IS NOT NULL) WHERE NOT (lower(v) = lower('yes')));
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure rsyslog is installed
+  cis_id: 6.1.2.1
+  platforms: Linux
+  platform: linux
+  description: |
+    The rsyslog package provides the rsyslog daemon, which provides system logging services.
+
+    Generated from NIST SCP Linux rule(s): services_package_rsyslog_installed (package).
+  resolution: |
+    Install the rsyslog package: apt-get install -y rsyslog
+
+    Script: test/scripts/CIS_6.1.2.1.sh (the NIST remediation).
+  query: |
+    SELECT 1 FROM deb_packages WHERE name = 'rsyslog' AND status = 'install ok installed';
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
+  name: CIS - Ensure rsyslog service is enabled and active
+  cis_id: 6.1.2.2
+  platforms: Linux
+  platform: linux
+  description: |
+    The rsyslog service must be running in order to provide logging services, which are essential to system administration.
+
+    Generated from NIST SCP Linux rule(s): services_service_rsyslog_enabled (systemd).
+  resolution: |
+    Enable and start rsyslog.service: systemctl unmask rsyslog.service && systemctl enable --now rsyslog.service
+
+    Script: test/scripts/CIS_6.1.2.2.sh (the NIST remediation).
+  query: |
+    SELECT 1 FROM systemd_units WHERE id = 'rsyslog.service' AND active_state = 'active' AND unit_file_state = 'enabled';
+  purpose: Informational
+  tags: compliance, CIS, CIS_Level1
+---
+apiVersion: v1
+kind: policy
+spec:
   name: CIS - Ensure rsyslog log file creation mode is configured (Fleetd Required)
-  cis_id: 6.1.3.4
+  cis_id: 6.1.2.3
   platforms: Linux
   platform: linux
   description: |
@@ -2633,7 +2761,7 @@ spec:
   resolution: |
     Set '$FileCreateMode 0640' (or stricter) for rsyslog and restart rsyslog.
 
-    Script: test/scripts/CIS_6.1.3.4.sh (the NIST remediation).
+    Script: test/scripts/CIS_6.1.2.3.sh (the NIST remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.conf' UNION ALL SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.d/%.conf') WHERE v IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.conf' UNION ALL SELECT regex_match(line, '^\s*\$FileCreateMode\s+([0-7]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/rsyslog.d/%.conf') WHERE v IS NOT NULL AND NOT ((CAST(substr(v, -3, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(v, -2, 1) AS INTEGER) & 3) = 0 AND CAST(substr(v, -1, 1) AS INTEGER) = 0));
   purpose: Informational
@@ -2666,7 +2794,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/passwd are configured
+  name: CIS - Ensure access to /etc/passwd is configured
   cis_id: 7.1.1
   platforms: Linux
   platform: linux
@@ -2692,7 +2820,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/passwd- are configured
+  name: CIS - Ensure access to /etc/passwd- is configured
   cis_id: 7.1.2
   platforms: Linux
   platform: linux
@@ -2716,7 +2844,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/group are configured
+  name: CIS - Ensure access to /etc/group is configured
   cis_id: 7.1.3
   platforms: Linux
   platform: linux
@@ -2740,7 +2868,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/group- are configured
+  name: CIS - Ensure access to /etc/group- is configured
   cis_id: 7.1.4
   platforms: Linux
   platform: linux
@@ -2764,7 +2892,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/shadow are configured
+  name: CIS - Ensure access to /etc/shadow is configured
   cis_id: 7.1.5
   platforms: Linux
   platform: linux
@@ -2790,7 +2918,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/shadow- are configured
+  name: CIS - Ensure access to /etc/shadow- is configured
   cis_id: 7.1.6
   platforms: Linux
   platform: linux
@@ -2814,7 +2942,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/gshadow are configured
+  name: CIS - Ensure access to /etc/gshadow is configured
   cis_id: 7.1.7
   platforms: Linux
   platform: linux
@@ -2838,7 +2966,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure permissions on /etc/gshadow- are configured
+  name: CIS - Ensure access to /etc/gshadow- is configured
   cis_id: 7.1.8
   platforms: Linux
   platform: linux

@@ -58,13 +58,16 @@ ee/cis/ubuntu-24.04/
 - Policies follow Fleet's conventions: `name: CIS - <recommendation title>`, with
   `(Fleetd Required)` when the query uses a fleetd table; `cis_id`; `platform: linux`;
   `tags: compliance, CIS, CIS_Level1`. Where several NIST rules map to one
-  recommendation (e.g. the four ICMP redirect sysctls under 3.3.5), the policy
-  requires all of them.
-- **CIS numbers.** The NIST rules don't include them. They come from
-  ComplianceAsCode's CIS control files (`cis/`, see [cis/README.md](cis/README.md)):
-  CIS Ubuntu 22.04 v2.0.0 and 24.04 v1.0.0. Each mapping was checked against the NIST rule title.
-- Coverage is partial: NIST's CIS rules cover about 140 of the 234 automated Level 1
-  recommendations for 24.04. Each `README.md` lists what's missing and why.
+  recommendation (e.g. the sshd_config owner, group and mode rules under 5.1.1), the
+  policy requires all of them. Where one NIST rule covers several recommendations
+  (the ufw default-deny check covers incoming 4.1.3 and routed 4.1.5), `cis_id`
+  lists them all.
+- **CIS numbers.** The NIST rules don't include them. They come from the current
+  benchmarks (CIS Ubuntu 22.04 v3.0.0, 24.04 v2.0.0, 26.04 v1.0.0), via
+  `cis/cis_ubuntu<ver>.yml`. See [Sources](#sources) and [cis/README.md](cis/README.md).
+- Coverage is partial. Level 1 automated recommendations with a policy: 146 of 235
+  for 22.04, 149 of 250 for 24.04, 150 of 260 for 26.04. Each `README.md` lists
+  what's missing and why.
 - This is a starting point for a contribution to Fleet, not a drop-in. Fleet's CIS
   policies are written from the CIS PDF, with CIS's descriptions and fail/pass test
   scripts run by `tools/cis/cis-test-runner.py`, which only drives macOS VMs. These
@@ -75,9 +78,9 @@ ee/cis/ubuntu-24.04/
 
 ## Ubuntu 26.04
 
-NIST has no 26.04 rules yet, and ComplianceAsCode has no CIS 26.04 mapping.
-`profiles/ubuntu2604-cis-l1.yml` reads the 24.04 rules (`nist_os_version: "2404"`),
-uses the 24.04 CIS numbering, and adjusts for what changed in 26.04:
+NIST has no 26.04 rules yet. `profiles/ubuntu2604-cis-l1.yml` reads the 24.04 rules
+(`nist_os_version: "2404"`), numbers them after the CIS Ubuntu 26.04 benchmark
+v1.0.0, and adjusts for what changed in 26.04:
 
 | Change in 26.04 | What the profile does |
 |---|---|
@@ -90,6 +93,26 @@ Not verified on a 26.04 host. Still to check there:
 - `Defaults use_pty` under sudo-rs.
 - Whether rsyslog is still installed by default. If it isn't, the rsyslog policies will install it.
 - That the coreutils replacements (Rust) run the file permission fixes the same way.
+
+## Sources
+
+| What | Source | In this repo |
+|---|---|---|
+| Rules and remediation scripts | [usnistgov/linux_security](https://github.com/usnistgov/linux_security) (NIST SCP Linux; scripts from the SCAP Security Guide). Last upstream commit June 2025 | Cloned next to this repo, not copied (see Quick start) |
+| CIS recommendation numbers, titles, levels | The CIS Ubuntu benchmark PDFs: 22.04 v3.0.0, 24.04 v2.0.0, 26.04 v1.0.0 | Numbers, titles and levels only, in `cis/cis_ubuntu<ver>.yml`. No CIS text |
+| Links from CIS recommendations to SSG rules | [ComplianceAsCode](https://github.com/ComplianceAsCode/content) control files (CIS 22.04 v2.0.0, 24.04 v1.0.0), plus hand-checked `cis/rule_map.yml` for what changed since | `cis/ComplianceAsCode/` (BSD-3-Clause) |
+| Output layout and policy conventions | Fleet's macOS/Windows CIS benchmarks, [`fleetdm/fleet` `ee/cis/`](https://github.com/fleetdm/fleet/tree/main/ee/cis) (`CIS-BENCHMARKS.md`) | - |
+
+The NIST rules are older than these benchmarks. They follow the SSG's mapping of
+the earlier CIS versions, so recommendations that are new in the current
+benchmarks often have no NIST rule. Each `out/ee/cis/<os>/README.md` lists those.
+
+**CIS benchmark PDFs are not in this repo,** and must not be committed: CIS's
+terms don't allow hosting them anywhere else. You only need them to rebuild
+`cis/cis_ubuntu<ver>.yml` (for example, for a new benchmark version) or to check
+a policy against the benchmark text. Download them yourself from
+[cisecurity.org](https://www.cisecurity.org/cis-benchmarks) into `CIS_Benchmarks/`,
+which is gitignored. Then follow [cis/README.md](cis/README.md#rebuilding).
 
 ## Quick start
 
@@ -156,7 +179,7 @@ run `sshd -t`, roll back on failure, then reload sshd.
 | Key | What it does |
 |---|---|
 | `tag` | NIST rule tag to select: `cis_lvl1`, `cis_lvl2`, `800-53r4_low`/`moderate`/`high` |
-| `choices` / `alternatives` | CIS lets you pick one firewall (ufw/nftables/iptables) and one time service (timesyncd/chrony); rules for the alternatives you didn't pick are excluded |
+| `choices` / `alternatives` | Pick one firewall (ufw/nftables/iptables) and one time service (timesyncd/chrony); rules for the alternatives you didn't pick are excluded. The current CIS benchmarks cover ufw only, so the nftables and iptables rules have no CIS number |
 | `params` | Values for variables the upstream fixes leave empty (`var_x=''`); checks use the same values. Without one, that rule's fix isn't emitted, because running it would write an empty value |
 | `check_only`, `check_only_methods` | Keep these fixes out of `run_script` |
 | `exclude` | Drop rules entirely |

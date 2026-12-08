@@ -3,7 +3,7 @@
 - name: NIST Ubuntu 24.04 L1 - Ensure LDAP client is not installed
   description: 'If the system does not need to act as an LDAP client, it is recommended that the software
     is removed to reduce the potential attack surface. NIST SCP Linux rule services_package_openldap_clients_removed
-    (severity: low; check: package). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.2.5 Ensure ldap client
+    (severity: low; check: package). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 2.2.5 Ensure ldap client
     is not installed.'
   resolution: 'Remove the ldap-utils package: apt-get remove -y ldap-utils Remediation script: services_package_openldap_clients_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Ensure the Group Used by pam_wheel.so Module Exists on System and is Empty
   description: 'The su program allows to run commands with a substitute user and group ID. It is commonly
     used to run commands as the root user. Limiting access to such command is considered a good security
-    practice. NIST SCP Linux rule os_ensure_pam_wheel_empty (severity: medium; check: override). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 5.2.7 Ensure access to the su command is restricted.'
+    practice. NIST SCP Linux rule os_ensure_pam_wheel_empty (severity: medium; check: override). CIS Ubuntu
+    Linux 26.04 LTS Benchmark v1.0.0: 5.2.7 Ensure access to the su command is restricted.'
   resolution: 'Create an empty group for su access: groupadd sugroup (and keep it empty). Remediation
     script: os_ensure_pam_wheel_empty.sh (not run automatically - review, then run it from the host''s
     Scripts tab).'

@@ -6,7 +6,7 @@
     a Denial of Service because the user would not be able to access their logon configuration files,
     and it may give them visibility to system files they normally would not be able to access. References:
     CCI: CCI-000366; STIG: RHEL-08-010750, RHEL-09-411065. NIST SCP Linux rule os_accounts_interactive_home_dir_exists
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 7.2.9 Ensure local
+    (severity: medium; check: override). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 7.2.9 Ensure local
     interactive user home directories are configured.'
   resolution: 'Create missing home directories for interactive users (mkhomedir_helper <user> 0077). Remediation
     script: os_accounts_interactive_home_dir_exists.sh (not run automatically - review, then run it from

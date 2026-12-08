@@ -5,8 +5,7 @@
     is increased. The file contains the list of accounts on the system and associated information, and
     protection of this file is critical for system security. References: NIST 800-53: AC-6, CM-6; CCI:
     CCI-000366; STIG: RHEL-09-232075. NIST SCP Linux rule os_file_permissions_etc_passwd (severity: medium;
-    check: file). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 7.1.1 Ensure permissions on /etc/passwd are
-    configured.'
+    check: file). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 7.1.1 Ensure access to /etc/passwd is configured.'
   resolution: 'Run: chmod u-xs,g-xws,o-xwt /etc/passwd Remediation script: os_file_permissions_etc_passwd.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/passwd' AND NOT ((CAST(substr(mode,
     1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode,

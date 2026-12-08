@@ -2,7 +2,7 @@
 
 Source: usnistgov/linux_security@671b07e07ec8, tag `cis_lvl1`, ubuntu 2404: **235 rules**.
 
-CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, see cis/README.md).
+CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 
 | Status | Rules | Meaning |
 |---|---|---|
@@ -13,34 +13,34 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
-| `networking_package_iptables_persistent_removed` | Remove iptables-persistent Package | 4.2.2 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `networking_package_ufw_installed` | Install ufw Package | 4.2.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `networking_service_nftables_disabled` | Verify nftables Service is Disabled | 4.4.1.2 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
-| `networking_service_ufw_enabled` | Verify ufw Enabled | 4.2.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
-| `networking_set_ufw_default_rule` | Ensure ufw Default Deny Firewall Policy | 4.2.7 | check_only | override | default-deny needs allow rules for required services first, or hosts become unreachable |
-| `networking_set_ufw_loopback_traffic` | Set UFW Loopback Traffic | 4.2.4 | check_only | override | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_all_accept_redirects` | Disable Accepting ICMP Redirects for All IPv4 Interfaces | 3.3.5 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_all_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on all IPv4 Interfaces | 3.3.8 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_all_log_martians` | Enable Kernel Parameter to Log Martian Packets on all IPv4 Interfaces | 3.3.9 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_all_rp_filter` | Enable Kernel Parameter to Use Reverse Path Filtering on all IPv4 Interfaces | 3.3.7 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_all_secure_redirects` | Disable Kernel Parameter for Accepting Secure ICMP Redirects on all IPv4 Interfaces | 3.3.6 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_all_send_redirects` | Disable Kernel Parameter for Sending ICMP Redirects on all IPv4 Interfaces | 3.3.2 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_default_accept_redirects` | Disable Kernel Parameter for Accepting ICMP Redirects by Default on IPv4 Interfaces | 3.3.5 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_default_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on IPv4 Interfaces by Default | 3.3.8 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_default_log_martians` | Enable Kernel Paremeter to Log Martian Packets on all IPv4 Interfaces by Default | 3.3.9 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_default_secure_redirects` | Configure Kernel Parameter for Accepting Secure Redirects By Default | 3.3.6 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_conf_default_send_redirects` | Disable Kernel Parameter for Sending ICMP Redirects on all IPv4 Interfaces by Default | 3.3.2 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_icmp_echo_ignore_broadcasts` | Enable Kernel Parameter to Ignore ICMP Broadcast Echo Requests on IPv4 Interfaces | 3.3.4 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_icmp_ignore_bogus_error_responses` | Enable Kernel Parameter to Ignore Bogus ICMP Error Responses on IPv4 Interfaces | 3.3.3 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_ip_forward` | Disable Kernel Parameter for IP Forwarding on IPv4 Interfaces | 3.3.1 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv4_tcp_syncookies` | Enable Kernel Parameter to Use TCP Syncookies on Network Interfaces | 3.3.10 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_all_accept_ra` | Configure Accepting Router Advertisements on All IPv6 Interfaces | 3.3.11 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_all_accept_redirects` | Disable Accepting ICMP Redirects for All IPv6 Interfaces | 3.3.5 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_all_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on all IPv6 Interfaces | 3.3.8 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_all_forwarding` | Disable Kernel Parameter for IPv6 Forwarding | 3.3.1 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_default_accept_ra` | Disable Accepting Router Advertisements on all IPv6 Interfaces by Default | 3.3.11 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_default_accept_redirects` | Disable Kernel Parameter for Accepting ICMP Redirects by Default on IPv6 Interfaces | 3.3.5 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `networking_sysctl_net_ipv6_conf_default_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on IPv6 Interfaces by Default | 3.3.8 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_package_iptables_persistent_removed` | Remove iptables-persistent Package | - | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `networking_package_ufw_installed` | Install ufw Package | 4.1.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `networking_service_nftables_disabled` | Verify nftables Service is Disabled | - | check_only | systemd | monitor mode (--monitor): no automatic remediation |
+| `networking_service_ufw_enabled` | Verify ufw Enabled | 4.1.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `networking_set_ufw_default_rule` | Ensure ufw Default Deny Firewall Policy | 4.1.3, 4.1.5 | check_only | override | default-deny needs allow rules for required services first, or hosts become unreachable |
+| `networking_set_ufw_loopback_traffic` | Set UFW Loopback Traffic | - | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_all_accept_redirects` | Disable Accepting ICMP Redirects for All IPv4 Interfaces | 3.3.1.8 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_all_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on all IPv4 Interfaces | 3.3.1.14 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_all_log_martians` | Enable Kernel Parameter to Log Martian Packets on all IPv4 Interfaces | 3.3.1.16 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_all_rp_filter` | Enable Kernel Parameter to Use Reverse Path Filtering on all IPv4 Interfaces | 3.3.1.12 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_all_secure_redirects` | Disable Kernel Parameter for Accepting Secure ICMP Redirects on all IPv4 Interfaces | 3.3.1.10 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_all_send_redirects` | Disable Kernel Parameter for Sending ICMP Redirects on all IPv4 Interfaces | 3.3.1.4 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_default_accept_redirects` | Disable Kernel Parameter for Accepting ICMP Redirects by Default on IPv4 Interfaces | 3.3.1.9 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_default_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on IPv4 Interfaces by Default | 3.3.1.15 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_default_log_martians` | Enable Kernel Paremeter to Log Martian Packets on all IPv4 Interfaces by Default | 3.3.1.17 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_default_secure_redirects` | Configure Kernel Parameter for Accepting Secure Redirects By Default | 3.3.1.11 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_conf_default_send_redirects` | Disable Kernel Parameter for Sending ICMP Redirects on all IPv4 Interfaces by Default | 3.3.1.5 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_icmp_echo_ignore_broadcasts` | Enable Kernel Parameter to Ignore ICMP Broadcast Echo Requests on IPv4 Interfaces | 3.3.1.7 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_icmp_ignore_bogus_error_responses` | Enable Kernel Parameter to Ignore Bogus ICMP Error Responses on IPv4 Interfaces | 3.3.1.6 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_ip_forward` | Disable Kernel Parameter for IP Forwarding on IPv4 Interfaces | 3.3.1.1 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv4_tcp_syncookies` | Enable Kernel Parameter to Use TCP Syncookies on Network Interfaces | 3.3.1.18 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_all_accept_ra` | Configure Accepting Router Advertisements on All IPv6 Interfaces | 3.3.2.7 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_all_accept_redirects` | Disable Accepting ICMP Redirects for All IPv6 Interfaces | 3.3.2.3 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_all_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on all IPv6 Interfaces | 3.3.2.5 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_all_forwarding` | Disable Kernel Parameter for IPv6 Forwarding | 3.3.2.1 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_default_accept_ra` | Disable Accepting Router Advertisements on all IPv6 Interfaces by Default | 3.3.2.8 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_default_accept_redirects` | Disable Kernel Parameter for Accepting ICMP Redirects by Default on IPv6 Interfaces | 3.3.2.4 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `networking_sysctl_net_ipv6_conf_default_accept_source_route` | Disable Kernel Parameter for Accepting Source-Routed Packets on IPv6 Interfaces by Default | 3.3.2.6 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
 | `networking_wireless_disable_interfaces` | Deactivate Wireless Network Interfaces | 3.1.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_account_disable_post_pw_expiration` | Set Account Expiration Following Inactivity | 5.4.1.5 | check_only | keyvalue | monitor mode (--monitor): no automatic remediation |
 | `os_accounts_etc_umask_bashrc` | Ensure the Default Bash Umask is Set Correctly | 5.4.3.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
@@ -61,31 +61,31 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `os_accounts_unique_names` | Ensure All Accounts on the System Have Unique Names | 7.2.7 | check_only | override | duplicate names need a human to decide which account changes |
 | `os_aide_build_db` | Build and Test AIDE Database | 6.3.1 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_aide_installed` | Install AIDE | 6.3.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | 1.3.1.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
-| `os_disable_users_coredumps` | Disable Core Dumps for All Users | 1.5.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `os_disable_users_coredumps` | Disable Core Dumps for All Users | 1.5.10 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_ensure_groups_unique_ids` | Ensure All Groups on the System Have Unique Group ID | 7.2.6 | check_only | override | duplicate GIDs need a human to decide which group changes |
 | `os_ensure_groups_unique_names` | Ensure All Groups on the System Have Unique Group Names | 7.2.8 | check_only | override | duplicate names need a human to decide which group changes |
 | `os_ensure_no_shell_for_system_accounts` | Ensure that System Accounts Do Not Run a Shell Upon Login | 5.4.2.7 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_ensure_pam_wheel_empty` | Ensure the Group Used by pam_wheel.so Module Exists on System and is Empty | 5.2.7 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_ensure_shadow_group_empty` | Ensure shadow Group is Empty | 7.2.4 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_ensure_su_uses_pam_wheel` | Enforce Usage of pam_wheel with Group Parameter for su Authentication | 5.2.7 | check_only | override | monitor mode (--monitor): no automatic remediation |
-| `os_etc_issue_group_verify` | Verify Group Ownership of System Login Banner | 1.6.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_issue_net_group_verify` | Verify Group Ownership of System Login Banner for Remote Connections | 1.6.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_issue_net_owner_verify` | Verify ownership of System Login Banner for Remote Connections | 1.6.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_issue_net_permissions_verify` | Verify permissions on System Login Banner for Remote Connections | 1.6.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_issue_owner_verify` | Verify ownership of System Login Banner | 1.6.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_issue_permissions_verify` | Verify permissions on System Login Banner | 1.6.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_motd_group_verify` | Verify Group Ownership of Message of the Day Banner | 1.6.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_motd_owner_verify` | Verify ownership of Message of the Day Banner | 1.6.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_etc_motd_permissions_verify` | Verify permissions on Message of the Day Banner | 1.6.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_issue_group_verify` | Verify Group Ownership of System Login Banner | 1.6.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_issue_net_group_verify` | Verify Group Ownership of System Login Banner for Remote Connections | 1.6.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_issue_net_owner_verify` | Verify ownership of System Login Banner for Remote Connections | 1.6.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_issue_net_permissions_verify` | Verify permissions on System Login Banner for Remote Connections | 1.6.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_issue_owner_verify` | Verify ownership of System Login Banner | 1.6.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_issue_permissions_verify` | Verify permissions on System Login Banner | 1.6.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_motd_group_verify` | Verify Group Ownership of Message of the Day Banner | 1.6.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_motd_owner_verify` | Verify ownership of Message of the Day Banner | 1.6.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_etc_motd_permissions_verify` | Verify permissions on Message of the Day Banner | 1.6.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_extraneous_passwd_gids` | All GIDs referenced in /etc/passwd must be defined in /etc/group | 7.2.3 | check_only | override | no automated fix (needs a human decision) |
 | `os_file_groupowner_at_allow` | Verify Group Who Owns /etc/at.allow file | 2.4.2.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_backup_etc_group` | Verify Group Who Owns Backup group File | 7.1.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_backup_etc_gshadow` | Verify Group Who Owns Backup gshadow File | 7.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_backup_etc_passwd` | Verify Group Who Owns Backup passwd File | 7.1.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_backup_etc_shadow` | Verify User Who Owns Backup shadow File | 7.1.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_groupowner_cron_allow` | Verify Group Who Owns /etc/cron.allow file | 2.4.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_groupowner_cron_d` | Verify Group Who Owns cron.d | 2.4.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_groupowner_cron_allow` | Verify Group Who Owns /etc/cron.allow file | 2.4.1.9 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_groupowner_cron_d` | Verify Group Who Owns cron.d | 2.4.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_cron_daily` | Verify Group Who Owns cron.daily | 2.4.1.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_cron_hourly` | Verify Group Who Owns cron.hourly | 2.4.1.3 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_groupowner_cron_monthly` | Verify Group Who Owns cron.monthly | 2.4.1.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
@@ -100,8 +100,8 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `os_file_owner_backup_etc_gshadow` | Verify User Who Owns Backup gshadow File | 7.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_backup_etc_passwd` | Verify User Who Owns Backup passwd File | 7.1.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_backup_etc_shadow` | Verify Group Who Owns Backup shadow File | 7.1.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_owner_cron_allow` | Verify User Who Owns /etc/cron.allow file | 2.4.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_owner_cron_d` | Verify Owner on cron.d | 2.4.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_owner_cron_allow` | Verify User Who Owns /etc/cron.allow file | 2.4.1.9 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_owner_cron_d` | Verify Owner on cron.d | 2.4.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_cron_daily` | Verify Owner on cron.daily | 2.4.1.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_cron_hourly` | Verify Owner on cron.hourly | 2.4.1.3 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_cron_monthly` | Verify Owner on cron.monthly | 2.4.1.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
@@ -117,8 +117,8 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `os_file_permissions_backup_etc_gshadow` | Verify Permissions on Backup gshadow File | 7.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_backup_etc_passwd` | Verify Permissions on Backup passwd File | 7.1.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_backup_etc_shadow` | Verify Permissions on Backup shadow File | 7.1.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_permissions_cron_allow` | Verify Permissions on /etc/cron.allow file | 2.4.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_permissions_cron_d` | Verify Permissions on cron.d | 2.4.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_permissions_cron_allow` | Verify Permissions on /etc/cron.allow file | 2.4.1.9 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_permissions_cron_d` | Verify Permissions on cron.d | 2.4.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_cron_daily` | Verify Permissions on cron.daily | 2.4.1.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_cron_hourly` | Verify Permissions on cron.hourly | 2.4.1.3 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_cron_monthly` | Verify Permissions on cron.monthly | 2.4.1.6 | check_only | file | monitor mode (--monitor): no automatic remediation |
@@ -129,18 +129,18 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `os_file_permissions_etc_passwd` | Verify Permissions on passwd File | 7.1.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_etc_shadow` | Verify Permissions on shadow File | 7.1.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_gnome_screenlock_enabled` | Enable GNOME3 Screensaver Lock After Idle Period | 1.7.4, 1.7.5 | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `os_gnome_screenlock_enabled` | Enable GNOME3 Screensaver Lock After Idle Period | 1.7.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_grub2_enable_apparmor` | Ensure AppArmor is enabled in the bootloader configuration | 1.3.1.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_grub2_password` | Set Boot Loader Password in grub2 | 1.4.1 | check_only | override | needs a secret; set it from your build or config management |
-| `os_journald_compress` | Ensure journald is configured to compress large log files | 6.1.2.3 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
-| `os_journald_forward_to_syslog` | Ensure journald is configured to send logs to rsyslog | 6.1.3.3 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
-| `os_journald_storage` | Ensure journald is configured to write log files to persistent disk | 6.1.2.4 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
+| `os_journald_compress` | Ensure journald is configured to compress large log files | 6.1.1.1.7 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
+| `os_journald_forward_to_syslog` | Ensure journald is configured to send logs to rsyslog | 6.1.1.1.3 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
+| `os_journald_storage` | Ensure journald is configured to write log files to persistent disk | 6.1.1.1.6 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
 | `os_kernel_module_cramfs_disabled` | Disable Mounting of cramfs | 1.1.1.1 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
 | `os_kernel_module_freevxfs_disabled` | Disable Mounting of freevxfs | 1.1.1.2 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
 | `os_kernel_module_hfs_disabled` | Disable Mounting of hfs | 1.1.1.3 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
 | `os_kernel_module_hfsplus_disabled` | Disable Mounting of hfsplus | 1.1.1.4 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
 | `os_kernel_module_jffs2_disabled` | Disable Mounting of jffs2 | 1.1.1.5 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
-| `os_kernel_module_usb_storage_disabled` | Disable Modprobe Loading of USB Storage Driver | 1.1.1.9 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
+| `os_kernel_module_usb_storage_disabled` | Disable Modprobe Loading of USB Storage Driver | 1.1.1.10 | check_only | kernel_module | monitor mode (--monitor): no automatic remediation |
 | `os_mount_option_dev_shm_nodev` | Add nodev Option to /dev/shm | 1.1.2.2.2 | check_only | mount_option | monitor mode (--monitor): no automatic remediation |
 | `os_mount_option_dev_shm_noexec` | Add noexec Option to /dev/shm | 1.1.2.2.4 | check_only | mount_option | monitor mode (--monitor): no automatic remediation |
 | `os_mount_option_dev_shm_nosuid` | Add nosuid Option to /dev/shm | 1.1.2.2.3 | check_only | mount_option | monitor mode (--monitor): no automatic remediation |
@@ -156,14 +156,14 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `os_no_rsh_trust_files` | Remove Rsh Trust Files | 7.2.10 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_package_apparmor_installed` | Ensure AppArmor is installed | 1.3.1.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `os_partition_tmp_ensure` | Ensure /tmp Located On Separate Partition | 1.1.2.1.1 | check_only | override | partitioning is a build-time decision |
-| `os_prelink_disable` | Package "prelink" Must not be Installed | 1.5.4 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `os_prelink_disable` | Package "prelink" Must not be Installed | 1.5.6 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `os_service_autofs_disabled` | Disable the Automounter | 2.1.1 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
 | `os_service_cron_enabled` | Enable cron Service | 2.4.1.1 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
 | `os_sudo_custom_logfile_used` | Ensure Sudo Logfile Exists - sudo logfile | 5.2.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_sudo_installed` | Install sudo Package | 5.2.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `os_sudo_pty_ensure` | Ensure Only Users Logged In To Real tty Can Execute Sudo - sudo use_pty | 5.2.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
-| `os_sysctl_fs_suid_dumpable` | Disable Core Dumps for SUID programs | 1.5.3 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
-| `os_sysctl_kernel_randomize_va_space` | Enable Randomized Layout of Virtual Address Space | 1.5.1 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `os_sysctl_fs_suid_dumpable` | Disable Core Dumps for SUID programs | 1.5.4 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
+| `os_sysctl_kernel_randomize_va_space` | Enable Randomized Layout of Virtual Address Space | 1.5.9 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |
 | `pwpolicy_limited_pw_reuse` | Limit Password Reuse | 5.3.3.3.1 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `pwpolicy_pw_dcredit_set` | Ensure PAM Enforces Password Requirements - Minimum Digit Characters | 5.3.3.2.3 | check_only | keyvalue | monitor mode (--monitor): no automatic remediation |
 | `pwpolicy_pw_dictionary_words_prevent` | Ensure PAM Enforces Password Requirements - Prevent the Use of Dictionary Words | 5.3.3.2.6 | check_only | keyvalue | monitor mode (--monitor): no automatic remediation |
@@ -175,34 +175,34 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `pwpolicy_pw_ucredit_set` | Ensure PAM Enforces Password Requirements - Minimum Uppercase Characters | 5.3.3.2.3 | check_only | keyvalue | monitor mode (--monitor): no automatic remediation |
 | `pwpolicy_pwquality_enforcing` | Ensure PAM Enforces Password Requirements - Enforcing | 5.3.3.2.7 | check_only | keyvalue | monitor mode (--monitor): no automatic remediation |
 | `pwpolicy_pwquality_installed` | Install pam_pwquality Package | 5.3.1.3 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_has_nonlocal_mta` | Ensure Mail Transfer Agent is not Listening on any non-loopback Address | 2.1.21 | check_only | override | no automated fix (needs a human decision) |
-| `services_package_avahi_removed` | Uninstall avahi Server Package | 2.1.2 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_bind_removed` | Uninstall bind Package | 2.1.4 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_cups_removed` | Uninstall CUPS Package | 2.1.11 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_dhcp_removed` | Uninstall DHCP Server Package | 2.1.3 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_dovecot_removed` | Uninstall dovecot Package | 2.1.8 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_httpd_removed` | Uninstall httpd Package | 2.1.18 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_net_snmp_removed` | Uninstall net-snmp Package | 2.1.15 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_nfs_kernel_server_removed` | Uninstall nfs-kernel-server Package | 2.1.9 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_nginx_removed` | Uninstall nginx Package | 2.1.18 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_has_nonlocal_mta` | Ensure Mail Transfer Agent is not Listening on any non-loopback Address | 2.1.2 | check_only | override | no automated fix (needs a human decision) |
+| `services_package_avahi_removed` | Uninstall avahi Server Package | 2.1.3 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_bind_removed` | Uninstall bind Package | 2.1.7 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_cups_removed` | Uninstall CUPS Package | 2.1.14 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_dhcp_removed` | Uninstall DHCP Server Package | 2.1.5 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_dovecot_removed` | Uninstall dovecot Package | 2.1.11 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_httpd_removed` | Uninstall httpd Package | 2.1.6 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_net_snmp_removed` | Uninstall net-snmp Package | 2.1.18 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_nfs_kernel_server_removed` | Uninstall nfs-kernel-server Package | 2.1.12 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_nginx_removed` | Uninstall nginx Package | 2.1.6 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `services_package_nis_removed` | Uninstall the nis package | 2.2.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `services_package_openldap_clients_removed` | Ensure LDAP client is not installed | 2.2.5 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_openldap_servers_removed` | Uninstall openldap-servers Package | 2.1.7 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_rpcbind_removed` | Uninstall rpcbind Package | 2.1.12 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_openldap_servers_removed` | Uninstall openldap-servers Package | 2.1.10 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_rpcbind_removed` | Uninstall rpcbind Package | 2.1.15 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `services_package_rsh_removed` | Uninstall rsh Package | 2.2.2 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_rsync_removed` | Uninstall rsync Package | 2.1.13 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_rsyslog_installed` | Ensure rsyslog is Installed | 6.1.3.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_samba_removed` | Uninstall Samba Package | 2.1.14 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_squid_removed` | Uninstall squid Package | 2.1.17 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_rsync_removed` | Uninstall rsync Package | 2.1.16 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_rsyslog_installed` | Ensure rsyslog is Installed | 6.1.2.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_samba_removed` | Uninstall Samba Package | 2.1.17 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_squid_removed` | Uninstall squid Package | 2.1.21 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `services_package_talk_removed` | Uninstall talk Package | 2.2.3 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `services_package_telnet_removed` | Remove telnet Clients | 2.2.4 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_vsftpd_removed` | Uninstall vsftpd Package | 2.1.6 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_package_xinetd_removed` | Uninstall xinetd Package | 2.1.19 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `services_postfix_network_listening_disabled` | Disable Postfix Network Listening | 2.1.21 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
-| `services_rsyslog_filecreatemode` | Ensure rsyslog Default File Permissions Configured | 6.1.3.4 | check_only | override | monitor mode (--monitor): no automatic remediation |
-| `services_service_avahi_daemon_disabled` | Disable Avahi Server Software | 2.1.2 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
-| `services_service_cups_disabled` | Disable the CUPS Service | 2.1.11 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
-| `services_service_rsyslog_enabled` | Enable rsyslog Service | 6.1.3.2 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
+| `services_package_vsftpd_removed` | Uninstall vsftpd Package | 2.1.8 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_package_xinetd_removed` | Uninstall xinetd Package | 2.1.22 | check_only | package | monitor mode (--monitor): no automatic remediation |
+| `services_postfix_network_listening_disabled` | Disable Postfix Network Listening | 2.1.2 | check_only | lineinfile | monitor mode (--monitor): no automatic remediation |
+| `services_rsyslog_filecreatemode` | Ensure rsyslog Default File Permissions Configured | 6.1.2.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `services_service_avahi_daemon_disabled` | Disable Avahi Server Software | 2.1.3 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
+| `services_service_cups_disabled` | Disable the CUPS Service | 2.1.14 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
+| `services_service_rsyslog_enabled` | Enable rsyslog Service | 6.1.2.2 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
 | `services_service_timesyncd_enabled` | Enable systemd_timesyncd Service | 2.3.1.1 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
 | `ssh_disable_host_auth` | Disable Host-Based Authentication | 5.1.10 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_file_groupowner_sshd_config` | Verify Group Who Owns SSH Server config file | 5.1.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
@@ -215,15 +215,15 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `ssh_sshd_disable_root_login` | Disable SSH Root Login | 5.1.20 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_do_not_permit_user_env` | Do Not Allow SSH Environment Options | 5.1.21 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_enable_pam` | Enable PAM | 5.1.22 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
-| `ssh_sshd_enable_warning_banner_net` | Enable SSH Warning Banner | 5.1.5 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
+| `ssh_sshd_enable_warning_banner_net` | Enable SSH Warning Banner | 1.6.5, 5.1.5 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_limit_user_access` | Limit Users' SSH Access | 5.1.4 | check_only | override | which users may log in is an organisational decision |
 | `ssh_sshd_set_idle_timeout` | Set SSH Client Alive Interval | 5.1.7 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_set_keepalive` | Set SSH Client Alive Count Max | 5.1.7 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_set_login_grace_time` | Ensure SSH LoginGraceTime is configured | 5.1.13 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_set_loglevel_info` | Set LogLevel to INFO | 5.1.14 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_set_max_auth_tries` | Set SSH authentication attempt limit | 5.1.16 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
-| `ssh_sshd_set_max_sessions` | Set SSH MaxSessions limit | 5.1.17 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
-| `ssh_sshd_set_maxstartups` | Ensure SSH MaxStartups is configured | 5.1.18 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
+| `ssh_sshd_set_max_sessions` | Set SSH MaxSessions limit | 5.1.18 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
+| `ssh_sshd_set_maxstartups` | Ensure SSH MaxStartups is configured | 5.1.17 | check_only | sshd | monitor mode (--monitor): no automatic remediation |
 | `ssh_sshd_use_strong_kex` | Use Only Strong Key Exchange algorithms | 5.1.12 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_accounts_dot_group_ownership` | User Initialization Files Must Be Group-Owned By The Primary Group | 7.2.10 | skipped | override | needs a per-user glob over hidden files in every home directory; osquery's file table can't take a LIKE pattern built from another table's column |
 | `os_accounts_dot_user_ownership` | User Initialization Files Must Be Owned By the Primary User | 7.2.10 | skipped | override | needs a per-user glob over hidden files in every home directory; osquery's file table can't take a LIKE pattern built from another table's column |
@@ -232,19 +232,19 @@ CIS numbers: CIS Benchmark for Ubuntu 24.04 LTS v1.0.0 (via ComplianceAsCode, se
 | `os_file_permissions_ungroupowned` | Ensure All Files Are Owned by a Group | 7.1.12 | skipped | override | needs a full filesystem walk, which is too expensive for a recurring osquery policy |
 | `os_grub2_uefi_password` | Set the UEFI Boot Loader Password | 1.4.1 | skipped | override | covered by os_grub2_password on Ubuntu (the same /boot/grub/grub.cfg is used on UEFI hosts) |
 | `os_no_files_unowned_by_user` | Ensure All Files Are Owned by a User | 7.1.12 | skipped | override | needs a full filesystem walk, which is too expensive for a recurring osquery policy |
-| `networking_nftables_ensure_default_deny_policy` | Ensure nftables Default Deny Firewall Policy | 4.3.8 | excluded | - | firewall = ufw (rule belongs to 'nftables') |
-| `networking_package_iptables_installed` | Install iptables Package | 4.4.1.1 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_package_iptables_persistent_installed` | Install iptables-persistent Package | 4.4.1.1 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_package_nftables_installed` | Install nftables Package | 4.3.1 | excluded | - | firewall = ufw (rule belongs to 'nftables') |
-| `networking_package_ufw_removed` | Remove ufw Package | 4.3.2, 4.4.1.3 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_service_nftables_enabled` | Verify nftables Service is Enabled | 4.3.9 | excluded | - | firewall = ufw (rule belongs to 'nftables') |
-| `networking_set_ip6tables_default_rule` | Set Default ip6tables Policy for Incoming Packets | 4.4.3.1 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_set_iptables_default_rule` | Set Default iptables Policy for Incoming Packets | 4.4.2.1 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_set_ipv6_loopback_traffic` | Set configuration for IPv6 loopback traffic | 4.4.3.2 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_set_loopback_traffic` | Set configuration for loopback traffic | 4.4.2.2 | excluded | - | firewall = ufw (rule belongs to 'iptables') |
-| `networking_set_nftables_base_chain` | Ensure Base Chains Exist for Nftables | 4.3.5 | excluded | - | firewall = ufw (rule belongs to 'nftables') |
-| `networking_set_nftables_loopback_traffic` | Set nftables Configuration for Loopback Traffic | 4.3.6 | excluded | - | firewall = ufw (rule belongs to 'nftables') |
-| `networking_set_nftables_table` | Ensure a Table Exists for Nftables | 4.3.4 | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `networking_nftables_ensure_default_deny_policy` | Ensure nftables Default Deny Firewall Policy | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `networking_package_iptables_installed` | Install iptables Package | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_package_iptables_persistent_installed` | Install iptables-persistent Package | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_package_nftables_installed` | Install nftables Package | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `networking_package_ufw_removed` | Remove ufw Package | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_service_nftables_enabled` | Verify nftables Service is Enabled | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `networking_set_ip6tables_default_rule` | Set Default ip6tables Policy for Incoming Packets | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_set_iptables_default_rule` | Set Default iptables Policy for Incoming Packets | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_set_ipv6_loopback_traffic` | Set configuration for IPv6 loopback traffic | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_set_loopback_traffic` | Set configuration for loopback traffic | - | excluded | - | firewall = ufw (rule belongs to 'iptables') |
+| `networking_set_nftables_base_chain` | Ensure Base Chains Exist for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `networking_set_nftables_loopback_traffic` | Set nftables Configuration for Loopback Traffic | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `networking_set_nftables_table` | Ensure a Table Exists for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `services_chronyd_run_as_chrony_user` | Ensure that chronyd is running under chrony user account | 2.3.3.2 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |
 | `services_package_chrony_installed` | The Chrony package is installed | 2.3.1.1 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |
 | `services_service_chronyd_enabled` | The Chronyd service is enabled | 2.3.1.1 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |

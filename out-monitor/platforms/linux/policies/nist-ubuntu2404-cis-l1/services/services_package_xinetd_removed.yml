@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 24.04 L1 - Uninstall xinetd Package
   description: 'Removing the xinetd package decreases the risk of the xinetd service''s accidental (or
     intentional) activation. References: NIST 800-53: CM-6, CM-7; CCI: CCI-000305. NIST SCP Linux rule
-    services_package_xinetd_removed (severity: low; check: package). CIS Benchmark for Ubuntu 24.04 LTS
-    v1.0.0: 2.1.19 Ensure xinetd services are not in use.'
+    services_package_xinetd_removed (severity: low; check: package). CIS Ubuntu Linux 24.04 LTS Benchmark
+    v2.0.0: 2.1.22 Ensure xinetd services are not in use.'
   resolution: 'Remove the xinetd package: apt-get remove -y xinetd Remediation script: services_package_xinetd_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'xinetd' AND status = 'install

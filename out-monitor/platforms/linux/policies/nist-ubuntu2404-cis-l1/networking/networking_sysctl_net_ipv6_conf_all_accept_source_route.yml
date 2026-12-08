@@ -9,7 +9,8 @@
     in the IPv6 protocol has few legitimate uses. It should be disabled unless it is absolutely required.
     References: NIST 800-53: CM-6, CM-7; CCI: CCI-000366; STIG: RHEL-08-040240, RHEL-09-254020. NIST SCP
     Linux rule networking_sysctl_net_ipv6_conf_all_accept_source_route (severity: medium; check: sysctl).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 3.3.8 Ensure source routed packets are not accepted.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 3.3.2.5 Ensure net.ipv6.conf.all.accept_source_route
+    is configured.'
   resolution: 'Set net.ipv6.conf.all.accept_source_route = 0 at runtime (sysctl -w) and persist it in
     /etc/sysctl.conf; remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: networking_sysctl_net_ipv6_conf_all_accept_source_route.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

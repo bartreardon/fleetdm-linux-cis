@@ -4,7 +4,8 @@
   description: 'Storing log data on a remote host protects log integrity from local attacks. If an attacker
     gains root access on the local system, they could tamper with or remove log data that is stored on
     the local system. NIST SCP Linux rule os_journald_forward_to_syslog (severity: medium; check: lineinfile).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 6.1.3.3 Ensure journald is configured to send logs to rsyslog.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 6.1.1.1.3 Ensure journald is configured to send logs
+    to rsyslog.'
   resolution: 'Set ''ForwardToSyslog=yes'' in /etc/systemd/journald.conf. Remediation script: os_journald_forward_to_syslog.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*ForwardToSyslog\s*=\s*(\S+)',

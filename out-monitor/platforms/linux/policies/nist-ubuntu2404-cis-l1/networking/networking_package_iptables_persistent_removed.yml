@@ -3,8 +3,7 @@
 - name: NIST Ubuntu 24.04 L1 - Remove iptables-persistent Package
   description: 'Running both ufw and the services included in the iptables-persistent package may lead
     to conflict. NIST SCP Linux rule networking_package_iptables_persistent_removed (severity: medium;
-    check: package). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 4.2.2 Ensure iptables-persistent is not
-    installed with ufw.'
+    check: package).'
   resolution: 'Remove the iptables-persistent package: apt-get remove -y iptables-persistent Remediation
     script: networking_package_iptables_persistent_removed.sh (not run automatically - review, then run
     it from the host''s Scripts tab).'

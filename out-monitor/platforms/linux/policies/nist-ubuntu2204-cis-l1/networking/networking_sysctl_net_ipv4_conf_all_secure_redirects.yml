@@ -5,8 +5,8 @@
   description: 'Accepting "secure" ICMP redirects (from those gateways listed as default gateways) has
     few legitimate uses. It should be disabled unless it is absolutely required. References: NIST 800-53:
     CM-6, CM-7, SC-7; CCI: CCI-001503, CCI-001551. NIST SCP Linux rule networking_sysctl_net_ipv4_conf_all_secure_redirects
-    (severity: medium; check: sysctl). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 3.3.6 Ensure secure
-    icmp redirects are not accepted.'
+    (severity: medium; check: sysctl). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 3.3.1.10 Ensure net.ipv4.conf.all.secure_redirects
+    is configured.'
   resolution: 'Set net.ipv4.conf.all.secure_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf;
     remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: networking_sysctl_net_ipv4_conf_all_secure_redirects.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

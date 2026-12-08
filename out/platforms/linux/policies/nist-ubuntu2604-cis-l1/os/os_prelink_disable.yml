@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Package "prelink" Must not be Installed
   description: 'The use of the prelink package can interfere with the operation of AIDE since it binaries.
     Prelinking can also increase damage caused by vulnerability in a common library like libc. NIST SCP
-    Linux rule os_prelink_disable (severity: medium; check: package). CIS Benchmark for Ubuntu 24.04 LTS
-    v1.0.0: 1.5.4 Ensure prelink is not installed.'
+    Linux rule os_prelink_disable (severity: medium; check: package). CIS Ubuntu Linux 26.04 LTS Benchmark
+    v1.0.0: 1.5.6 Ensure prelink is not installed.'
   resolution: 'Remove the prelink package: apt-get remove -y prelink Remediation script: os_prelink_disable.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'prelink' AND status = 'install
     ok installed');

@@ -971,7 +971,7 @@ def write_output(out: Path, profile: dict, results: list[Result], meta: dict):
     write_coverage(out / f"COVERAGE-{pid}.md", profile, results, meta)
 
 
-# Top-level sections of the CIS Ubuntu 22.04 (v2) / 24.04 (v1) benchmarks.
+# Top-level sections of the CIS Ubuntu 22.04 (v3), 24.04 (v2) and 26.04 (v1) benchmarks.
 CIS_UBUNTU_SECTIONS = {
     "1": "Initial Setup", "2": "Services", "3": "Network", "4": "Host Based Firewall",
     "5": "Access Control", "6": "Logging and Auditing", "7": "System Maintenance",
@@ -1094,20 +1094,20 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
         "Fleet's [CIS benchmarks](https://github.com/fleetdm/fleet/tree/main/ee/cis).", "",
         "These are generated, not hand-written from the CIS PDF: each check is derived from the "
         "[NIST SCP Linux](https://github.com/usnistgov/linux_security) remediation for the rule (or a hand-written "
-        "override), and CIS numbers come from ComplianceAsCode's mapping. Descriptions are NIST's, not CIS's. "
+        f"override). CIS numbers and titles come from the benchmark (`{cfg['controls']}`, see cis/README.md), "
+        "linked to the NIST rules through SCAP Security Guide rule ids. Descriptions are NIST's, not CIS's. "
         "Review against the benchmark before treating a pass as CIS compliance.", "",
     ]
     if meta["version"] != meta["target_version"]:
-        lines += [f"**Extrapolated:** NIST and ComplianceAsCode have nothing for {target} yet. These are the "
-                  f"{profile['os_family']}{meta['version']} rules, numbered "
-                  f"after {cis.benchmark}, with the {target} adjustments in the profile "
-                  f"(`profiles/{profile['id']}.yml`). Recheck once a CIS benchmark for {target} is published.", ""]
+        lines += [f"**Built from another release's rules:** NIST has no rules for {target} yet. These are the "
+                  f"{profile['os_family']}{meta['version']} rules with the {target} adjustments in the profile "
+                  f"(`profiles/{profile['id']}.yml`), numbered after {cis.benchmark}. Not verified on {target}.", ""]
     lines += [
         "## Status", "",
         f"{len(covered & {c['id'] for c in auto})} of {len(auto)} automated Level {level} recommendations have a policy "
         f"({len(partial)} of them only partly, see Notes). {len(missing)} automated and {len(manual)} manual "
-        f"recommendations are not covered (see Limitations), and {len(not_chosen)} belong to a firewall or "
-        "time service this set doesn't use (see Org-decision policies).", "",
+        f"recommendations are not covered (see Limitations), and {len(not_chosen)} belong to an option "
+        "this set doesn't use (see Org-decision policies).", "",
         "## Sections covered", "",
         "| Section | Title | Automated recs | With a policy |", "|---|---|---|---|",
     ]
@@ -1120,7 +1120,8 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
     lines += ["", "### Automated recommendations without a policy", ""]
     lines += [f"- **{c['id']}** {c['title']}: {why(c)}" for c in missing] or ["- none"]
     lines += ["", "## Org-decision policies", "",
-              "CIS lets you pick one firewall and one time-sync service. This set uses:", ""]
+              "CIS lets you pick one time-sync service (the profile also picks a firewall; CIS itself now "
+              "covers ufw only). This set uses:", ""]
     for k, v in (profile.get("choices") or {}).items():
         lines.append(f"- **{k}**: {v} (change `choices.{k}` in the profile and regenerate for another option)")
     if not_chosen:
@@ -1139,7 +1140,8 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
               ]
     if partial:
         lines += ["", "### Partly covered", "",
-                  "These have a policy, but ComplianceAsCode checks more for them than the NIST rules cover:", ""]
+                  "These have a policy, but the SCAP Security Guide rules linked to them check more than the "
+                  "NIST rules cover:", ""]
         lines += [f"- **{c['id']}** {c['title']}: not covered: {', '.join(f'`{x}`' for x in miss)}" for c, miss in partial]
     (root / "README.md").write_text("\n".join(lines) + "\n")
 
@@ -1154,7 +1156,7 @@ def write_coverage(path: Path, profile: dict, results: list[Result], meta: dict)
         f"{meta['family']} {meta['version']}: **{len(results)} rules**.",
         *([f"", f"Built from the NIST {meta['family']} {meta['version']} rules for {meta['family']} {meta['target_version']}; "
            "NIST has no rules for this release yet."] if meta['version'] != meta['target_version'] else []),
-        *([f"", f"CIS numbers: {meta['cis'].benchmark} (via ComplianceAsCode, see cis/README.md)."] if meta.get('cis') else []),
+        *([f"", f"CIS numbers: {meta['cis'].benchmark} (see cis/README.md)."] if meta.get('cis') else []),
         "",
         "| Status | Rules | Meaning |",
         "|---|---|---|",

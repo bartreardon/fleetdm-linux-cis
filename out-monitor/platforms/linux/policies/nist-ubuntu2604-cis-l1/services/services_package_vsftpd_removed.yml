@@ -4,7 +4,7 @@
   description: 'Removing the vsftpd package decreases the risk of its accidental activation. References:
     NIST 800-53: CM-6, CM-7, CM-7.1, IA-5; CCI: CCI-000197, CCI-000366, CCI-000381; STIG: RHEL-08-040360,
     RHEL-09-215015. NIST SCP Linux rule services_package_vsftpd_removed (severity: high; check: package).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.6 Ensure ftp server services are not in use.'
+    CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.1.6 Ensure ftp server services are not in use.'
   resolution: 'Remove the vsftpd package: apt-get remove -y vsftpd Remediation script: services_package_vsftpd_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'vsftpd' AND status = 'install

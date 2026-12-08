@@ -4,8 +4,8 @@
   description: 'sudo is a program designed to allow a system administrator to give limited root privileges
     to users and log root activity. The basic philosophy is to give as few privileges as possible but
     still allow system users to get their work done. References: NIST 800-53: CM-6; CCI: CCI-002235; STIG:
-    RHEL-09-432010. NIST SCP Linux rule os_sudo_installed (severity: medium; check: package). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 5.2.1 Ensure sudo is installed.'
+    RHEL-09-432010. NIST SCP Linux rule os_sudo_installed (severity: medium; check: package). CIS Ubuntu
+    Linux 24.04 LTS Benchmark v2.0.0: 5.2.1 Ensure sudo is installed.'
   resolution: 'Install the sudo package: apt-get install -y sudo Remediation script: os_sudo_installed.sh'
   query: SELECT 1 FROM deb_packages WHERE name = 'sudo' AND status = 'install ok installed';
   platform: linux

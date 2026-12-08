@@ -4,8 +4,8 @@
   description: 'The /etc/shadow- file is a backup file of /etc/shadow, and as such, it contains the list
     of local system accounts and password hashes. Protection of this file is critical for system security.
     References: NIST 800-53: AC-6 ; CCI: CCI-000366; STIG: RHEL-09-232160. NIST SCP Linux rule os_file_owner_backup_etc_shadow
-    (severity: medium; check: file). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 7.1.6 Ensure permissions
-    on /etc/shadow- are configured.'
+    (severity: medium; check: file). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 7.1.6 Ensure access
+    to /etc/shadow- is configured.'
   resolution: 'Run: chown 0 /etc/shadow- Remediation script: os_file_owner_backup_etc_shadow.sh (not run
     automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/shadow-' AND NOT (uid = 0));

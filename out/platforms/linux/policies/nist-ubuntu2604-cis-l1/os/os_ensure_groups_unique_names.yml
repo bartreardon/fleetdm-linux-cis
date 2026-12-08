@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Ensure All Groups on the System Have Unique Group Names
   description: 'To assure accountability and prevent unauthenticated access, groups must be identified
     uniquely to prevent potential misuse and compromise of the system. NIST SCP Linux rule os_ensure_groups_unique_names
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 7.2.8 Ensure no duplicate
-    group names exist.'
+    (severity: medium; check: override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 7.2.8 Ensure no
+    duplicate group names exist.'
   resolution: Remove or rename duplicate group names in /etc/group.
   query: SELECT 1 WHERE NOT EXISTS (SELECT groupname FROM groups GROUP BY groupname HAVING count(*) >
     1);

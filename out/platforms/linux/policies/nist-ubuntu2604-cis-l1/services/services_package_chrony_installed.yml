@@ -4,8 +4,8 @@
   description: 'Time synchronization is important to support time sensitive security mechanisms like Kerberos
     and also ensures log files have consistent time records across the enterprise, which aids in forensic
     investigations. References: CCI: CCI-004923; STIG: RHEL-09-252010, UBTU-20-010435, UBTU-22-215015.
-    NIST SCP Linux rule services_package_chrony_installed (severity: medium; check: package). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 2.3.1.1 Ensure a single time synchronization daemon is in use.'
+    NIST SCP Linux rule services_package_chrony_installed (severity: medium; check: package). CIS Ubuntu
+    Linux 26.04 LTS Benchmark v1.0.0: 2.3.1.1 Ensure a single time synchronization daemon is in use.'
   resolution: 'Install the chrony package: apt-get install -y chrony Remediation script: services_package_chrony_installed.sh'
   query: SELECT 1 FROM deb_packages WHERE name = 'chrony' AND status = 'install ok installed';
   platform: linux

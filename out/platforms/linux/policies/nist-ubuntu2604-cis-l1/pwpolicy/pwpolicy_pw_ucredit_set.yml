@@ -7,8 +7,8 @@
     that determines how long it takes to crack a password. The more complex the password, the greater
     the number of possible combinations that need to be tested before the password is compromised. References:
     NIST 800-53: CM-6, IA-5; CCI: CCI-004066; STIG: RHEL-08-020110, RHEL-09-611110, UBTU-20-010050, UBTU-22-611010.
-    NIST SCP Linux rule pwpolicy_pw_ucredit_set (severity: medium; check: keyvalue). CIS Benchmark for
-    Ubuntu 24.04 LTS v1.0.0: 5.3.3.2.3 Ensure password complexity is configured.'
+    NIST SCP Linux rule pwpolicy_pw_ucredit_set (severity: medium; check: keyvalue). CIS Ubuntu Linux
+    26.04 LTS Benchmark v1.0.0: 5.3.3.2.3 Ensure password complexity is configured.'
   resolution: 'Set ''ucredit = -1'' in /etc/security/pwquality.conf. Remediation script: pwpolicy_pw_ucredit_set.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*ucredit\s*=\s*(\S+)', 1)
     AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' AND regex_match(line, '^\s*ucredit\s*=\s*(\S+)',

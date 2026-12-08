@@ -4,7 +4,7 @@
   description: 'Use of the .forward file poses a security risk in that sensitive data may be inadvertently
     transferred outside the organization. The .forward file also poses a risk as it can be used to execute
     commands that may perform unintended actions. NIST SCP Linux rule os_no_forward_files (severity: medium;
-    check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 7.2.10 Ensure local interactive user
+    check: override). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 7.2.10 Ensure local interactive user
     dot files access is configured.'
   resolution: Delete .forward files from users' home directories.
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM users u JOIN file f ON f.path = u.directory || '/.forward'

@@ -5,7 +5,7 @@
     misconfigured umask value could result in files with excessive permissions that can be read or written
     to by unauthorized users. References: NIST 800-53: AC-6, CM-6; CCI: CCI-000366; STIG: RHEL-08-020353,
     RHEL-09-412055. NIST SCP Linux rule os_accounts_etc_umask_bashrc (severity: medium; check: override).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.4.3.3 Ensure default user umask is configured.'
+    CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 5.4.3.3 Ensure default user umask is configured.'
   resolution: 'Set ''umask 027'' (or stricter) in /etc/bash.bashrc. Remediation script: os_accounts_etc_umask_bashrc.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^[^#]*\bumask\s+([0-7]+)', 1)

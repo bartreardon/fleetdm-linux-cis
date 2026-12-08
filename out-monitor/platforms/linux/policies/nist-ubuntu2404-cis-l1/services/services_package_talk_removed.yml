@@ -4,7 +4,7 @@
   description: 'The talk software presents a security risk as it uses unencrypted protocols for communications.
     Removing the talk package decreases the risk of the accidental (or intentional) activation of talk
     client program. NIST SCP Linux rule services_package_talk_removed (severity: medium; check: package).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.2.3 Ensure talk client is not installed.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 2.2.3 Ensure talk client is not installed.'
   resolution: 'Remove the talk package: apt-get remove -y talk Remediation script: services_package_talk_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'talk' AND status = 'install

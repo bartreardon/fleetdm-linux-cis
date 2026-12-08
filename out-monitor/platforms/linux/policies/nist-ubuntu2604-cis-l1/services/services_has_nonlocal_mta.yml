@@ -5,8 +5,8 @@
     issues. While it is important to ensure that the system can process local mail messages, it is not
     necessary to have the MTA''s daemon listening on a port unless the server is intended to be a mail
     server that receives and processes mail from other systems. NIST SCP Linux rule services_has_nonlocal_mta
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.21 Ensure mail
-    transfer agent is configured for local-only mode.'
+    (severity: medium; check: override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.1.22 Ensure mail
+    transfer agents are configured for local-only mode.'
   resolution: Configure the mail server to listen on loopback only (for postfix, inet_interfaces = loopback-only).
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM listening_ports WHERE port = 25 AND protocol = 6 AND
     address NOT IN ('127.0.0.1', '::1') AND address NOT LIKE '127.%');

@@ -3,7 +3,7 @@
 - name: NIST Ubuntu 26.04 L1 - Uninstall rpcbind Package
   description: 'If the system does not require rpc based services, it is recommended that rpcbind be disabled
     to reduce the attack surface. NIST SCP Linux rule services_package_rpcbind_removed (severity: low;
-    check: package). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.12 Ensure rpcbind services are not
+    check: package). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.1.12 Ensure rpcbind services are not
     in use.'
   resolution: 'Remove the rpcbind package: apt-get remove -y rpcbind Remediation script: services_package_rpcbind_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

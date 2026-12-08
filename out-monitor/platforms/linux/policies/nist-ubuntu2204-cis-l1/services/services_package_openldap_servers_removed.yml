@@ -4,8 +4,8 @@
   description: 'Unnecessary packages should not be installed to decrease the attack surface of the system.
     While this software is clearly essential on an LDAP server, it is not necessary on typical desktop
     or workstation systems. References: NIST 800-53: CM-6, CM-7; CCI: CCI-000366. NIST SCP Linux rule
-    services_package_openldap_servers_removed (severity: low; check: package). CIS Benchmark for Ubuntu
-    22.04 LTS v2.0.0: 2.1.7 Ensure ldap server services are not in use.'
+    services_package_openldap_servers_removed (severity: low; check: package). CIS Ubuntu Linux 22.04
+    LTS Benchmark v3.0.0: 2.1.7 Ensure ldap server services are not in use.'
   resolution: 'Remove the slapd package: apt-get remove -y slapd Remediation script: services_package_openldap_servers_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'slapd' AND status = 'install

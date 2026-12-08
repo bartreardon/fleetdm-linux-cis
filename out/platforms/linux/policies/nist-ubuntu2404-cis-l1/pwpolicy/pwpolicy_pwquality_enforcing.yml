@@ -6,8 +6,8 @@
     resisting attempts at guessing and brute-force attacks. Using enforcing=1 ensures "pwquality" enforces
     complex password construction configuration and has the ability to limit brute-force attacks on the
     system. References: CCI: CCI-000366; STIG: UBTU-20-010057, UBTU-22-611045. NIST SCP Linux rule pwpolicy_pwquality_enforcing
-    (severity: medium; check: keyvalue). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.3.3.2.7 Ensure password
-    quality checking is enforced.'
+    (severity: medium; check: keyvalue). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 5.3.3.2.7 Ensure
+    password quality checking is enforced.'
   resolution: 'Set ''enforcing = 1'' in /etc/security/pwquality.conf. Remediation script: pwpolicy_pwquality_enforcing.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*enforcing\s*=\s*(\S+)', 1)
     AS v FROM file_lines WHERE path LIKE '/etc/security/pwquality.conf' AND regex_match(line, '^\s*enforcing\s*=\s*(\S+)',

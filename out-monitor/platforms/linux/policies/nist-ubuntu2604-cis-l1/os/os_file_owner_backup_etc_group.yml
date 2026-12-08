@@ -4,8 +4,8 @@
   description: 'The /etc/group- file is a backup file of /etc/group, and as such, it contains information
     regarding groups that are configured on the system. Protection of this file is important for system
     security. References: NIST 800-53: AC-6 ; CCI: CCI-000366; STIG: RHEL-09-232100. NIST SCP Linux rule
-    os_file_owner_backup_etc_group (severity: medium; check: file). CIS Benchmark for Ubuntu 24.04 LTS
-    v1.0.0: 7.1.4 Ensure permissions on /etc/group- are configured.'
+    os_file_owner_backup_etc_group (severity: medium; check: file). CIS Ubuntu Linux 26.04 LTS Benchmark
+    v1.0.0: 7.1.4 Ensure access to /etc/group- is configured.'
   resolution: 'Run: chown 0 /etc/group- Remediation script: os_file_owner_backup_etc_group.sh (not run
     automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/group-' AND NOT (uid = 0));

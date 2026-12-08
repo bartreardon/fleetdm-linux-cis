@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Verify User Who Owns /etc/at.allow file
   description: 'If the owner of the at.allow file is not set to root, the possibility exists for an unauthorized
     user to view or edit sensitive information. NIST SCP Linux rule os_file_owner_at_allow (severity:
-    medium; check: file). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.4.2.1 Ensure at is restricted to
-    authorized users.'
+    medium; check: file). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.4.2.1 Ensure access to at is
+    configured.'
   resolution: 'Run: chown 0 /etc/at.allow Remediation script: os_file_owner_at_allow.sh (not run automatically
     - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/at.allow' AND NOT (uid = 0));

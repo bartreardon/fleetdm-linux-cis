@@ -4,7 +4,7 @@
   description: 'The telnet protocol is insecure and unencrypted. The use of an unencrypted transmission
     medium could allow an unauthorized user to steal credentials. The ssh package provides an encrypted
     session and stronger security and is included in Red Hat Enterprise Linux 10. NIST SCP Linux rule
-    services_package_telnet_removed (severity: low; check: package). CIS Benchmark for Ubuntu 24.04 LTS
+    services_package_telnet_removed (severity: low; check: package). CIS Ubuntu Linux 26.04 LTS Benchmark
     v1.0.0: 2.2.4 Ensure telnet client is not installed.'
   resolution: 'Remove the telnet package: apt-get remove -y telnet Remediation script: services_package_telnet_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

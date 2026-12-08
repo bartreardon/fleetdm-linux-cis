@@ -5,8 +5,8 @@
     if configured incorrectly can lead to insecure and vulnerable configurations. Therefore, service configuration
     files should be owned by the correct group to prevent unauthorized changes. References: NIST 800-53:
     AC-6, AC-17, CM-6; CCI: CCI-000366; STIG: RHEL-09-255110. NIST SCP Linux rule ssh_file_owner_sshd_config
-    (severity: medium; check: file). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 5.1.1 Ensure permissions
-    on /etc/ssh/sshd_config are configured.'
+    (severity: medium; check: file). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 5.1.1 Ensure access
+    to /etc/ssh/sshd_config is configured.'
   resolution: 'Run: chown 0 /etc/ssh/sshd_config Remediation script: ssh_file_owner_sshd_config.sh (not
     run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/ssh/sshd_config' AND NOT (uid

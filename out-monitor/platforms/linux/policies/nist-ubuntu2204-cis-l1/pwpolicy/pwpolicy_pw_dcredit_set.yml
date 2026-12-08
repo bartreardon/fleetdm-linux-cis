@@ -8,8 +8,8 @@
     the number of possible combinations that need to be tested before the password is compromised. Requiring
     digits makes password guessing attacks more difficult by ensuring a larger search space. References:
     NIST 800-53: CM-6, IA-5; CCI: CCI-004066; STIG: RHEL-08-020130, RHEL-09-611070, UBTU-20-010052, UBTU-22-611020.
-    NIST SCP Linux rule pwpolicy_pw_dcredit_set (severity: medium; check: keyvalue). CIS Benchmark for
-    Ubuntu 22.04 LTS v2.0.0: 5.3.3.2.3 Ensure password complexity is configured.'
+    NIST SCP Linux rule pwpolicy_pw_dcredit_set (severity: medium; check: keyvalue). CIS Ubuntu Linux
+    22.04 LTS Benchmark v3.0.0: 5.3.3.2.3 Ensure password complexity is configured.'
   resolution: 'Set ''dcredit = -1'' in /etc/security/pwquality.conf. Remediation script: pwpolicy_pw_dcredit_set.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*dcredit\s*=\s*(\S+)', 1)

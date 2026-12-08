@@ -4,8 +4,7 @@
   description: 'Loopback traffic is generated between processes on machine and is typically critical to
     operation of the system. The loopback interface is the only place that loopback network traffic should
     be seen, all other interfaces should ignore traffic on this network as an anti-spoofing measure. NIST
-    SCP Linux rule networking_set_ufw_loopback_traffic (severity: medium; check: override). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 4.2.4 Ensure ufw loopback traffic is configured.'
+    SCP Linux rule networking_set_ufw_loopback_traffic (severity: medium; check: override).'
   resolution: 'Run: ufw allow in on lo; ufw allow out on lo; ufw deny in from 127.0.0.0/8; ufw deny in
     from ::1 Remediation script: networking_set_ufw_loopback_traffic.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'ufw' AND status = 'install

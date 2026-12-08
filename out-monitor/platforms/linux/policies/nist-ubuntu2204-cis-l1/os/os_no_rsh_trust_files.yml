@@ -4,7 +4,7 @@
   description: 'This action is only meaningful if .rhosts support is permitted through PAM. Trust files
     are convenient, but when used in conjunction with the R-services, they can allow unauthenticated access
     to a system. References: NIST 800-53: CM-6, CM-7; CCI: CCI-001436. NIST SCP Linux rule os_no_rsh_trust_files
-    (severity: high; check: override). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 7.2.10 Ensure local
+    (severity: high; check: override). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 7.2.10 Ensure local
     interactive user dot files access is configured.'
   resolution: 'Delete .rhosts files and /etc/hosts.equiv. Remediation script: os_no_rsh_trust_files.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
