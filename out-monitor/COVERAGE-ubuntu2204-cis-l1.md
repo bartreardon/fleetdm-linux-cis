@@ -13,7 +13,7 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
-| `cis_aide_regular_check` | Ensure filesystem integrity is regularly checked | 6.3.2 | check_only | cis | monitor mode (--monitor): no automatic remediation |
+| `cis_aide_regular_check_cron` | Ensure filesystem integrity is regularly checked | 6.3.2 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_apport_disabled` | Ensure Automatic Error Reporting is configured | 1.5.6 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_banner_issue` | Ensure /etc/issue is configured | 1.6.2 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_banner_issue_net` | Ensure /etc/issue.net is configured | 1.6.3 | check_only | cis | monitor mode (--monitor): no automatic remediation |

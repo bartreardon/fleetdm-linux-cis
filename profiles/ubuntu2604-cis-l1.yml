@@ -187,7 +187,7 @@ check_only:
   - os_accounts_dot_group_ownership
   - os_accounts_interactive_home_dir_exists
   - services_postfix_network_listening_disabled
-  - os_sudo_custom_logfile_used          # sudo-rs: Defaults logfile support unverified
+  - os_sudo_custom_logfile_used          # sudo-rs has no Defaults logfile; see overrides
 
 # Per-profile checks; same format as checks/ubuntu.yml and take precedence.
 overrides:
@@ -196,3 +196,41 @@ overrides:
       SELECT 1 FROM deb_packages WHERE name IN ('sudo', 'sudo-rs', 'sudo.ws') AND status = 'install ok installed';
     resolution: Install sudo (on 26.04 the sudo command is provided by sudo-rs) - apt-get install -y sudo
     gate: false
+
+  # AIDE 0.19 renamed database= to database_in=; the 24.04 fix appends database=, which makes
+  # aide reject the whole config (aide --init exits 17). Fail hosts carrying that line too.
+  os_aide_build_db:
+    query: >-
+      SELECT 1 FROM file WHERE path = '/var/lib/aide/aide.db' AND size > 0
+      AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/aide/aide.conf'
+        AND regex_match(line, '^\s*database\s*=', 0) IS NOT NULL);
+    resolution: >-
+      Remove any 'database=' line from /etc/aide/aide.conf (AIDE 0.19 uses database_in=), then initialise
+      the database (aideinit -y -f). This can take longer than Fleet's script timeout on large hosts.
+    script: |
+      DEBIAN_FRONTEND=noninteractive apt-get install -y aide
+      conf=/etc/aide/aide.conf
+      sed -i -E '/^[[:space:]]*database[[:space:]]*=/d' "$conf"
+      grep -qE '^[[:space:]]*database_in[[:space:]]*=' "$conf" || echo 'database_in=file:/var/lib/aide/aide.db' >> "$conf"
+      grep -qE '^[[:space:]]*database_out[[:space:]]*=' "$conf" || echo 'database_out=file:/var/lib/aide/aide.db.new' >> "$conf"
+      aideinit -y -f
+
+  # sudo-rs (the 26.04 default) has no Defaults logfile=; CIS 26.04 passes sudo events reaching
+  # journald/rsyslog on any sudo, or a logfile on classic sudo
+  os_sudo_custom_logfile_used:
+    query: >-
+      SELECT 1 WHERE (EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('systemd-journald.service', 'rsyslog.service')
+          AND active_state = 'active')
+        AND NOT EXISTS (SELECT 1 FROM (
+            SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers'
+            UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+          WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?!\s*syslog\b', 0) IS NOT NULL))
+      OR EXISTS (SELECT 1 FROM (
+          SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers'
+          UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+        WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?logfile\s*=\s*"?/', 0) IS NOT NULL);
+    resolution: >-
+      Keep systemd-journald (or rsyslog) running and remove any 'Defaults !syslog' from sudoers (visudo).
+      sudo-rs, the 26.04 default, logs only to syslog; on classic sudo a 'Defaults logfile=' also passes.
+    script: none
+    script_note: sudo logs to syslog by default; there's nothing to change unless someone turned that off

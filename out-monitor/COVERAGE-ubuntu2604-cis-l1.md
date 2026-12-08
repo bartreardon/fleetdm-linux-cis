@@ -266,7 +266,7 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_prelink_disable` | Package "prelink" Must not be Installed | 1.5.6 | check_only | package | monitor mode (--monitor): no automatic remediation |
 | `os_service_autofs_disabled` | Disable the Automounter | 2.1.1 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
 | `os_service_cron_enabled` | Enable cron Service | 2.4.1.1 | check_only | systemd | monitor mode (--monitor): no automatic remediation |
-| `os_sudo_custom_logfile_used` | Ensure Sudo Logfile Exists - sudo logfile | 5.2.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
+| `os_sudo_custom_logfile_used` | Ensure Sudo Logfile Exists - sudo logfile | 5.2.3 | check_only | override | sudo logs to syslog by default; there's nothing to change unless someone turned that off |
 | `os_sudo_installed` | Install sudo Package | 5.2.1 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_sudo_pty_ensure` | Ensure Only Users Logged In To Real tty Can Execute Sudo - sudo use_pty | 5.2.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_sysctl_fs_suid_dumpable` | Disable Core Dumps for SUID programs | 1.5.4 | check_only | sysctl | monitor mode (--monitor): no automatic remediation |

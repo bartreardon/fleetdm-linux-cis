@@ -1196,8 +1196,47 @@ cis_logfile_access:
   script: none
   script_note: which account owns each log depends on the package that writes it; fix per file
 
+# 22.04's aide-common runs the check from /etc/cron.daily/aide (no systemd timer), and
+# CIS 22.04 accepts a cron job or an aidecheck.timer
+cis_aide_regular_check_cron:
+  titles: [Ensure filesystem integrity is regularly checked]
+  only: [2204]
+  query: >-
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('aidecheck.timer', 'dailyaidecheck.timer')
+      AND active_state = 'active' AND unit_file_state = 'enabled')
+    OR (EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/cron.daily/aide'
+        AND regex_match(line, '^[^#]*(^|[\s/])aide(\.wrapper)?\s+([^#]*\s)?(--(check|update)|\$AIDEARGS)\b', 0) IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/default/aide'
+        AND regex_match(line, '^\s*CRON_DAILY_RUN\s*=', 0) IS NOT NULL
+        AND regex_match(line, '^\s*CRON_DAILY_RUN\s*=\s*"?yes"?\s*$', 0) IS NULL))
+    OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/crontab'
+      AND regex_match(line, '^[^#]*(^|[\s/])aide(\.wrapper)?\s+([^#]*\s)?(--(check|update)|\$AIDEARGS)\b', 0) IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/cron.d/%'
+      AND regex_match(line, '^[^#]*(^|[\s/])aide(\.wrapper)?\s+([^#]*\s)?(--(check|update)|\$AIDEARGS)\b', 0) IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/var/spool/cron/crontabs/%'
+      AND regex_match(line, '^[^#]*(^|[\s/])aide(\.wrapper)?\s+([^#]*\s)?(--(check|update)|\$AIDEARGS)\b', 0) IS NOT NULL);
+  description: >-
+    AIDE's check runs regularly: aide-common's /etc/cron.daily/aide (not turned off by CRON_DAILY_RUN in
+    /etc/default/aide), another cron job that runs aide or aide.wrapper, or an enabled and active
+    aidecheck.timer.
+  resolution: >-
+    Restore /etc/cron.daily/aide from /usr/share/aide/config/cron.daily/aide and set CRON_DAILY_RUN=yes in
+    /etc/default/aide, or schedule aide.wrapper with cron or a systemd timer.
+  script: |
+    if [ ! -f /usr/share/aide/config/cron.daily/aide ]; then
+      echo "aide-common isn't installed; install aide first" >&2
+      exit 1
+    fi
+    [ -f /etc/cron.daily/aide ] || cp /usr/share/aide/config/cron.daily/aide /etc/cron.daily/aide
+    chown root:root /etc/cron.daily/aide
+    chmod 0755 /etc/cron.daily/aide
+    if [ -f /etc/default/aide ]; then
+      sed -i -E 's/^([[:space:]]*CRON_DAILY_RUN[[:space:]]*=).*/\1yes/' /etc/default/aide
+    fi
+
 cis_aide_regular_check:
   titles: [Ensure filesystem integrity is regularly checked]
+  only: [2404, 2604]
   query: >-
     SELECT 1 WHERE EXISTS (SELECT 1 FROM systemd_units WHERE id = 'dailyaidecheck.timer'
       AND active_state = 'active' AND unit_file_state = 'enabled')

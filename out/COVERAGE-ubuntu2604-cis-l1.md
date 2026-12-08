@@ -311,7 +311,7 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_no_forward_files` | Verify No .forward Files Exist | 7.2.10 | check_only | override | deleting user files is left to an administrator |
 | `os_no_netrc_files` | Verify No netrc Files Exist | 7.2.10 | check_only | override | deleting user files is left to an administrator |
 | `os_partition_tmp_ensure` | Ensure /tmp Located On Separate Partition | 1.1.2.1.1 | check_only | override | partitioning is a build-time decision |
-| `os_sudo_custom_logfile_used` | Ensure Sudo Logfile Exists - sudo logfile | 5.2.3 | check_only | override | remediation can disrupt hosts; run the script manually after review |
+| `os_sudo_custom_logfile_used` | Ensure Sudo Logfile Exists - sudo logfile | 5.2.3 | check_only | override | sudo logs to syslog by default; there's nothing to change unless someone turned that off |
 | `services_has_nonlocal_mta` | Ensure Mail Transfer Agent is not Listening on any non-loopback Address | 2.1.22 | check_only | override | no automated fix (needs a human decision) |
 | `services_package_avahi_removed` | Uninstall avahi Server Package | 2.1.2 | check_only | package | remediation can disrupt hosts; run the script manually after review |
 | `services_package_bind_removed` | Uninstall bind Package | 2.1.4 | check_only | package | remediation can disrupt hosts; run the script manually after review |

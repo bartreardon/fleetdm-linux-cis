@@ -3635,11 +3635,9 @@ spec:
 
     Generated from NIST SCP Linux rule(s): os_sudo_custom_logfile_used (override).
   resolution: |
-    Add 'Defaults logfile=/var/log/sudo.log' to /etc/sudoers with visudo.
-
-    Script: test/scripts/CIS_5.2.3.sh (the remediation).
+    Keep systemd-journald (or rsyslog) running and remove any 'Defaults !syslog' from sudoers (visudo). sudo-rs, the 26.04 default, logs only to syslog; on classic sudo a 'Defaults logfile=' also passes.
   query: |
-    SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%') WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?logfile\s*=\s*"?/', 0) IS NOT NULL;
+    SELECT 1 WHERE (EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('systemd-journald.service', 'rsyslog.service') AND active_state = 'active') AND NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%') WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?!\s*syslog\b', 0) IS NOT NULL)) OR EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%') WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?logfile\s*=\s*"?/', 0) IS NOT NULL);
   purpose: Informational
   tags: compliance, CIS, CIS_Level1
 ---
@@ -4678,7 +4676,7 @@ spec:
 apiVersion: v1
 kind: policy
 spec:
-  name: CIS - Ensure AIDE is installed
+  name: CIS - Ensure AIDE is installed (Fleetd Required)
   cis_id: 6.3.1
   platforms: Linux
   platform: linux
@@ -4689,12 +4687,12 @@ spec:
 
     Generated from NIST SCP Linux rule(s): os_aide_build_db (override), os_aide_installed (package).
   resolution: |
-    Initialise the AIDE database (aideinit -y -f). This can take longer than Fleet's script timeout on large hosts.
+    Remove any 'database=' line from /etc/aide/aide.conf (AIDE 0.19 uses database_in=), then initialise the database (aideinit -y -f). This can take longer than Fleet's script timeout on large hosts.
     Install the aide package: apt-get install -y aide
 
     Script: test/scripts/CIS_6.3.1.sh (the remediation).
   query: |
-    SELECT 1 WHERE EXISTS (SELECT 1 FROM file WHERE path = '/var/lib/aide/aide.db' AND size > 0)
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM file WHERE path = '/var/lib/aide/aide.db' AND size > 0 AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/aide/aide.conf' AND regex_match(line, '^\s*database\s*=', 0) IS NOT NULL))
       AND EXISTS (SELECT 1 FROM deb_packages WHERE name = 'aide' AND status = 'install ok installed');
   purpose: Informational
   tags: compliance, CIS, CIS_Level1

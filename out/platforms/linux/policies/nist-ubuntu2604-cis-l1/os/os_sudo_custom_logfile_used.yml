@@ -4,12 +4,16 @@
   description: 'A sudo log file simplifies auditing of sudo commands. NIST SCP Linux rule os_sudo_custom_logfile_used
     (severity: low; check: override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 5.2.3 Ensure sudo log
     file exists.'
-  resolution: 'Add ''Defaults logfile=/var/log/sudo.log'' to /etc/sudoers with visudo. Remediation script:
-    os_sudo_custom_logfile_used.sh (not run automatically - review, then run it from the host''s Scripts
-    tab).'
-  query: SELECT 1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line
-    FROM file_lines WHERE path LIKE '/etc/sudoers.d/%') WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?logfile\s*=\s*"?/',
-    0) IS NOT NULL;
+  resolution: Keep systemd-journald (or rsyslog) running and remove any 'Defaults !syslog' from sudoers
+    (visudo). sudo-rs, the 26.04 default, logs only to syslog; on classic sudo a 'Defaults logfile=' also
+    passes.
+  query: SELECT 1 WHERE (EXISTS (SELECT 1 FROM systemd_units WHERE id IN ('systemd-journald.service',
+    'rsyslog.service') AND active_state = 'active') AND NOT EXISTS (SELECT 1 FROM ( SELECT line FROM file_lines
+    WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers.d/%')
+    WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?!\s*syslog\b', 0) IS NOT NULL)) OR EXISTS (SELECT
+    1 FROM ( SELECT line FROM file_lines WHERE path LIKE '/etc/sudoers' UNION ALL SELECT line FROM file_lines
+    WHERE path LIKE '/etc/sudoers.d/%') WHERE regex_match(line, '^\s*Defaults\s+([^#]*[,\s])?logfile\s*=\s*"?/',
+    0) IS NOT NULL);
   platform: linux
   critical: false
   labels_include_any:

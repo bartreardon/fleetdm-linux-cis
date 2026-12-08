@@ -296,11 +296,39 @@ The 18 still failing afterwards:
   over IPv6, so four package installs and the rsyslog service that depends on
   one failed; the previous run fixed all five.
 
-The 22.04- and 26.04-only hand-written checks (14 of them) were run the same way on
-the 24.04 machine: 7 failed before, all 14 passed after their scripts. The full
-22.04 and 26.04 profiles were checked statically (YAML parse, run_script path
-cross-check, `bash -n` on every script), not end to end; the local test image is
-24.04.
+22.04 and 26.04 were run the same way, each on a fresh container machine built from
+[tests/Containerfile.ubuntu](tests/Containerfile.ubuntu) (`VARIANT=base`); see
+[tests/results/ubuntu2204-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2204-cis-l1/TEST-RESULTS.md)
+and [tests/results/ubuntu2604-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2604-cis-l1/TEST-RESULTS.md):
+
+| | 22.04 | 26.04 |
+|---|---|---|
+| Policies | 286 | 319 |
+| Passing before remediation | 185 | 190 |
+| Passing after running every script | 269 | 306 |
+| Fixed by their script | 83 | 112 |
+| Query errors | 0 | 0 |
+
+What still fails is the same kind of thing as on 24.04: the check-only items above,
+ufw, the empty-password PAM fix, and the container itself (no AppArmor or Yama, and
+the time-sync service, timesyncd on 22.04 and chrony on 26.04, is skipped by its
+unit's start condition). Two differences:
+- **22.04 password history:** the four pwhistory checks stay failing. They're
+  check-only (PAM stack changes), and unlike 24.04 there's no NIST rule whose script
+  adds pam_pwhistory, because NIST's 22.04 entry for that rule is empty.
+- **26.04 `/tmp` noexec:** the container has no `/tmp` in `/etc/fstab`, so the mount
+  option fix has nothing to edit.
+
+These runs found and fixed three problems that the 24.04 machine couldn't show:
+- 22.04's aide-common schedules the AIDE check from `/etc/cron.daily/aide`, not a
+  systemd timer, so 22.04 gets its own check (`cis_aide_regular_check_cron`) that
+  accepts a cron job, as CIS 22.04 does.
+- AIDE 0.19 (26.04) renamed `database=` to `database_in=`. The NIST 24.04 fix appends
+  `database=`, which made aide reject its whole config; the 26.04 profile overrides
+  that fix and fails hosts that carry the old line.
+- sudo-rs, the 26.04 default, has no `Defaults logfile=`, so the NIST check could
+  never pass. The 26.04 profile follows CIS 26.04 instead: sudo events reaching
+  journald or rsyslog pass, as does a logfile on classic sudo.
 
 ## Caveats
 

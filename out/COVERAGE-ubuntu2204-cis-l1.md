@@ -13,7 +13,7 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
-| `cis_aide_regular_check` | Ensure filesystem integrity is regularly checked | 6.3.2 | auto | cis |  |
+| `cis_aide_regular_check_cron` | Ensure filesystem integrity is regularly checked | 6.3.2 | auto | cis |  |
 | `cis_apport_disabled` | Ensure Automatic Error Reporting is configured | 1.5.6 | auto | cis |  |
 | `cis_cron_yearly` | Ensure access to /etc/cron.yearly is configured | 2.4.1.7 | auto | file |  |
 | `cis_etc_shells_access` | Ensure access to /etc/shells is configured | 7.1.9 | auto | file |  |
