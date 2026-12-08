@@ -1,6 +1,10 @@
 # Evidence reports for the NIST SCP Linux policies. Policies give pass/fail;
 # these record the underlying values once a day so auditors can see what each
 # host actually had. Copied into the output by nist_to_fleet.py.
+# NOTE: fleetd_sshd_config was named sshd_config in fleetd 1.64.0 (renamed to avoid osquery
+# 5.25.0's built-in sshd_config). On hosts without fleetd_sshd_config the sshd report below
+# errors and returns no rows. Don't switch to sshd_config: on osquery
+# >= 5.25.0 that's a different table with no `value` column. Upgrade fleetd instead.
 - name: NIST Linux evidence - effective sshd settings
   description: The sshd settings the NIST/CIS SSH rules check, as sshd resolves them (drop-ins, defaults). Requires fleetd.
   query: >-
