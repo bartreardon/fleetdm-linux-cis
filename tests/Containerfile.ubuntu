@@ -1,18 +1,34 @@
 # Ubuntu container-machine image (systemd as PID 1) for TEST_BACKEND=container.
 #
 #   container build --build-arg UBUNTU=24.04 -t local/ubuntu2404 -f tests/Containerfile.ubuntu tests
+#   container build --build-arg UBUNTU=24.04 --build-arg VARIANT=server -t local/ubuntu2404-server -f tests/Containerfile.ubuntu tests
 #   tests/setup_test_machine.sh local/ubuntu2404:latest nist-test
 #
-# UBUNTU is 22.04, 24.04 or 26.04.
+# UBUNTU is 22.04, 24.04 or 26.04. VARIANT picks the package set:
+#   base            the packages below only (smallest, fastest to build)
+#   server-minimal  + ubuntu-server-minimal: apparmor, apport, cloud-init, snapd,
+#                   unattended-upgrades, netplan
+#   server          + ubuntu-server and ubuntu-standard as well: ufw, cron,
+#                   logrotate, update-notifier, ubuntu-pro-client. Closest to a
+#                   default Ubuntu Server install
+# None of them adds a kernel or GRUB: the machine runs on the container kernel.
 ARG UBUNTU=24.04
 FROM ubuntu:${UBUNTU}
+ARG VARIANT=base
 
 ENV container container
+ARG DEBIAN_FRONTEND=noninteractive
 
 # 26.04 ships unminimize as a package instead of in the image
-RUN apt-get update && \
+RUN case "$VARIANT" in \
+      base) extra= ;; \
+      server-minimal) extra=ubuntu-server-minimal ;; \
+      server) extra="ubuntu-server-minimal ubuntu-server ubuntu-standard" ;; \
+      *) echo "VARIANT must be base, server-minimal or server" >&2; exit 1 ;; \
+    esac && \
+    apt-get update && \
     apt-get install -y \
-    dbus systemd openssh-server net-tools iproute2 iputils-ping curl wget vim-tiny man sudo && \
+    dbus systemd openssh-server net-tools iproute2 iputils-ping curl wget vim-tiny man sudo $extra && \
     { command -v unminimize >/dev/null || apt-get install -y unminimize; } && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
