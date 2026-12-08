@@ -50,10 +50,13 @@ cis_nis_server_not_in_use: exit 0
 cis_nologin_accounts_locked: exit 0
 cis_opasswd_access: exit 0
 cis_pam_motd_file_access: exit 0
+cis_pam_pwhistory_enabled: exit 0
 cis_passwd_shadowed: exit 0
 cis_pkg_cracklib_runtime: exit 0
 cis_pkg_libpam_modules: exit 0
 cis_pkg_libpam_runtime: exit 0
+cis_pwhistory_enforce_for_root: exit 0
+cis_pwhistory_use_authtok: exit 0
 cis_pwquality_enforce_for_root: exit 0
 cis_pwquality_maxrepeat: exit 0
 cis_pwquality_maxsequence: exit 0

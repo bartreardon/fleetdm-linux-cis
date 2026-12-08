@@ -5,8 +5,9 @@
     line, or in /etc/security/pwhistory.conf). Hand-written check from the CIS benchmark audit (check:
     cis); no NIST SCP Linux rule covers this recommendation. CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0:
     5.3.3.3.1 Ensure password history remember is configured.'
-  resolution: Add remember=24 to the pam_pwhistory.so line of your pwhistory pam-auth-update profile,
-    then run pam-auth-update.
+  resolution: 'Add remember=24 to the pam_pwhistory.so line of your pwhistory pam-auth-update profile,
+    then run pam-auth-update. Remediation script: cis_pwhistory_remember.sh (not run automatically - review,
+    then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=([0-9]+)\b',
     2) AS v FROM file_lines WHERE path LIKE '/etc/pam.d/common-password') WHERE CAST(v AS INTEGER) >=
     24) OR EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\s*remember\s*=\s*([0-9]+)', 1) AS v FROM

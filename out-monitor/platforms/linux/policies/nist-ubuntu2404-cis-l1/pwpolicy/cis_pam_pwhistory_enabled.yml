@@ -4,8 +4,9 @@
   description: 'pam_pwhistory stops reuse of recent passwords (common-password). Hand-written check from
     the CIS benchmark audit (check: cis); no NIST SCP Linux rule covers this recommendation. CIS Ubuntu
     Linux 24.04 LTS Benchmark v2.0.0: 5.3.2.4 Ensure pam_pwhistory module is enabled.'
-  resolution: Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update
-    (see the CIS remediation).
+  resolution: 'Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update
+    (see the CIS remediation). Remediation script: cis_pam_pwhistory_enabled.sh (not run automatically
+    - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s.*\bpam_pwhistory\.so\b',
     0) IS NOT NULL;
   platform: linux

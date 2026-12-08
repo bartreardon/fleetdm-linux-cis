@@ -2065,11 +2065,11 @@
  },
  {
   "id": "cis_pam_pwhistory_enabled",
-  "status": "check_only",
+  "status": "auto",
   "method": "cis",
   "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s.*\\bpam_pwhistory\\.so\\b', 0) IS NOT NULL;",
   "resolution": "Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update (see the CIS remediation).",
-  "script": ""
+  "script": "cis_pam_pwhistory_enabled.sh"
  },
  {
   "id": "cis_faillock_deny",
@@ -2113,27 +2113,27 @@
  },
  {
   "id": "cis_pwhistory_remember",
-  "status": "check_only",
+  "status": "auto",
   "method": "cis",
   "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_pwhistory\\.so\\s+([^#]+\\s+)?remember=([0-9]+)\\b', 2) AS v FROM file_lines WHERE path LIKE '/etc/pam.d/common-password') WHERE CAST(v AS INTEGER) >= 24) OR EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\\s*remember\\s*=\\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf') WHERE CAST(v AS INTEGER) >= 24 AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_pwhistory\\.so\\s+([^#]+\\s+)?remember=', 0) IS NOT NULL));",
   "resolution": "Add remember=24 to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.",
-  "script": ""
+  "script": "cis_pwhistory_remember.sh"
  },
  {
   "id": "cis_pwhistory_enforce_for_root",
-  "status": "check_only",
+  "status": "auto",
   "method": "cis",
   "query": "SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_pwhistory\\.so\\s+([^#]+\\s+)?enforce_for_root\\b', 0) IS NOT NULL;",
   "resolution": "Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.",
-  "script": ""
+  "script": "cis_pwhistory_enforce_for_root.sh"
  },
  {
   "id": "cis_pwhistory_use_authtok",
-  "status": "check_only",
+  "status": "auto",
   "method": "cis",
   "query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\\s*password\\s+[^#]+\\s+pam_pwhistory\\.so\\s+([^#]+\\s+)?use_authtok\\b', 0) IS NOT NULL) OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf' AND regex_match(line, '^\\s*use_authtok\\b', 0) IS NOT NULL);",
   "resolution": "Add use_authtok to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.",
-  "script": ""
+  "script": "cis_pwhistory_use_authtok.sh"
  },
  {
   "id": "cis_pam_unix_no_remember",

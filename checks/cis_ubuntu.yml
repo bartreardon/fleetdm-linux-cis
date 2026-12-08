@@ -736,7 +736,9 @@ cis_pkg_cracklib_runtime:
   script: DEBIAN_FRONTEND=noninteractive apt-get install -y cracklib-runtime
 
 # PAM stack changes (common-*) are check-only: CIS does them with pam-auth-update
-# profiles, and a broken stack locks everyone out.
+# profiles, and a broken stack locks everyone out. The exception is pam_pwhistory: it
+# only runs when a password changes, so a mistake can't stop anyone logging in, and
+# NIST has no 22.04 fix for it (its 24.04 fix writes the same cac_pwhistory profile).
 
 cis_pam_unix_enabled:
   titles: [Ensure pam_unix module is enabled]
@@ -783,8 +785,39 @@ cis_pam_pwhistory_enabled:
     AND regex_match(line, '^\s*password\s.*\bpam_pwhistory\.so\b', 0) IS NOT NULL;
   description: pam_pwhistory stops reuse of recent passwords (common-password).
   resolution: Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update (see the CIS remediation).
-  script: none
-  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+  script: &pwhistory_script |
+    remember={var_pwhistory_remember}
+    if ! dpkg -s libpam-runtime >/dev/null 2>&1; then
+      echo "libpam-runtime isn't installed; nothing to do" >&2
+      exit 1
+    fi
+    dir=/usr/share/pam-configs
+    # use a site profile that already loads pam_pwhistory; otherwise the same profile NIST's 24.04 fix writes
+    prof=$(grep -l 'pam_pwhistory\.so' "$dir"/* 2>/dev/null | head -n 1)
+    if [ -z "$prof" ]; then
+      prof=$dir/cac_pwhistory
+      printf '%s\n' 'Name: pwhistory password history checking' 'Default: yes' 'Priority: 1024' 'Password-Type: Primary' \
+        "Password: requisite pam_pwhistory.so remember=$remember enforce_for_root try_first_pass use_authtok" \
+        "Password-Initial: requisite pam_pwhistory.so remember=$remember enforce_for_root try_first_pass" > "$prof"
+    fi
+    # Password: lines get remember (raised, never lowered), enforce_for_root and use_authtok;
+    # Password-Initial: has no earlier module to take the password from, so it gets no use_authtok
+    awk -v r="$remember" '
+      /^[A-Za-z-]+:/ { pw = ($1 == "Password:"); init = ($1 == "Password-Initial:") }
+      (pw || init) && /pam_pwhistory\.so/ {
+        cur = 0
+        if (match($0, /remember=[0-9]+/)) cur = substr($0, RSTART + 9, RLENGTH - 9) + 0
+        if (cur < r) { gsub(/[ \t]+remember=[^ \t]*/, ""); $0 = $0 " remember=" r }
+        if ($0 !~ /enforce_for_root/) $0 = $0 " enforce_for_root"
+        if (pw && $0 !~ /use_authtok/) $0 = $0 " use_authtok"
+      }
+      { print }' "$prof" > "$prof.new" && cat "$prof.new" > "$prof" && rm -f "$prof.new"
+    DEBIAN_FRONTEND=noninteractive pam-auth-update --enable "$(basename "$prof")"
+    if ! grep -Eq '^\s*password\s.*\bpam_pwhistory\.so\b' /etc/pam.d/common-password; then
+      echo "pam-auth-update didn't add pam_pwhistory to /etc/pam.d/common-password" >&2
+      exit 1
+    fi
+  script_note: adds a pam-auth-update profile (cac_pwhistory, as NIST's 24.04 fix does) or fixes the one that loads pam_pwhistory; affects password changes only, not logins
 
 cis_faillock_deny:
   titles: [Ensure password failed attempts lockout is configured]
@@ -902,8 +935,8 @@ cis_pwhistory_remember:
           AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=', 0) IS NOT NULL));
   description: pam_pwhistory remembers at least the last {var_pwhistory_remember} passwords (remember= on its common-password line, or in /etc/security/pwhistory.conf).
   resolution: Add remember={var_pwhistory_remember} to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
-  script: none
-  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+  script: *pwhistory_script
+  script_note: adds a pam-auth-update profile (cac_pwhistory, as NIST's 24.04 fix does) or fixes the one that loads pam_pwhistory; affects password changes only, not logins
 
 cis_pwhistory_enforce_for_root:
   titles: [Ensure password history is enforced for the root user]
@@ -913,8 +946,8 @@ cis_pwhistory_enforce_for_root:
     AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?enforce_for_root\b', 0) IS NOT NULL;
   description: Password history also applies when root sets a password (enforce_for_root on the pam_pwhistory line).
   resolution: Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
-  script: none
-  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+  script: *pwhistory_script
+  script_note: adds a pam-auth-update profile (cac_pwhistory, as NIST's 24.04 fix does) or fixes the one that loads pam_pwhistory; affects password changes only, not logins
 
 cis_pwhistory_use_authtok:
   titles: [Ensure pam_pwhistory includes use_authtok]
@@ -926,8 +959,8 @@ cis_pwhistory_use_authtok:
       AND regex_match(line, '^\s*use_authtok\b', 0) IS NOT NULL);
   description: pam_pwhistory checks the password the earlier module accepted (use_authtok on its line, or in /etc/security/pwhistory.conf).
   resolution: Add use_authtok to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
-  script: none
-  script_note: PAM stack changes can lock everyone out; use pam-auth-update
+  script: *pwhistory_script
+  script_note: adds a pam-auth-update profile (cac_pwhistory, as NIST's 24.04 fix does) or fixes the one that loads pam_pwhistory; affects password changes only, not logins
 
 cis_pam_unix_no_remember:
   titles: [Ensure pam_unix does not include remember]

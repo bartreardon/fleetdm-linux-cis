@@ -180,6 +180,11 @@
   "out": ""
  },
  {
+  "id": "cis_pam_pwhistory_enabled",
+  "exit": 0,
+  "out": ""
+ },
+ {
   "id": "cis_passwd_shadowed",
   "exit": 0,
   "out": ""
@@ -193,6 +198,21 @@
   "id": "cis_pkg_libpam_runtime",
   "exit": 0,
   "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nlibpam-runtime is already the newest version (1.4.0-11ubuntu2.8).\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n"
+ },
+ {
+  "id": "cis_pwhistory_enforce_for_root",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pwhistory_remember",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pwhistory_use_authtok",
+  "exit": 0,
+  "out": ""
  },
  {
   "id": "cis_pwquality_enforce_for_root",
@@ -482,7 +502,7 @@
  {
   "id": "os_aide_build_db",
   "exit": 0,
-  "out": "Dz3Sh54EIE73z\n             p0H9/N4ROJo=\n SHA512    : VFsQEUyrVnRdslvC6zO9T2jxJnwDKREI\n             oJNBdZqnRAVc7vwCFqCeLSoZrADvDD3q\n             8SfJFG6yRU+DaHiAoxU7jg==\n RMD160    : ZE2iMzryVOHyPnkmotOzs7YU6vM=\n TIGER     : fJoA+t4BXvOEPIiFGysvIboqFnfKkfVL\n CRC32     : Wb9KFw==\n HAVAL     : ZjSZv+FfUGPaJW1QSJ7UHt1duvJ+PfJl\n             NOY9jA6x3gQ=\n WHIRLPOOL : ngFGwTyocqTVELdOrLvFkrojE3lAiUbD\n             vBvsrC79jtiociaAaigRjDjdsTdvs9SY\n             MLzaDOqeBkIQ56DE749JCw==\n GOST      : LtxKab/mWZauUi6GAIruocQTzKZ7+njh\n             Lty9WhYupxc=\n\n\nEnd timestamp: 2026-12-08 10:12:42 +0000 (run time: 0m 10s)\nRunning aide --init...\nWARNING: /etc/aide/aide.conf:194: Using 'database' is DEPRECATED. Update your config and use 'database_in' instead (line: 'database=file:/var/lib/aide/aide.db')\n"
+  "out": "puMY/1KF9Xdbs\n             Llk469JqKWA=\n SHA512    : jt1Fq1CfgilSy1H4PIYJC/o5L7d4e6pm\n             hiTPl7vnKgct8dzHQ3g1FuiC4EI2ZW2Q\n             dC+iRDkmmhFI79bce5Vy4w==\n RMD160    : +QwmQi43/tXadyqr/nhg+tJZS2o=\n TIGER     : edHOH+PyzsHyBlWDvyFhmGhwh3u0LvhS\n CRC32     : CcvnHg==\n HAVAL     : Ve0kYUReeVv3705kOvHQq/i7xpJucSnL\n             nUjeZH244tU=\n WHIRLPOOL : CxChIMWjes6/FWP2bvHBVESFaDp9BLCa\n             EERuVRrUOzqyltLwDQBliX4hjO1fZ3iI\n             SvqilMu3GEt2wLFDq0vpPg==\n GOST      : iWU3LDufUpg+bnZGAMTA5xxc3PXwpEtB\n             3d1Wfvqiz/4=\n\n\nEnd timestamp: 2026-12-08 10:37:40 +0000 (run time: 0m 10s)\nRunning aide --init...\nWARNING: /etc/aide/aide.conf:194: Using 'database' is DEPRECATED. Update your config and use 'database_in' instead (line: 'database=file:/var/lib/aide/aide.db')\n"
  },
  {
   "id": "os_all_apparmor_profiles_in_enforce_complain_mode",

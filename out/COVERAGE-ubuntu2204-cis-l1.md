@@ -6,8 +6,8 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 
 | Status | Rules | Meaning |
 |---|---|---|
-| auto | 189 | Policy plus run_script remediation |
-| check_only | 97 | Policy only; script (if any) is in the scripts library for manual runs |
+| auto | 193 | Policy plus run_script remediation |
+| check_only | 93 | Policy only; script (if any) is in the scripts library for manual runs |
 | skipped | 10 | No reliable osquery check; not emitted |
 | excluded | 31 | Removed by a profile choice or exclude list |
 
@@ -36,9 +36,13 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 | `cis_kmod_tipc` | Ensure tipc kernel module is not available | 3.2.2 | auto | kernel_module |  |
 | `cis_login_defs_encrypt_method` | Ensure strong password hashing algorithm is configured | 5.4.1.4 | auto | cis |  |
 | `cis_opasswd_access` | Ensure access to /etc/security/opasswd is configured | 7.1.10 | auto | file |  |
+| `cis_pam_pwhistory_enabled` | Ensure pam_pwhistory module is enabled | 5.3.2.4 | auto | cis |  |
 | `cis_passwd_shadowed` | Ensure accounts in /etc/passwd use shadowed passwords | 7.2.1 | auto | cis |  |
 | `cis_pkg_libpam_modules` | Ensure latest version of libpam-modules is installed | 5.3.1.2 | auto | cis |  |
 | `cis_pkg_libpam_runtime` | Ensure latest version of pam is installed | 5.3.1.1 | auto | cis |  |
+| `cis_pwhistory_enforce_for_root` | Ensure password history is enforced for the root user | 5.3.3.3.2 | auto | cis |  |
+| `cis_pwhistory_remember` | Ensure password history remember is configured | 5.3.3.3.1 | auto | cis |  |
+| `cis_pwhistory_use_authtok` | Ensure pam_pwhistory includes use_authtok | 5.3.3.3.3 | auto | cis |  |
 | `cis_pwquality_enforce_for_root` | Ensure password quality is enforced for the root user | 5.3.3.2.8 | auto | cis |  |
 | `cis_pwquality_maxrepeat` | Ensure password same consecutive characters is configured | 5.3.3.2.4 | auto | cis |  |
 | `cis_pwquality_maxsequence` | Ensure password maximum sequential characters is configured | 5.3.3.2.5 | auto | cis |  |
@@ -221,16 +225,12 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 | `cis_nis_server_not_in_use` | Ensure nis server services are not in use | 2.1.10 | check_only | not_in_use | removing or masking a service can break software that depends on it |
 | `cis_nologin_accounts_locked` | Ensure accounts without a valid login shell are locked | 5.4.2.8 | check_only | cis | locking accounts can stop services that log in with them |
 | `cis_pam_faillock_enabled` | Ensure pam_faillock module is enabled | 5.3.2.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
-| `cis_pam_pwhistory_enabled` | Ensure pam_pwhistory module is enabled | 5.3.2.4 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_pwquality_enabled` | Ensure pam_pwquality module is enabled | 5.3.2.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_unix_enabled` | Ensure pam_unix module is enabled | 5.3.2.1 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_unix_no_remember` | Ensure pam_unix does not include remember | 5.3.3.4.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_unix_strong_hash` | Ensure pam_unix includes a strong password hashing algorithm | 5.3.3.4.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_unix_use_authtok` | Ensure pam_unix includes use_authtok | 5.3.3.4.4 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_partition_dev_shm` | Ensure /dev/shm is tmpfs or a separate partition | 1.1.2.2.1 | check_only | cis | partitioning is a build-time decision |
-| `cis_pwhistory_enforce_for_root` | Ensure password history is enforced for the root user | 5.3.3.3.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
-| `cis_pwhistory_remember` | Ensure password history remember is configured | 5.3.3.3.1 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
-| `cis_pwhistory_use_authtok` | Ensure pam_pwhistory includes use_authtok | 5.3.3.3.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_root_access_controlled` | Ensure root account access is controlled | 5.4.2.4 | check_only | cis | whether root gets a password or is locked is a site decision |
 | `cis_root_only_gid0_group` | Ensure group root is the only GID 0 group | 5.4.2.3 | check_only | cis | which group changes needs a human decision |
 | `cis_rsyslog_no_remote_input` | Ensure rsyslog is not configured to receive logs from a remote client | 6.1.2.7 | check_only | cis | a central log server needs imtcp; check the host's role first |

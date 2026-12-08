@@ -1033,7 +1033,7 @@
  },
  {
   "id": "cis_pam_pwhistory_enabled",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "cis_faillock_deny",
@@ -1057,15 +1057,15 @@
  },
  {
   "id": "cis_pwhistory_remember",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "cis_pwhistory_enforce_for_root",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "cis_pwhistory_use_authtok",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "cis_pam_unix_no_remember",

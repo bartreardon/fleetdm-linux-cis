@@ -93,9 +93,10 @@ v1.0.0, and adjusts for what changed in 26.04:
 | chrony replaces systemd-timesyncd as the default | `choices.time_sync: chrony` (3 chrony rules instead of 1 timesyncd rule) |
 | OpenSSH 10 offers post-quantum key exchange | `mlkem768x25519-sha256` added to `sshd_strong_kex`, so the KEX fix keeps it |
 | systemd no longer reads `/etc/sysctl.conf` at boot (since 24.10) | `sysctl_persist_file: /etc/sysctl.d/60-nist-hardening.conf`: sysctl fixes write there and comment the key out of `/etc/sysctl.conf`; checks don't count `/etc/sysctl.conf` as persisted |
-| sudo is sudo-rs | `os_sudo_installed` accepts `sudo`, `sudo-rs` or `sudo.ws`; the sudo log file rule is check-only (sudo-rs logs to syslog; whether it accepts `Defaults logfile` is unverified) |
+| sudo is sudo-rs | `os_sudo_installed` accepts `sudo`, `sudo-rs` or `sudo.ws`. sudo-rs rejects `Defaults logfile`, so the sudo log rule follows CIS 26.04: pass when sudo events reach journald or rsyslog (or a logfile is set on classic sudo); no script |
+| AIDE 0.19 renamed `database=` to `database_in=` | `os_aide_build_db` is overridden: the fix removes the `database=` line NIST's 24.04 fix appends (it breaks aide's config), and the check fails hosts that have it |
 
-Not verified on a 26.04 host. Still to check there:
+Tested only in a container machine, not on a real 26.04 host (see [tests/VM-VERIFICATION.md](tests/VM-VERIFICATION.md)). Still to check there:
 - `Defaults use_pty` under sudo-rs.
 - Whether rsyslog is still installed by default. If it isn't, the rsyslog policies will install it.
 - That the coreutils replacements (Rust) run the file permission fixes the same way.
@@ -272,54 +273,40 @@ NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1
 
 Only the `container` backend has been run so far; the others are written but untested.
 
-Last run (Ubuntu 24.04, CIS L1, 307 policies, 95 of them hand-written CIS checks; see
-[tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md)):
+Last run: CIS L1 on a fresh container machine per release. 22.04 and 26.04 were built
+from [tests/Containerfile.ubuntu](tests/Containerfile.ubuntu) (`VARIANT=base`), and
+24.04 from an equivalent image. Details are in `tests/results/<profile>/TEST-RESULTS.md`
+([22.04](tests/results/ubuntu2204-cis-l1/TEST-RESULTS.md),
+[24.04](tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md),
+[26.04](tests/results/ubuntu2604-cis-l1/TEST-RESULTS.md)).
 
-| | Policies |
-|---|---|
-| Passing before remediation | 186 |
-| Passing after running every script | 289 |
-| Fixed by their script | 98 |
-| Query errors | 0 |
-| Script syntax errors (`bash -n`, all 2172 generated scripts, every profile and mode) | 0 |
+| | 22.04 | 24.04 | 26.04 |
+|---|---|---|---|
+| Policies | 286 | 307 | 319 |
+| Passing before remediation | 185 | 186 | 190 |
+| Passing after running every script | 273 | 293 | 306 |
+| Fixed by their script | 87 | 106 | 115 |
+| Query errors | 0 | 0 | 0 |
 
-The 18 still failing afterwards:
-- **Check-only by design (no script, or a human decides):** GRUB password, separate `/tmp`,
-  SSH user allow-list, PAM faillock in the stack, timesyncd server, Ubuntu name in
-  the login banner, world-readable files in `/var/log`. These are real findings on
-  the stock image.
-- **ufw enabled:** the NIST script enables the unit, but ufw itself must be switched on with `ufw enable` after allow rules exist.
-- **Empty-password PAM fix:** NIST's fix hit a pam-auth-update profile conflict on this image.
-- **The test machine, not the checks:** it's a container, so timesyncd refuses to
-  start (two policies) and the kernel has no AppArmor or Yama (two sysctls whose
-  config was written correctly). In this run apt also couldn't reach the archive
-  over IPv6, so four package installs and the rsyslog service that depends on
-  one failed; the previous run fixed all five.
+All 2199 generated scripts (every profile and mode) pass `bash -n`.
 
-22.04 and 26.04 were run the same way, each on a fresh container machine built from
-[tests/Containerfile.ubuntu](tests/Containerfile.ubuntu) (`VARIANT=base`); see
-[tests/results/ubuntu2204-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2204-cis-l1/TEST-RESULTS.md)
-and [tests/results/ubuntu2604-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2604-cis-l1/TEST-RESULTS.md):
+Still failing afterwards (13 to 14 per release):
+- **Check-only by design (no script, or a human decides):** GRUB password, separate
+  `/tmp`, SSH user allow-list, time server choice, Ubuntu name in the login banner,
+  world-readable files in `/var/log`. These are real findings on the stock image.
+- **PAM faillock in the stack:** nothing enables pam_faillock, so the faillock.conf
+  settings have no effect. It's a candidate for a CIS-based remediation, to be tested
+  on a VM.
+- **ufw enabled:** the NIST script enables the unit, but ufw itself must be switched on
+  with `ufw enable` after allow rules exist.
+- **Empty-password PAM fix:** NIST's fix adds a `cac_unix` profile that conflicts with
+  `unix`, so pam-auth-update refuses to apply it (every release).
+- **The test machine, not the checks:** in a container the time-sync service
+  (timesyncd, or chrony on 26.04) is skipped by its start condition, and the kernel
+  has no AppArmor or Yama. On 26.04 there's also no `/tmp` line in fstab for the
+  noexec fix to edit.
 
-| | 22.04 | 26.04 |
-|---|---|---|
-| Policies | 286 | 319 |
-| Passing before remediation | 185 | 190 |
-| Passing after running every script | 269 | 306 |
-| Fixed by their script | 83 | 112 |
-| Query errors | 0 | 0 |
-
-What still fails is the same kind of thing as on 24.04: the check-only items above,
-ufw, the empty-password PAM fix, and the container itself (no AppArmor or Yama, and
-the time-sync service, timesyncd on 22.04 and chrony on 26.04, is skipped by its
-unit's start condition). Two differences:
-- **22.04 password history:** the four pwhistory checks stay failing. They're
-  check-only (PAM stack changes), and unlike 24.04 there's no NIST rule whose script
-  adds pam_pwhistory, because NIST's 22.04 entry for that rule is empty.
-- **26.04 `/tmp` noexec:** the container has no `/tmp` in `/etc/fstab`, so the mount
-  option fix has nothing to edit.
-
-These runs found and fixed three problems that the 24.04 machine couldn't show:
+These runs found and fixed problems that a single 24.04 machine couldn't show:
 - 22.04's aide-common schedules the AIDE check from `/etc/cron.daily/aide`, not a
   systemd timer, so 22.04 gets its own check (`cis_aide_regular_check_cron`) that
   accepts a cron job, as CIS 22.04 does.
@@ -329,6 +316,12 @@ These runs found and fixed three problems that the 24.04 machine couldn't show:
 - sudo-rs, the 26.04 default, has no `Defaults logfile=`, so the NIST check could
   never pass. The 26.04 profile follows CIS 26.04 instead: sudo events reaching
   journald or rsyslog pass, as does a logfile on classic sudo.
+- NIST has no 22.04 fix for password history. The pam_pwhistory checks now run a
+  script that writes the same `cac_pwhistory` pam-auth-update profile as NIST's
+  24.04 fix (a no-op where that fix already ran).
+
+What a container can't prove, and the fixes and open problems to check on real VMs,
+are listed in [tests/VM-VERIFICATION.md](tests/VM-VERIFICATION.md).
 
 ## Caveats
 

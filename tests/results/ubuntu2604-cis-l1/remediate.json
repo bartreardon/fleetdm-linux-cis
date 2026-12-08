@@ -260,6 +260,11 @@
   "out": ""
  },
  {
+  "id": "cis_pam_pwhistory_enabled",
+  "exit": 0,
+  "out": ""
+ },
+ {
   "id": "cis_passwd_shadowed",
   "exit": 0,
   "out": ""
@@ -278,6 +283,16 @@
   "id": "cis_pkg_libpam_runtime",
   "exit": 0,
   "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nlibpam-runtime is already the newest version (1.7.0-5ubuntu3.2).\nSolving dependencies...\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n"
+ },
+ {
+  "id": "cis_pwhistory_enforce_for_root",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pwhistory_use_authtok",
+  "exit": 0,
+  "out": ""
  },
  {
   "id": "cis_pwquality_enforce_for_root",
@@ -622,7 +637,7 @@
  {
   "id": "os_all_apparmor_profiles_in_enforce_complain_mode",
   "exit": 0,
-  "out": "0.2-0ubuntu1~26.04.1) ...\nSetting up apparmor-utils (5.0.2-0ubuntu1~26.04.1) ...\nProcessing triggers for man-db (2.13.1-1build1) ...\n***WARNING***: This remediation will not downgrade any existing AppArmor profiles.\nCache read/write disabled: interface file missing. (Kernel needs AppArmor 2.4 compatibility patch.)\nWarning: unable to find a suitable fs in /proc/mounts, is it mounted?\nUse --subdomainfs to override.\nCache read/write disabled: interface file missing. (Kernel needs AppArmor 2.4 compatibility patch.)\nWarning: unable to find a suitable fs in /proc/mounts, is it mounted?\nUse --subdomainfs to override.\napparmor not present.\n/opt/nisttest/out/platforms/linux/scripts/nist-ubuntu2604-cis-l1/os_all_apparmor_profiles_in_enforce_complain_mode.sh: line 37: [: -ne: unary operator expected\n"
+  "out": "unreachable) Cannot initiate the connection to archive.ubuntu.com:443 (2a06:bc80:0:1000::18). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt update or try with --fix-missing?\nCache read/write disabled: interface file missing. (Kernel needs AppArmor 2.4 compatibility patch.)\nWarning: unable to find a suitable fs in /proc/mounts, is it mounted?\nUse --subdomainfs to override.\nCache read/write disabled: interface file missing. (Kernel needs AppArmor 2.4 compatibility patch.)\nWarning: unable to find a suitable fs in /proc/mounts, is it mounted?\nUse --subdomainfs to override.\napparmor not present.\n/opt/nisttest/out/platforms/linux/scripts/nist-ubuntu2604-cis-l1/os_all_apparmor_profiles_in_enforce_complain_mode.sh: line 37: [: -ne: unary operator expected\n"
  },
  {
   "id": "os_disable_users_coredumps",

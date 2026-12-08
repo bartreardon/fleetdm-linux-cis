@@ -3246,6 +3246,8 @@ spec:
     Hand-written from the CIS audit: cis_pam_pwhistory_enabled (cis) in checks/cis_ubuntu.yml.
   resolution: |
     Add a pwhistory profile under /usr/share/pam-configs/ and enable it with pam-auth-update (see the CIS remediation).
+
+    Script: test/scripts/CIS_5.3.2.4.sh (the remediation).
   query: |
     SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s.*\bpam_pwhistory\.so\b', 0) IS NOT NULL;
   purpose: Informational
@@ -3478,6 +3480,8 @@ spec:
     Hand-written from the CIS audit: cis_pwhistory_remember (cis) in checks/cis_ubuntu.yml.
   resolution: |
     Add remember=24 to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
+
+    Script: test/scripts/CIS_5.3.3.3.1.sh (the remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=([0-9]+)\b', 2) AS v FROM file_lines WHERE path LIKE '/etc/pam.d/common-password') WHERE CAST(v AS INTEGER) >= 24) OR EXISTS (SELECT 1 FROM ( SELECT regex_match(line, '^\s*remember\s*=\s*([0-9]+)', 1) AS v FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf') WHERE CAST(v AS INTEGER) >= 24 AND NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?remember=', 0) IS NOT NULL));
   purpose: Informational
@@ -3496,6 +3500,8 @@ spec:
     Hand-written from the CIS audit: cis_pwhistory_enforce_for_root (cis) in checks/cis_ubuntu.yml.
   resolution: |
     Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
+
+    Script: test/scripts/CIS_5.3.3.3.2.sh (the remediation).
   query: |
     SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?enforce_for_root\b', 0) IS NOT NULL;
   purpose: Informational
@@ -3514,6 +3520,8 @@ spec:
     Hand-written from the CIS audit: cis_pwhistory_use_authtok (cis) in checks/cis_ubuntu.yml.
   resolution: |
     Add use_authtok to the pam_pwhistory.so line of your pwhistory pam-auth-update profile, then run pam-auth-update.
+
+    Script: test/scripts/CIS_5.3.3.3.3.sh (the remediation).
   query: |
     SELECT 1 WHERE EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?use_authtok\b', 0) IS NOT NULL) OR EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/security/pwhistory.conf' AND regex_match(line, '^\s*use_authtok\b', 0) IS NOT NULL);
   purpose: Informational

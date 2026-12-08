@@ -5,8 +5,9 @@
     line). Hand-written check from the CIS benchmark audit (check: cis); no NIST SCP Linux rule covers
     this recommendation. CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 5.3.3.3.2 Ensure password history
     is enforced for the root user.'
-  resolution: Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile,
-    then run pam-auth-update.
+  resolution: 'Add enforce_for_root to the pam_pwhistory.so line of your pwhistory pam-auth-update profile,
+    then run pam-auth-update. Remediation script: cis_pwhistory_enforce_for_root.sh (not run automatically
+    - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 FROM file_lines WHERE path LIKE '/etc/pam.d/common-password' AND regex_match(line, '^\s*password\s+[^#]+\s+pam_pwhistory\.so\s+([^#]+\s+)?enforce_for_root\b',
     0) IS NOT NULL;
   platform: linux

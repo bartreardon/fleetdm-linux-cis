@@ -55,7 +55,7 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 | `cis_nologin_accounts_locked` | Ensure accounts without a valid login shell are locked | 5.4.2.8 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_opasswd_access` | Ensure access to /etc/security/opasswd is configured | 7.1.10 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `cis_pam_faillock_enabled` | Ensure pam_faillock module is enabled | 5.3.2.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
-| `cis_pam_pwhistory_enabled` | Ensure pam_pwhistory module is enabled | 5.3.2.4 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pam_pwhistory_enabled` | Ensure pam_pwhistory module is enabled | 5.3.2.4 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_pam_pwquality_enabled` | Ensure pam_pwquality module is enabled | 5.3.2.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_unix_enabled` | Ensure pam_unix module is enabled | 5.3.2.1 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
 | `cis_pam_unix_no_remember` | Ensure pam_unix does not include remember | 5.3.3.4.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
@@ -65,9 +65,9 @@ CIS numbers: CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0 (see cis/README.md).
 | `cis_passwd_shadowed` | Ensure accounts in /etc/passwd use shadowed passwords | 7.2.1 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_pkg_libpam_modules` | Ensure latest version of libpam-modules is installed | 5.3.1.2 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_pkg_libpam_runtime` | Ensure latest version of pam is installed | 5.3.1.1 | check_only | cis | monitor mode (--monitor): no automatic remediation |
-| `cis_pwhistory_enforce_for_root` | Ensure password history is enforced for the root user | 5.3.3.3.2 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
-| `cis_pwhistory_remember` | Ensure password history remember is configured | 5.3.3.3.1 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
-| `cis_pwhistory_use_authtok` | Ensure pam_pwhistory includes use_authtok | 5.3.3.3.3 | check_only | cis | PAM stack changes can lock everyone out; use pam-auth-update |
+| `cis_pwhistory_enforce_for_root` | Ensure password history is enforced for the root user | 5.3.3.3.2 | check_only | cis | monitor mode (--monitor): no automatic remediation |
+| `cis_pwhistory_remember` | Ensure password history remember is configured | 5.3.3.3.1 | check_only | cis | monitor mode (--monitor): no automatic remediation |
+| `cis_pwhistory_use_authtok` | Ensure pam_pwhistory includes use_authtok | 5.3.3.3.3 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_pwquality_enforce_for_root` | Ensure password quality is enforced for the root user | 5.3.3.2.8 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_pwquality_maxrepeat` | Ensure password same consecutive characters is configured | 5.3.3.2.4 | check_only | cis | monitor mode (--monitor): no automatic remediation |
 | `cis_pwquality_maxsequence` | Ensure password maximum sequential characters is configured | 5.3.3.2.5 | check_only | cis | monitor mode (--monitor): no automatic remediation |

@@ -193,7 +193,7 @@
  },
  {
   "id": "os_all_apparmor_profiles_in_enforce_complain_mode",
-  "result": "pass"
+  "result": "fail"
  },
  {
   "id": "os_disable_users_coredumps",
@@ -565,7 +565,7 @@
  },
  {
   "id": "os_package_apparmor_installed",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "os_partition_tmp_ensure",
@@ -645,7 +645,7 @@
  },
  {
   "id": "pwpolicy_pwquality_installed",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "services_has_nonlocal_mta",
@@ -713,7 +713,7 @@
  },
  {
   "id": "services_package_rsyslog_installed",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "services_package_samba_removed",
@@ -757,7 +757,7 @@
  },
  {
   "id": "services_service_rsyslog_enabled",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "services_service_timesyncd_enabled",
@@ -1109,7 +1109,7 @@
  },
  {
   "id": "cis_pkg_cracklib_runtime",
-  "result": "fail"
+  "result": "pass"
  },
  {
   "id": "cis_pam_unix_enabled",

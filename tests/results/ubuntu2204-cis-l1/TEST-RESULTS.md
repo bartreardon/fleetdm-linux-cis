@@ -4,8 +4,8 @@
 |---|---|
 | STILL FAILING after script | 6 |
 | already compliant | 183 |
-| failing (no script) | 11 |
-| fixed by script | 83 |
+| failing (no script) | 7 |
+| fixed by script | 87 |
 | passes | 3 |
 
 | Rule | Status | Check | Before | Script exit | After | Verdict | Note |
@@ -33,9 +33,13 @@
 | `cis_kmod_tipc` | auto | kernel_module | fail | 0 | pass | fixed by script |  |
 | `cis_login_defs_encrypt_method` | auto | cis | pass | 0 | pass | already compliant |  |
 | `cis_opasswd_access` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_pam_pwhistory_enabled` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_passwd_shadowed` | auto | cis | pass | 0 | pass | already compliant |  |
 | `cis_pkg_libpam_modules` | auto | cis | pass | 0 | pass | already compliant |  |
 | `cis_pkg_libpam_runtime` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_pwhistory_enforce_for_root` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_pwhistory_remember` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_pwhistory_use_authtok` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pwquality_enforce_for_root` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pwquality_maxrepeat` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pwquality_maxsequence` | auto | cis | fail | 0 | pass | fixed by script |  |
@@ -218,16 +222,12 @@
 | `cis_nis_server_not_in_use` | check_only | not_in_use | pass | 0 | pass | already compliant |  |
 | `cis_nologin_accounts_locked` | check_only | cis | pass | 0 | pass | already compliant |  |
 | `cis_pam_faillock_enabled` | check_only | cis | fail | - | fail | failing (no script) |  |
-| `cis_pam_pwhistory_enabled` | check_only | cis | fail | - | fail | failing (no script) |  |
 | `cis_pam_pwquality_enabled` | check_only | cis | fail | - | pass | passes |  |
 | `cis_pam_unix_enabled` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_pam_unix_no_remember` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_pam_unix_strong_hash` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_pam_unix_use_authtok` | check_only | cis | fail | - | pass | passes |  |
 | `cis_partition_dev_shm` | check_only | cis | pass | - | pass | already compliant |  |
-| `cis_pwhistory_enforce_for_root` | check_only | cis | fail | - | fail | failing (no script) |  |
-| `cis_pwhistory_remember` | check_only | cis | fail | - | fail | failing (no script) |  |
-| `cis_pwhistory_use_authtok` | check_only | cis | fail | - | fail | failing (no script) |  |
 | `cis_root_access_controlled` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_root_only_gid0_group` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_rsyslog_no_remote_input` | check_only | cis | pass | 0 | pass | already compliant |  |

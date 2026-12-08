@@ -5,8 +5,8 @@
 | STILL FAILING after script | 8 |
 | already compliant | 187 |
 | failing (no script) | 5 |
-| fixed by script | 112 |
-| passes | 7 |
+| fixed by script | 115 |
+| passes | 4 |
 
 | Rule | Status | Check | Before | Script exit | After | Verdict | Note |
 |---|---|---|---|---|---|---|---|
@@ -47,10 +47,13 @@
 | `cis_login_defs_encrypt_method` | auto | cis | pass | 0 | pass | already compliant |  |
 | `cis_opasswd_access` | auto | file | pass | 0 | pass | already compliant |  |
 | `cis_pam_motd_file_access` | auto | file | pass | 0 | pass | already compliant |  |
+| `cis_pam_pwhistory_enabled` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_passwd_shadowed` | auto | cis | pass | 0 | pass | already compliant |  |
 | `cis_pkg_cracklib_runtime` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pkg_libpam_modules` | auto | cis | pass | 0 | pass | already compliant |  |
 | `cis_pkg_libpam_runtime` | auto | cis | pass | 0 | pass | already compliant |  |
+| `cis_pwhistory_enforce_for_root` | auto | cis | fail | 0 | pass | fixed by script |  |
+| `cis_pwhistory_use_authtok` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pwquality_enforce_for_root` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pwquality_maxrepeat` | auto | cis | fail | 0 | pass | fixed by script |  |
 | `cis_pwquality_maxsequence` | auto | cis | fail | 0 | pass | fixed by script |  |
@@ -250,15 +253,12 @@
 | `cis_nologin_accounts_locked` | check_only | cis | pass | 0 | pass | already compliant |  |
 | `cis_pam_faillock_enabled` | check_only | cis | fail | - | fail | failing (no script) |  |
 | `cis_pam_motd` | check_only | cis | pass | - | pass | already compliant |  |
-| `cis_pam_pwhistory_enabled` | check_only | cis | fail | - | pass | passes |  |
 | `cis_pam_pwquality_enabled` | check_only | cis | fail | - | pass | passes |  |
 | `cis_pam_unix_enabled` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_pam_unix_no_remember` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_pam_unix_strong_hash` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_pam_unix_use_authtok` | check_only | cis | fail | - | pass | passes |  |
 | `cis_partition_dev_shm` | check_only | cis | pass | - | pass | already compliant |  |
-| `cis_pwhistory_enforce_for_root` | check_only | cis | fail | - | pass | passes |  |
-| `cis_pwhistory_use_authtok` | check_only | cis | fail | - | pass | passes |  |
 | `cis_root_access_controlled` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_root_only_gid0_group` | check_only | cis | pass | - | pass | already compliant |  |
 | `cis_rsyslog_no_remote_input` | check_only | cis | pass | 0 | pass | already compliant |  |
@@ -283,7 +283,7 @@
 | `os_accounts_unique_ids` | check_only | override | pass | - | pass | already compliant |  |
 | `os_accounts_unique_names` | check_only | override | pass | - | pass | already compliant |  |
 | `os_aide_build_db` | check_only | override | fail | 0 | pass | fixed by script |  |
-| `os_all_apparmor_profiles_in_enforce_complain_mode` | check_only | override | pass | 0 | fail | STILL FAILING after script | 0.2-0ubuntu1~26.04.1) ... Setting up apparmor-utils (5.0.2-0ubuntu1~26.04.1) ... Processing triggers for man-db (2.13.1-1build1) ... ***WARNING***: This remediation will not downgrade any existing AppArmor profiles. Cach |
+| `os_all_apparmor_profiles_in_enforce_complain_mode` | check_only | override | pass | 0 | fail | STILL FAILING after script | unreachable) Cannot initiate the connection to archive.ubuntu.com:443 (2a06:bc80:0:1000::18). - connect (101: Network is unreachable) E: Unable to fetch some archives, maybe run apt update or try with --fix-missing? Cach |
 | `os_ensure_groups_unique_ids` | check_only | override | pass | - | pass | already compliant |  |
 | `os_ensure_groups_unique_names` | check_only | override | pass | - | pass | already compliant |  |
 | `os_ensure_no_shell_for_system_accounts` | check_only | override | fail | 0 | pass | fixed by script |  |
