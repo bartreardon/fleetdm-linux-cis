@@ -4,7 +4,7 @@
   description: 'Automatic discovery of network services is not normally required for system functionality.
     It is recommended to remove this package to reduce the potential attack surface. References: NIST
     800-53: CM-6, CM-7; CCI: CCI-000366. NIST SCP Linux rule services_package_avahi_removed (severity:
-    medium; check: package). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.2 Ensure avahi daemon services
+    medium; check: package). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.1.2 Ensure avahi daemon services
     are not in use.'
   resolution: 'Remove the avahi-daemon package: apt-get remove -y avahi-daemon Remediation script: services_package_avahi_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

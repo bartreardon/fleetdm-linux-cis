@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 22.04 L1 - Install ufw Package
   description: 'ufw controls the Linux kernel network packet filtering code. ufw allows system operators
     to set up firewalls and IP masquerading, etc. References: CCI: CCI-002314; STIG: UBTU-20-010433, UBTU-22-251010.
-    NIST SCP Linux rule networking_package_ufw_installed (severity: medium; check: package). CIS Benchmark
-    for Ubuntu 22.04 LTS v2.0.0: 4.1.1 Ensure ufw is installed.'
+    NIST SCP Linux rule networking_package_ufw_installed (severity: medium; check: package). CIS Ubuntu
+    Linux 22.04 LTS Benchmark v3.0.0: 4.1.1 Ensure ufw is installed.'
   resolution: 'Install the ufw package: apt-get install -y ufw Remediation script: networking_package_ufw_installed.sh'
   query: SELECT 1 FROM deb_packages WHERE name = 'ufw' AND status = 'install ok installed';
   platform: linux

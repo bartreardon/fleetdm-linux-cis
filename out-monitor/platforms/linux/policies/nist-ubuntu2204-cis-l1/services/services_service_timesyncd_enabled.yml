@@ -6,7 +6,7 @@
     as Kerberos, but it is also important for maintaining accurate logs and auditing possible security
     breaches. Additional information on Ubuntu network time protocol is available at https://help.ubuntu.com/lts/serverguide/NTP.html.en.
     References: NIST 800-53: AU-8, CM-6; CCI: CCI-000160. NIST SCP Linux rule services_service_timesyncd_enabled
-    (severity: high; check: systemd). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 2.3.1.1 Ensure a single
+    (severity: high; check: systemd). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 2.3.1.1 Ensure a single
     time synchronization daemon is in use.'
   resolution: 'Enable and start systemd-timesyncd.service: systemctl unmask systemd-timesyncd.service
     && systemctl enable --now systemd-timesyncd.service Remediation script: services_service_timesyncd_enabled.sh

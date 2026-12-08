@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 24.04 L1 - All Interactive User Home Directories Must Have mode 0750 Or Less Permissive
   description: 'Excessive permissions on local interactive user home directories may allow unauthorized
     access to user files by other users. References: CCI: CCI-000366; STIG: RHEL-08-010730, RHEL-09-232050.
-    NIST SCP Linux rule os_accounts_homedirs_permissions (severity: medium; check: override). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 7.2.9 Ensure local interactive user home directories are configured.'
+    NIST SCP Linux rule os_accounts_homedirs_permissions (severity: medium; check: override). CIS Ubuntu
+    Linux 24.04 LTS Benchmark v2.0.0: 7.2.9 Ensure local interactive user home directories are configured.'
   resolution: 'Set interactive users'' home directories to mode 0750 or stricter (chmod u-s,g-w-s,o=-
     <home>). Remediation script: os_accounts_homedirs_permissions.sh (not run automatically - review,
     then run it from the host''s Scripts tab).'

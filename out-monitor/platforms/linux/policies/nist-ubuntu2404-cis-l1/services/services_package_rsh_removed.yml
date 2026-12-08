@@ -5,8 +5,8 @@
     more secure SSH package. Even if the server is removed, it is best to ensure the clients are also
     removed to prevent users from inadvertently attempting to use these commands and therefore exposing
     their credentials. Note that removing the rsh package removes the clients for rsh,rcp, and rlogin.
-    NIST SCP Linux rule services_package_rsh_removed (severity: unknown; check: package). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 2.2.2 Ensure rsh client is not installed.'
+    NIST SCP Linux rule services_package_rsh_removed (severity: unknown; check: package). CIS Ubuntu Linux
+    24.04 LTS Benchmark v2.0.0: 2.2.2 Ensure rsh client is not installed.'
   resolution: 'Remove the rsh-client package: apt-get remove -y rsh-client Remediation script: services_package_rsh_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'rsh-client' AND status =

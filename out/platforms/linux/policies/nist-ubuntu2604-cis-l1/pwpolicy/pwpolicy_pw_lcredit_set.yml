@@ -9,7 +9,7 @@
     a minimum number of lowercase characters makes password guessing attacks more difficult by ensuring
     a larger search space. References: NIST 800-53: CM-6, IA-5; CCI: CCI-004066; STIG: RHEL-08-020120,
     RHEL-09-611065, UBTU-20-010051, UBTU-22-611015. NIST SCP Linux rule pwpolicy_pw_lcredit_set (severity:
-    medium; check: keyvalue). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.3.3.2.3 Ensure password complexity
+    medium; check: keyvalue). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 5.3.3.2.3 Ensure password complexity
     is configured.'
   resolution: 'Set ''lcredit = -1'' in /etc/security/pwquality.conf. Remediation script: pwpolicy_pw_lcredit_set.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*lcredit\s*=\s*(\S+)', 1)

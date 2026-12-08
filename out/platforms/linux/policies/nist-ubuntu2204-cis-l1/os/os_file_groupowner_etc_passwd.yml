@@ -4,8 +4,7 @@
   description: 'The /etc/passwd file contains information about the users that are configured on the system.
     Protection of this file is critical for system security. References: NIST 800-53: AC-6, CM-6; CCI:
     CCI-000366; STIG: RHEL-09-232135. NIST SCP Linux rule os_file_groupowner_etc_passwd (severity: medium;
-    check: file). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 7.1.1 Ensure permissions on /etc/passwd are
-    configured.'
+    check: file). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 7.1.1 Ensure access to /etc/passwd is configured.'
   resolution: 'Run: chgrp 0 /etc/passwd Remediation script: os_file_groupowner_etc_passwd.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/passwd' AND NOT (gid = 0));
   platform: linux

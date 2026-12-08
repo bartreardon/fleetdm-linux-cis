@@ -6,8 +6,8 @@
     resisting attempts at guessing and brute-force attacks. "pwquality" enforces complex password construction
     configuration and has the ability to limit brute-force attacks on the system. References: CCI: CCI-000366;
     STIG: UBTU-20-010057, UBTU-22-215010. NIST SCP Linux rule pwpolicy_pwquality_installed (severity:
-    medium; check: package). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.3.1.3 Ensure libpam-pwquality
-    is installed.'
+    medium; check: package). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 5.3.1.3 Ensure latest version
+    of libpam-pwquality is installed.'
   resolution: 'Install the libpam-pwquality package: apt-get install -y libpam-pwquality Remediation script:
     pwpolicy_pwquality_installed.sh (not run automatically - review, then run it from the host''s Scripts
     tab).'

@@ -3,7 +3,7 @@
 - name: NIST Ubuntu 24.04 L1 - Limit Password Reuse
   description: 'Preventing re-use of previous passwords helps ensure that a compromised password is not
     re-used by a user. References: CCI: CCI-000200. NIST SCP Linux rule pwpolicy_limited_pw_reuse (severity:
-    medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.3.3.3.1 Ensure password history
+    medium; check: override). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 5.3.3.3.1 Ensure password history
     remember is configured.'
   resolution: 'Remember at least 24 previous passwords (pam_pwhistory.so remember=24 in /etc/pam.d/common-password).
     Remediation script: pwpolicy_limited_pw_reuse.sh (not run automatically - review, then run it from

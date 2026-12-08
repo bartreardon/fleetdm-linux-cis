@@ -3,7 +3,7 @@
 - name: NIST Ubuntu 26.04 L1 - Ensure all users last password change date is in the past
   description: 'If a user recorded password change date is in the future then they could bypass any set
     password expiration. NIST SCP Linux rule os_accounts_pw_last_change_in_past (severity: medium; check:
-    override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.4.1.6 Ensure all users last password change
+    override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 5.4.1.6 Ensure all users last password change
     date is in the past.'
   resolution: Investigate accounts whose last password change is in the future, then force a change with
     chage -d.

@@ -4,7 +4,7 @@
   description: 'To assure accountability and prevent unauthenticated access, groups must be identified
     uniquely to prevent potential misuse and compromise of the system. References: CCI: CCI-000764; STIG:
     RHEL-09-411110. NIST SCP Linux rule os_ensure_groups_unique_ids (severity: medium; check: override).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 7.2.6 Ensure no duplicate GIDs exist.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 7.2.6 Ensure no duplicate GIDs exist.'
   resolution: Give every group in /etc/group a unique GID (groupmod -g).
   query: SELECT 1 WHERE NOT EXISTS (SELECT gid FROM groups GROUP BY gid HAVING count(*) > 1);
   platform: linux

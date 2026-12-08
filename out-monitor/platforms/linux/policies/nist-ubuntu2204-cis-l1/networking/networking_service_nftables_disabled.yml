@@ -3,8 +3,7 @@
 - name: NIST Ubuntu 22.04 L1 - Verify nftables Service is Disabled
   description: 'Running both firewalld and nftables may lead to conflict. nftables is actually one of
     the backends for firewalld management tools. NIST SCP Linux rule networking_service_nftables_disabled
-    (severity: medium; check: systemd). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 4.3.1.2 Ensure nftables
-    is not installed with iptables.'
+    (severity: medium; check: systemd).'
   resolution: 'Stop, disable and mask nftables.service (and nftables.socket if present): systemctl disable
     --now nftables.service && systemctl mask nftables.service Remediation script: networking_service_nftables_disabled.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

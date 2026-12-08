@@ -7,8 +7,8 @@
     who may have compromised their credentials. Owners of inactive accounts will not notice if unauthorized
     access to their user account has been obtained. References: NIST 800-53: AC-2, CM-6, IA-4; CCI: CCI-003627,
     CCI-003628; STIG: RHEL-08-020260, RHEL-09-411050, UBTU-20-010409, UBTU-22-411035. NIST SCP Linux rule
-    os_account_disable_post_pw_expiration (severity: medium; check: keyvalue). CIS Benchmark for Ubuntu
-    22.04 LTS v2.0.0: 5.4.1.5 Ensure inactive password lock is configured.'
+    os_account_disable_post_pw_expiration (severity: medium; check: keyvalue). CIS Ubuntu Linux 22.04
+    LTS Benchmark v3.0.0: 5.4.1.5 Ensure inactive password lock is configured.'
   resolution: 'Set ''INACTIVE = 30'' in /etc/default/useradd. Remediation script: os_account_disable_post_pw_expiration.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*INACTIVE\s*=\s*(\S+)', 1)

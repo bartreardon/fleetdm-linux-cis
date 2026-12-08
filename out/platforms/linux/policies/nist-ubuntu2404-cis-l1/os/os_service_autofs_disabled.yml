@@ -5,8 +5,8 @@
     through /etc/fstab. Additionally, automatically mounting filesystems permits easy introduction of
     unknown devices, thereby facilitating malicious activity. References: NIST 800-53: CM-6, CM-7, MP-7;
     CCI: CCI-000366, CCI-000778, CCI-001958; STIG: RHEL-08-040070, RHEL-09-231040. NIST SCP Linux rule
-    os_service_autofs_disabled (severity: medium; check: systemd). CIS Benchmark for Ubuntu 24.04 LTS
-    v1.0.0: 2.1.1 Ensure autofs services are not in use.'
+    os_service_autofs_disabled (severity: medium; check: systemd). CIS Ubuntu Linux 24.04 LTS Benchmark
+    v2.0.0: 2.1.1 Ensure autofs services are not in use.'
   resolution: 'Stop, disable and mask autofs.service (and autofs.socket if present): systemctl disable
     --now autofs.service && systemctl mask autofs.service Remediation script: os_service_autofs_disabled.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'autofs' AND status = 'install

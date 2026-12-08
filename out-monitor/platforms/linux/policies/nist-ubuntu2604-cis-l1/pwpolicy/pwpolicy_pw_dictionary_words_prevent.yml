@@ -10,7 +10,7 @@
     with dictionary words may be more vulnerable to password-guessing attacks. References: NIST 800-53:
     CM-6, IA-5; CCI: CCI-000366; STIG: RHEL-08-020300, RHEL-09-611105, UBTU-20-010056, UBTU-22-611030.
     NIST SCP Linux rule pwpolicy_pw_dictionary_words_prevent (severity: medium; check: keyvalue). CIS
-    Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.3.3.2.6 Ensure password dictionary check is enabled.'
+    Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 5.3.3.2.6 Ensure password dictionary check is enabled.'
   resolution: 'Set ''dictcheck = 1'' in /etc/security/pwquality.conf. Remediation script: pwpolicy_pw_dictionary_words_prevent.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*dictcheck\s*=\s*(\S+)', 1)

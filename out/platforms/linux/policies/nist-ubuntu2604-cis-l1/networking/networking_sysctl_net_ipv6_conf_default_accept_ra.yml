@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Disable Accepting Router Advertisements on all IPv6 Interfaces by Default
   description: 'An illicit router advertisement message could result in a man-in-the-middle attack. References:
     NIST 800-53: CM-6, CM-7; CCI: CCI-000366; STIG: RHEL-08-040262, RHEL-09-254030. NIST SCP Linux rule
-    networking_sysctl_net_ipv6_conf_default_accept_ra (severity: medium; check: sysctl). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 3.3.11 Ensure ipv6 router advertisements are not accepted.'
+    networking_sysctl_net_ipv6_conf_default_accept_ra (severity: medium; check: sysctl). CIS Ubuntu Linux
+    26.04 LTS Benchmark v1.0.0: 3.3.2.8 Ensure net.ipv6.conf.default.accept_ra is configured.'
   resolution: 'Set net.ipv6.conf.default.accept_ra = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf;
     remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files. Remediation
     script: networking_sysctl_net_ipv6_conf_default_accept_ra.sh'

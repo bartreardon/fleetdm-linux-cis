@@ -8,8 +8,8 @@
     create a man-in-the-middle attack or be used to create a denial of service to valid network resources.
     References: NIST 800-53: AC-18, CM-6, CM-7, MP-7; CCI: CCI-001443, CCI-001444, CCI-002418, CCI-002421;
     STIG: RHEL-08-040110, RHEL-09-291040, UBTU-20-010455, UBTU-22-291015. NIST SCP Linux rule networking_wireless_disable_interfaces
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 3.1.2 Ensure wireless
-    interfaces are disabled.'
+    (severity: medium; check: override). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 3.1.2 Ensure wireless
+    interfaces are not available.'
   resolution: 'Bring wireless interfaces down and block their drivers in /etc/modprobe.d/. Remediation
     script: networking_wireless_disable_interfaces.sh (not run automatically - review, then run it from
     the host''s Scripts tab).'

@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - The Chronyd service is enabled
   description: 'If chrony is in use on the system proper configuration is vital to ensuring time synchronization
     is working properly. References: CCI: CCI-004923; STIG: RHEL-09-252015. NIST SCP Linux rule services_service_chronyd_enabled
-    (severity: medium; check: systemd). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.3.1.1 Ensure a single
-    time synchronization daemon is in use.'
+    (severity: medium; check: systemd). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.3.1.1 Ensure a
+    single time synchronization daemon is in use.'
   resolution: 'Enable and start chrony.service: systemctl unmask chrony.service && systemctl enable --now
     chrony.service Remediation script: services_service_chronyd_enabled.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'chrony' AND status = 'install

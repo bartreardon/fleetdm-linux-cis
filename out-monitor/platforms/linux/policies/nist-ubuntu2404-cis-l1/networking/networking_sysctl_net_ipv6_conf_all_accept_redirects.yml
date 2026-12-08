@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 24.04 L1 - Disable Accepting ICMP Redirects for All IPv6 Interfaces
   description: 'An illicit ICMP redirect message could result in a man-in-the-middle attack. References:
     NIST 800-53: CM-6, CM-6.1, CM-7; CCI: CCI-000366; STIG: RHEL-08-040280, RHEL-09-254015. NIST SCP Linux
-    rule networking_sysctl_net_ipv6_conf_all_accept_redirects (severity: medium; check: sysctl). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 3.3.5 Ensure icmp redirects are not accepted.'
+    rule networking_sysctl_net_ipv6_conf_all_accept_redirects (severity: medium; check: sysctl). CIS Ubuntu
+    Linux 24.04 LTS Benchmark v2.0.0: 3.3.2.3 Ensure net.ipv6.conf.all.accept_redirects is configured.'
   resolution: 'Set net.ipv6.conf.all.accept_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf;
     remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: networking_sysctl_net_ipv6_conf_all_accept_redirects.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

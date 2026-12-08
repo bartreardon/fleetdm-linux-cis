@@ -7,8 +7,8 @@
     revealing portions of the network topology. The ability to send ICMP redirects is only appropriate
     for systems acting as routers. References: NIST 800-53: CM-6, CM-7, SC-5, SC-7; CCI: CCI-000366; STIG:
     RHEL-08-040270, RHEL-09-253070. NIST SCP Linux rule networking_sysctl_net_ipv4_conf_default_send_redirects
-    (severity: medium; check: sysctl). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 3.3.2 Ensure packet
-    redirect sending is disabled.'
+    (severity: medium; check: sysctl). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 3.3.1.5 Ensure net.ipv4.conf.default.send_redirects
+    is configured.'
   resolution: 'Set net.ipv4.conf.default.send_redirects = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf;
     remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: networking_sysctl_net_ipv4_conf_default_send_redirects.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.default.send_redirects'

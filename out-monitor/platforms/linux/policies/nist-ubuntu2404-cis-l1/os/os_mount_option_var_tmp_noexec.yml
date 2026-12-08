@@ -4,7 +4,7 @@
   description: 'Allowing users to execute binaries from world-writable directories such as /var/tmp should
     never be necessary in normal operation and can expose the system to potential compromise. References:
     CCI: CCI-001764; STIG: RHEL-08-040134, RHEL-09-231180. NIST SCP Linux rule os_mount_option_var_tmp_noexec
-    (severity: medium; check: mount_option). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 1.1.2.5.4 Ensure
+    (severity: medium; check: mount_option). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 1.1.2.5.4 Ensure
     noexec option set on /var/tmp partition.'
   resolution: 'Add the noexec option to the /var/tmp entry in /etc/fstab and remount /var/tmp. Remediation
     script: os_mount_option_var_tmp_noexec.sh (not run automatically - review, then run it from the host''s

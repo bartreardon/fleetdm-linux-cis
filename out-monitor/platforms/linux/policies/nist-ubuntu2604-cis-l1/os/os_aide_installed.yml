@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Install AIDE
   description: 'The AIDE package must be installed if it is to be available for integrity checking. References:
     NIST 800-53: CM-6; CCI: CCI-001744, CCI-002696; STIG: RHEL-08-010359, RHEL-09-651010, UBTU-20-010450,
-    UBTU-22-651010. NIST SCP Linux rule os_aide_installed (severity: medium; check: package). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 6.3.1 Ensure AIDE is installed.'
+    UBTU-22-651010. NIST SCP Linux rule os_aide_installed (severity: medium; check: package). CIS Ubuntu
+    Linux 26.04 LTS Benchmark v1.0.0: 6.3.1 Ensure AIDE is installed.'
   resolution: 'Install the aide package: apt-get install -y aide Remediation script: os_aide_installed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 FROM deb_packages WHERE name = 'aide' AND status = 'install ok installed';

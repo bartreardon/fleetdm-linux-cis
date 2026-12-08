@@ -11,6 +11,10 @@ The NIST rules carry remediation scripts (from the SCAP Security Guide) but
 `checks/ubuntu.yml`. Rules that fit neither are listed as skipped in the
 coverage report rather than guessed at.
 
+CIS recommendations that no NIST rule covers (the NIST rules predate the current
+benchmarks) get hand-written checks from `checks/cis_ubuntu.yml`, written from
+each recommendation's audit procedure.
+
 ## What you get
 
 For each profile (`profiles/*.yml`), for example `ubuntu2204-cis-l1`:
@@ -58,26 +62,31 @@ ee/cis/ubuntu-24.04/
 - Policies follow Fleet's conventions: `name: CIS - <recommendation title>`, with
   `(Fleetd Required)` when the query uses a fleetd table; `cis_id`; `platform: linux`;
   `tags: compliance, CIS, CIS_Level1`. Where several NIST rules map to one
-  recommendation (e.g. the four ICMP redirect sysctls under 3.3.5), the policy
-  requires all of them.
-- **CIS numbers.** The NIST rules don't include them. They come from
-  ComplianceAsCode's CIS control files (`cis/`, see [cis/README.md](cis/README.md)):
-  CIS Ubuntu 22.04 v2.0.0 and 24.04 v1.0.0. Each mapping was checked against the NIST rule title.
-- Coverage is partial: NIST's CIS rules cover about 140 of the 234 automated Level 1
-  recommendations for 24.04. Each `README.md` lists what's missing and why.
+  recommendation (e.g. the sshd_config owner, group and mode rules under 5.1.1), the
+  policy requires all of them. Where one NIST rule covers several recommendations
+  (the ufw default-deny check covers incoming 4.1.3 and routed 4.1.5), `cis_id`
+  lists them all.
+- **CIS numbers.** The NIST rules don't include them. They come from the current
+  benchmarks (CIS Ubuntu 22.04 v3.0.0, 24.04 v2.0.0, 26.04 v1.0.0), via
+  `cis/cis_ubuntu<ver>.yml`. See [Sources](#sources) and [cis/README.md](cis/README.md).
+- Level 1 automated recommendations with a policy: 226 of 235 for 22.04, 244 of
+  250 for 24.04, 255 of 260 for 26.04. The rest belong to a profile choice you
+  didn't make (chrony vs timesyncd, journald vs rsyslog), or need a full
+  filesystem walk or root's login PATH, which a recurring osquery policy can't
+  do. Each `README.md` lists them, and the recommendations only partly covered.
 - This is a starting point for a contribution to Fleet, not a drop-in. Fleet's CIS
   policies are written from the CIS PDF, with CIS's descriptions and fail/pass test
   scripts run by `tools/cis/cis-test-runner.py`, which only drives macOS VMs. These
-  use NIST's descriptions and have pass-only scripts.
+  use NIST's descriptions (or our own, for hand-written checks) and have pass-only scripts.
 - Use either this or the GitOps output on a Fleet instance, not both. The checks
   are the same, so you'd get every check twice. `cis-policy-queries.yml` is for
   `fleetctl apply -f`, which doesn't fit a GitOps-managed instance.
 
 ## Ubuntu 26.04
 
-NIST has no 26.04 rules yet, and ComplianceAsCode has no CIS 26.04 mapping.
-`profiles/ubuntu2604-cis-l1.yml` reads the 24.04 rules (`nist_os_version: "2404"`),
-uses the 24.04 CIS numbering, and adjusts for what changed in 26.04:
+NIST has no 26.04 rules yet. `profiles/ubuntu2604-cis-l1.yml` reads the 24.04 rules
+(`nist_os_version: "2404"`), numbers them after the CIS Ubuntu 26.04 benchmark
+v1.0.0, and adjusts for what changed in 26.04:
 
 | Change in 26.04 | What the profile does |
 |---|---|
@@ -91,11 +100,32 @@ Not verified on a 26.04 host. Still to check there:
 - Whether rsyslog is still installed by default. If it isn't, the rsyslog policies will install it.
 - That the coreutils replacements (Rust) run the file permission fixes the same way.
 
+## Sources
+
+| What | Source | In this repo |
+|---|---|---|
+| Rules and remediation scripts | [usnistgov/linux_security](https://github.com/usnistgov/linux_security) (NIST SCP Linux; scripts from the SCAP Security Guide). Last upstream commit June 2025 | Cloned next to this repo, not copied (see Quick start) |
+| CIS recommendation numbers, titles, levels | The CIS Ubuntu benchmark PDFs: 22.04 v3.0.0, 24.04 v2.0.0, 26.04 v1.0.0 | Numbers, titles and levels only, in `cis/cis_ubuntu<ver>.yml`. No CIS text |
+| Links from CIS recommendations to SSG rules | [ComplianceAsCode](https://github.com/ComplianceAsCode/content) control files (CIS 22.04 v2.0.0, 24.04 v1.0.0), plus hand-checked `cis/rule_map.yml` for what changed since | `cis/ComplianceAsCode/` (BSD-3-Clause) |
+| Checks for recommendations no NIST rule covers | Written from the audit procedures in the same CIS PDFs | `checks/cis_ubuntu.yml`: our own SQL, scripts and wording. No CIS text |
+| Output layout and policy conventions | Fleet's macOS/Windows CIS benchmarks, [`fleetdm/fleet` `ee/cis/`](https://github.com/fleetdm/fleet/tree/main/ee/cis) (`CIS-BENCHMARKS.md`) | - |
+
+The NIST rules are older than these benchmarks. They follow the SSG's mapping of
+the earlier CIS versions, so recommendations that are new in the current
+benchmarks often have no NIST rule. Each `out/ee/cis/<os>/README.md` lists those.
+
+**CIS benchmark PDFs are not in this repo,** and must not be committed: CIS's
+terms don't allow hosting them anywhere else. You only need them to rebuild
+`cis/cis_ubuntu<ver>.yml` (for example, for a new benchmark version) or to check
+a policy against the benchmark text. Download them yourself from
+[cisecurity.org](https://www.cisecurity.org/cis-benchmarks) into `CIS_Benchmarks/`,
+which is gitignored. Then follow [cis/README.md](cis/README.md#rebuilding).
+
 ## Quick start
 
 ```bash
 git clone https://github.com/usnistgov/linux_security ../linux_security
-python3 -m pip install pyyaml
+python3 -m pip install pyyaml        # Python 3.12 or later
 python3 nist_to_fleet.py --nist-repo ../linux_security \
   --profile profiles/ubuntu2204-cis-l1.yml --out out/
 ```
@@ -156,12 +186,13 @@ run `sshd -t`, roll back on failure, then reload sshd.
 | Key | What it does |
 |---|---|
 | `tag` | NIST rule tag to select: `cis_lvl1`, `cis_lvl2`, `800-53r4_low`/`moderate`/`high` |
-| `choices` / `alternatives` | CIS lets you pick one firewall (ufw/nftables/iptables) and one time service (timesyncd/chrony); rules for the alternatives you didn't pick are excluded |
+| `choices` / `alternatives` | Pick one firewall (ufw/nftables/iptables), one time service (timesyncd/chrony) and one logging method (rsyslog/journald); rules for the alternatives you didn't pick are excluded. The current CIS benchmarks cover ufw only, so the nftables and iptables rules have no CIS number |
 | `params` | Values for variables the upstream fixes leave empty (`var_x=''`); checks use the same values. Without one, that rule's fix isn't emitted, because running it would write an empty value |
 | `check_only`, `check_only_methods` | Keep these fixes out of `run_script` |
 | `exclude` | Drop rules entirely |
 | `automatic_remediation` | `false` makes everything check-only |
 | `overrides` | Hand-written checks for this profile only; same format as `checks/ubuntu.yml`, and they win |
+| `cis_overrides` | Entries that replace or add to `checks/cis_ubuntu.yml` for this profile (same format) |
 | `nist_os_version` | Read the NIST rules for another release (26.04 reads 24.04's) |
 | `sysctl_persist_file` | Persist sysctl fixes in this `sysctl.d` file instead of `/etc/sysctl.conf` |
 | `cis.controls`, `cis.fleet_dir` | CIS numbering source, and the `out/ee/cis/<fleet_dir>/` output |
@@ -183,6 +214,7 @@ RHEL needs an `rpm_packages` variant of the package/gate logic, which isn't writ
 | file | `chown`/`chgrp`/`chmod u-…` | `file` uid/gid/mode bits |
 | keyvalue, lineinfile | sets `KEY = VALUE` in a config file | `file_lines` value, numeric comparisons where the setting is a limit |
 | override | `checks/ubuntu.yml` | hand-written |
+| cis | no NIST rule: `checks/cis_ubuntu.yml` | hand-written from the CIS audit; kinds for kernel modules, sysctls, mount options, file access, unused services, sshd settings and GNOME (dconf) settings generate the query and script, or the entry gives SQL |
 
 When a fix only applies if a package is installed (e.g. postfix settings),
 the check passes on hosts without that package, matching the upstream SSG check.
@@ -193,8 +225,8 @@ the override or exclude the rule if you follow CIS literally.
 
 ## Testing
 
-`tests/run_container_test.sh <profile-id> [machine]` runs a profile end to end on a
-**disposable** Apple `container` machine with osquery installed:
+`tests/run_test.sh <profile-id> [machine]` runs a profile end to end on a
+**disposable** Ubuntu machine with osquery installed:
 
 1. Evaluate every policy.
 2. Run every script.
@@ -203,34 +235,72 @@ the override or exclude the rule if you follow CIS literally.
 It writes `tests/results/<profile>/TEST-RESULTS.md`.
 Plain osquery lacks fleetd's tables, so the runner creates temp tables with the
 same names from the host's real data (`sshd -G`, file contents) and runs the
-policy SQL unchanged. The script refuses to run on a machine that mounts your
-home directory, because some fixes chmod/chown across every mounted filesystem.
+policy SQL unchanged.
+
+`TEST_BACKEND` picks how the machine is reached (`tests/backend.sh`):
+
+| Backend | Where | Notes |
+|---|---|---|
+| `container` (default) | macOS | Apple `container` machine; the image needs systemd as PID 1 |
+| `tart` | macOS | Tart VM via `tart exec`; the image needs the Tart guest agent and passwordless sudo |
+| `docker` | macOS, Linux | Container booting systemd. Unprivileged, so sysctl and kernel-module fixes fail; use a VM for full coverage |
+| `local` | Linux | The machine you run it on, e.g. a throwaway VM. Needs `TEST_LOCAL_CONFIRM=change-this-host` |
+
+Some fixes chmod/chown across every mounted filesystem and lock accounts, so the
+scripts refuse a machine that can see your home directory (a container machine
+with a home mount, a Tart VM with shared directories, a Docker bind mount over or
+inside `$HOME`).
 
 ```bash
-tests/setup_container_machine.sh local/ubuntu-machine:latest nist-test
-NIST_REPO=../linux_security tests/run_container_test.sh ubuntu2404-cis-l1 nist-test
+# Apple container (macOS)
+tests/setup_test_machine.sh local/ubuntu-machine:latest nist-test
+NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1 nist-test
+
+# Tart (macOS)
+TEST_BACKEND=tart tests/setup_test_machine.sh ghcr.io/cirruslabs/ubuntu:latest nist-test
+TEST_BACKEND=tart NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1 nist-test
+
+# Docker (macOS or Linux): an Ubuntu image that boots /sbin/init
+TEST_BACKEND=docker tests/setup_test_machine.sh <systemd-ubuntu-image> nist-test
+TEST_BACKEND=docker NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1 nist-test
+
+# On a throwaway Linux VM itself
+export TEST_BACKEND=local TEST_LOCAL_CONFIRM=change-this-host
+tests/setup_test_machine.sh -
+NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1
 ```
 
-Last run (Ubuntu 24.04, CIS L1, 212 policies; see
+Only the `container` backend has been run so far; the others are written but untested.
+
+Last run (Ubuntu 24.04, CIS L1, 307 policies, 95 of them hand-written CIS checks; see
 [tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md)):
 
 | | Policies |
 |---|---|
-| Passing before remediation | 128 |
-| Passing after running every script | 205 |
-| Fixed by their script | 78 |
+| Passing before remediation | 186 |
+| Passing after running every script | 289 |
+| Fixed by their script | 98 |
 | Query errors | 0 |
-| Script syntax errors (`bash -n`, all 392 scripts, both profiles) | 0 |
+| Script syntax errors (`bash -n`, all 2172 generated scripts, every profile and mode) | 0 |
 
-The 7 still failing afterwards:
-- **Need a human (no script):** GRUB password, separate `/tmp`, SSH user allow-list.
+The 18 still failing afterwards:
+- **Check-only by design (no script, or a human decides):** GRUB password, separate `/tmp`,
+  SSH user allow-list, PAM faillock in the stack, timesyncd server, Ubuntu name in
+  the login banner, world-readable files in `/var/log`. These are real findings on
+  the stock image.
 - **ufw enabled:** the NIST script enables the unit, but ufw itself must be switched on with `ufw enable` after allow rules exist.
 - **Empty-password PAM fix:** NIST's fix hit a pam-auth-update profile conflict on this image.
-- **timesyncd, AppArmor:** the test machine is a container (timesyncd refuses to start; no AppArmor in the kernel). On real hosts these work.
+- **The test machine, not the checks:** it's a container, so timesyncd refuses to
+  start (two policies) and the kernel has no AppArmor or Yama (two sysctls whose
+  config was written correctly). In this run apt also couldn't reach the archive
+  over IPv6, so four package installs and the rsyslog service that depends on
+  one failed; the previous run fixed all five.
 
-The 22.04 and 26.04 profiles were generated and checked statically (GitOps
-validator, path cross-check, `bash -n` on every script), but not run end to end;
-the local test image is 24.04.
+The 22.04- and 26.04-only hand-written checks (14 of them) were run the same way on
+the 24.04 machine: 7 failed before, all 14 passed after their scripts. The full
+22.04 and 26.04 profiles were checked statically (YAML parse, run_script path
+cross-check, `bash -n` on every script), not end to end; the local test image is
+24.04.
 
 ## Caveats
 

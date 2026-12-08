@@ -1,0 +1,147 @@
+# Hand-checked links from CIS recommendations to SCAP Security Guide (SSG) rule
+# ids, for recommendations that build_controls.py can't carry over by title from
+# the ComplianceAsCode control files (new, split, merged or retitled in the newer
+# benchmarks). Keyed by the recommendation title as the PDF prints it, without
+# "(Automated)"/"(Manual)", so one entry serves every Ubuntu release that uses
+# that title. An empty list means no SSG rule implements it (yet).
+#
+# A rule may sit under several recommendations (e.g. the ufw default-deny check
+# covers both incoming and routed); the policy then carries every CIS number.
+# `var=value` entries are ComplianceAsCode variable selections, kept for reference.
+
+# ---- 1.1 filesystems
+Ensure overlay kernel module is not available: [kernel_module_overlayfs_disabled]
+Ensure firewire-core kernel module is not available: []
+Ensure /tmp is tmpfs or a separate partition: [partition_for_tmp]
+Ensure /dev/shm is tmpfs or a separate partition: [partition_for_dev_shm]
+
+# ---- 1.2 package management (new in 24.04 v2 / 26.04 v1)
+Ensure the source.list and .source files use the Signed-By option: []
+Ensure weak dependencies are configured: []
+Ensure access to gpg key files are configured: []
+Ensure access to /etc/apt/trusted.gpg.d directory is configured: []
+Ensure access to /etc/apt/auth.conf.d directory is configured: []
+Ensure access to files in the /etc/apt/auth.conf.d/ directory is configured: []
+Ensure access to /usr/share/keyrings directory is configured: []
+Ensure access to /etc/apt/sources.list.d directory is configured: []
+Ensure access to files in /etc/apt/sources.list.d are configured: []
+
+# ---- 1.3 AppArmor
+Ensure apparmor packages are installed: [package_apparmor_installed, package_apparmor-utils_installed]
+Ensure the apparmor packages are installed: [package_apparmor_installed, package_apparmor-utils_installed]
+Ensure AppArmor is enabled: [grub2_enable_apparmor]
+Ensure all AppArmor Profiles are not disabled: [var_apparmor_mode=keep_existing_mode, all_apparmor_profiles_in_enforce_complain_mode]
+Ensure apparmor_restrict_unprivileged_unconfined is enabled: []
+
+# ---- 1.5 process hardening
+Ensure fs.protected_hardlinks is configured: []
+Ensure fs.protected_symlinks is configured: []
+Ensure kernel.dmesg_restrict is configured: []
+Ensure kernel.kptr_restrict is configured: []
+Ensure randomize_va_space is configured: [sysctl_kernel_randomize_va_space]
+Ensure ptrace_scope is configured: [sysctl_kernel_yama_ptrace_scope_value=1, sysctl_kernel_yama_ptrace_scope]
+Ensure suid_dumpable is configured: [sysctl_fs_suid_dumpable]
+Ensure core file size is configured: [disable_users_coredumps]
+Ensure Automatic Error Reporting is configured: [service_apport_disabled]
+Ensure systemd-coredump ProcessSizeMax is configured: []
+Ensure systemd-coredump Storage is configured: []
+
+# ---- 1.6 banners
+Ensure /etc/motd is configured: [cis_banner_text=cis, banner_etc_motd_cis]
+Ensure /etc/issue is configured: [cis_banner_text=cis, banner_etc_issue_cis]
+Ensure /etc/issue.net is configured: [cis_banner_text=cis, banner_etc_issue_net_cis]
+Ensure pam_motd is configured: []
+Ensure sshd warning Banner is configured: [sshd_enable_warning_banner_net]
+Ensure access to pam_motd file is configured: []
+Ensure access to sshd warning banner is configured: []
+
+# ---- 1.7 GNOME Display Manager (v1 split "enabled" / "not overridden" pairs are one rec now)
+Ensure GDM disable-user-list is configured: [dconf_gnome_disable_user_list]
+Ensure GDM screen lock is configured: [inactivity_timeout_value=15_minutes, var_screensaver_lock_delay=5_seconds, dconf_gnome_screensaver_idle_delay, dconf_gnome_screensaver_lock_enabled, dconf_gnome_screensaver_lock_delay]
+Ensure GDM automount is configured: [dconf_gnome_disable_automount, dconf_gnome_disable_automount_open]
+Ensure GDM autorun-never is configured: [dconf_gnome_disable_autorun]
+Ensure Xwayland is configured: []
+
+# ---- 2 services
+Ensure mail transfer agents are configured for local-only mode: [has_nonlocal_mta, var_postfix_inet_interfaces=loopback-only, postfix_network_listening_disabled]
+Ensure telnet server services are not in use: [package_telnetd_removed]
+Ensure chrony is configured: [var_multiple_time_servers=ubuntu, var_multiple_time_pools=ubuntu, chronyd_configure_pool_and_server]
+Ensure access to /etc/cron.yearly is configured: []
+Ensure access to crontab is configured: [file_cron_allow_exists, file_cron_deny_not_exist, file_groupowner_cron_allow, file_owner_cron_allow, file_permissions_cron_allow]
+Ensure access to at is configured: [file_at_allow_exists, file_groupowner_at_allow, file_owner_at_allow, file_permissions_at_allow, file_groupowner_at_deny, file_owner_at_deny, file_permissions_at_deny]
+
+# ---- 3 network
+Ensure wireless interfaces are not available: [wireless_disable_interfaces]
+Ensure atm kernel module is not available: []
+Ensure can kernel module is not available: []
+Ensure net.ipv4.conf.all.forwarding is configured: []
+Ensure net.ipv4.conf.default.forwarding is configured: []
+Ensure net.ipv6.conf.default.forwarding is configured: []
+
+# ---- 4 firewall (ufw only from 24.04 v2 / 22.04 v3)
+Ensure ufw service is configured: [check_ufw_active, service_ufw_enabled]
+Ensure ufw incoming default is configured: [set_ufw_default_rule]
+Ensure ufw outgoing default is configured: []
+Ensure ufw routed default is configured: [set_ufw_default_rule]
+
+# ---- 5 access control
+Ensure sshd post-quantum cryptography key exchange algorithms are configured: []
+Ensure sshd ListenAddress is configured: []
+Ensure users must provide password for escalation: [sudo_require_authentication]
+Ensure sudo timestamp_timeout is configured: [var_sudo_timestamp_timeout=15_minutes, sudo_require_reauthentication]
+Ensure latest version of libpam-modules is installed: [package_pam_modules_installed]
+Ensure latest version of libpam-pwquality is installed: [package_pam_pwquality_installed]
+Ensure latest version of cracklib-runtime is installed: []
+Ensure password length is configured: [var_password_pam_minlen=14, accounts_password_pam_minlen]
+
+# ---- 6 logging and auditing
+Ensure journald service is active: [service_systemd-journald_enabled]
+Ensure rsyslog-gnutls is installed: []
+Ensure rsyslog forwarding uses gtls: []
+Ensure rsyslog CA certificates are configured: []
+Ensure audit_backlog_limit is configured: [grub2_audit_backlog_limit_argument, var_audit_backlog_limit=8192]
+# v1 had one "network environment" rec; SSG's rule covers all of these files
+Ensure events that modify sethostname and setdomainname are collected: [audit_rules_networkconfig_modification]
+Ensure events that modify /etc/issue and /etc/issue.net are collected: [audit_rules_networkconfig_modification]
+Ensure events that modify /etc/hosts and /etc/hostname are collected: [audit_rules_networkconfig_modification]
+Ensure events that modify /etc/network and /etc/networks are collected: [audit_rules_networkconfig_modification]
+Ensure events that modify /etc/netplan are collected: [audit_rules_networkconfig_modification]
+# v1 had one "user/group information" rec
+Ensure events that modify /etc/group information are collected: [audit_rules_usergroup_modification_group]
+Ensure events that modify /etc/passwd information are collected: [audit_rules_usergroup_modification_passwd]
+Ensure events that modify /etc/shadow and /etc/gshadow are collected: [audit_rules_usergroup_modification_shadow, audit_rules_usergroup_modification_gshadow]
+Ensure events that modify /etc/security/opasswd are collected: [audit_rules_usergroup_modification_opasswd]
+Ensure events that modify /etc/nsswitch.conf file are collected: [audit_rules_usergroup_modification_nsswitch_conf]
+Ensure events that modify /etc/pam.conf and /etc/pam.d/ information are collected: [audit_rules_usergroup_modification_pam_conf, audit_rules_usergroup_modification_pamd]
+
+# ---- new in 26.04 v1
+Ensure repositories are set to https in /etc/apt/sources.list: []
+Ensure repositories are set to https in /etc/apt/sources.list.d directory: []
+Ensure AllowInsecureRepositories is configured: []
+Ensure AllowWeakRepositories is configured: []
+Ensure AllowDowngradeToInsecureRepositories is configured: []
+Ensure Acquire::Check-Date is configured: []
+Ensure kernel.apparmor_restrict_unprivileged_unconfined is enabled: []
+Ensure update-notifier-motd.service is not in use: []
+Ensure update-notifier-motd.timer is not in use: []
+Ensure unneeded network protocol kernel modules are not available: []
+Ensure net.ipv4.conf.all.route_localnet is configured: []
+Ensure access to /etc/ssh/sshd_config.d/ directory is configured: []
+Ensure local interactive user dot directories access is configured: []
+Ensure modification of the /etc/sudoers file is collected: [audit_rules_sysadmin_actions]
+Ensure events that modify /etc/NetworkManager directory are collected: []
+Ensure discretionary access control permission modification events chmod,fchmod,fchmodat,fchmodat2 are collected: [audit_rules_dac_modification_chmod, audit_rules_dac_modification_fchmod, audit_rules_dac_modification_fchmodat]
+Ensure discretionary access control permission modification events chown,fchown,lchown,fchownat are collected: [audit_rules_dac_modification_chown, audit_rules_dac_modification_fchown, audit_rules_dac_modification_fchownat, audit_rules_dac_modification_lchown]
+Ensure discretionary access control permission modification events setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr collected: [audit_rules_dac_modification_setxattr, audit_rules_dac_modification_fsetxattr, audit_rules_dac_modification_lsetxattr, audit_rules_dac_modification_removexattr, audit_rules_dac_modification_fremovexattr, audit_rules_dac_modification_lremovexattr]
+Ensure unlink file deletion events by users are collected: [audit_rules_file_deletion_events_unlink, audit_rules_file_deletion_events_unlinkat]
+Ensure rename file deletion events by users are collected: [audit_rules_file_deletion_events_rename, audit_rules_file_deletion_events_renameat]
+Ensure kernel "init_module" and "finit_module" loading unloading and modification is collected: [audit_rules_kernel_module_loading_init, audit_rules_kernel_module_loading_finit]
+Ensure kernel "delete_module" loading unloading and modification is collected: [audit_rules_kernel_module_loading_delete]
+Ensure the audit configuration is loaded regardless of errors: []
+
+# Levels for recommendations listed in a PDF's Summary Table that have no page of
+# their own (so no "Profile Applicability"). Taken from the same recommendation
+# in the other Ubuntu benchmarks.
+_levels:
+  # 24.04 v2.0.0: listed as added in the change history, page missing
+  Ensure core file size is configured: [l1_server, l1_workstation]

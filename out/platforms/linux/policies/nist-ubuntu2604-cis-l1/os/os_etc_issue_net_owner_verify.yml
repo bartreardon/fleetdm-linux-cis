@@ -5,8 +5,8 @@
     operating system ensures privacy and security notification verbiage used is consistent with applicable
     federal laws, Executive Orders, directives, policies, regulations, standards, and guidance. Proper
     ownership will ensure that only root user can modify the banner. NIST SCP Linux rule os_etc_issue_net_owner_verify
-    (severity: medium; check: file). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 1.6.6 Ensure access to
-    /etc/issue.net is configured.'
+    (severity: medium; check: file). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 1.6.8 Ensure access
+    to /etc/issue.net is configured.'
   resolution: 'Run: chown 0 /etc/issue.net Remediation script: os_etc_issue_net_owner_verify.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/issue.net' AND NOT (uid = 0));
   platform: linux

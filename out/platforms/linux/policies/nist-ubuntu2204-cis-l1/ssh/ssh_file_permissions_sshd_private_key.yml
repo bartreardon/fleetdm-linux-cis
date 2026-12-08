@@ -4,8 +4,7 @@
   description: 'If an unauthorized user obtains the private SSH host key file, the host could be impersonated.
     References: NIST 800-53: AC-6, AC-17, CM-6; CCI: CCI-000366; STIG: RHEL-08-010490, RHEL-09-255120.
     NIST SCP Linux rule ssh_file_permissions_sshd_private_key (severity: medium; check: override). CIS
-    Benchmark for Ubuntu 22.04 LTS v2.0.0: 5.1.2 Ensure permissions on SSH private host key files are
-    configured.'
+    Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 5.1.2 Ensure access to SSH private host key files is configured.'
   resolution: 'Set SSH host private keys owned by root:root to mode 0600: chmod 0600 /etc/ssh/*_key Remediation
     script: ssh_file_permissions_sshd_private_key.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path LIKE '/etc/ssh/%_key' AND type = 'regular'

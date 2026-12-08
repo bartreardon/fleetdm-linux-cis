@@ -1,8 +1,8 @@
 # Profile: which NIST rules to turn into Fleet policies, and with what values.
 #
-# EXTRAPOLATED: NIST has no Ubuntu 26.04 rules yet (and ComplianceAsCode no CIS
-# 26.04 mapping), so this profile reads the 24.04 rules and adjusts for what
-# changed in 26.04:
+# FROM 24.04 RULES: NIST has no Ubuntu 26.04 rules yet, so this profile reads
+# the 24.04 rules (CIS numbering is the real 26.04 benchmark, v1.0.0) and
+# adjusts for what changed in 26.04:
 #   - chrony replaces systemd-timesyncd as the default time service
 #   - OpenSSH 10 offers post-quantum key exchange (mlkem768x25519-sha256); kept
 #     in the strong KEX list so a remediation doesn't remove it
@@ -27,7 +27,7 @@ automatic_remediation: true
 # CIS numbering (cis/README.md) and the extra output in the layout of Fleet's
 # own CIS benchmarks: out/ee/cis/<fleet_dir>/
 cis:
-  controls: cis/cis_ubuntu2404.yml   # no 26.04 mapping yet: 24.04 numbering
+  controls: cis/cis_ubuntu2604.yml
   fleet_dir: ubuntu-26.04
 
 # systemd-sysctl no longer reads /etc/sysctl.conf (since Ubuntu 24.10)
@@ -39,11 +39,15 @@ label:
   description: Hosts running Ubuntu 26.04 (scopes the NIST Ubuntu 26.04 policies)
   query: SELECT 1 FROM os_version WHERE name = 'Ubuntu' AND major = 26 AND minor = 4;
 
-# CIS lets you pick one firewall and one time-sync service. Rules that belong
-# to the alternatives you didn't pick are excluded.
+# Pick one firewall, one time-sync service and one logging method. Rules that
+# belong to the alternatives you didn't pick are excluded. CIS still lets you
+# choose the time service and (22.04) between rsyslog and journald, but its
+# current Ubuntu benchmarks cover ufw only: the nftables and iptables rules are
+# NIST's and have no CIS number.
 choices:
   firewall: ufw          # ufw | nftables | iptables
   time_sync: chrony      # timesyncd | chrony (chrony is the 26.04 default)
+  logging: rsyslog       # rsyslog | journald
 
 alternatives:
   firewall:
@@ -78,6 +82,13 @@ alternatives:
       - services_package_chrony_installed
       - services_service_chronyd_enabled
       - services_chronyd_run_as_chrony_user
+  logging:
+    rsyslog:
+      - services_package_rsyslog_installed
+      - services_service_rsyslog_enabled
+      - services_rsyslog_filecreatemode
+      - os_journald_forward_to_syslog
+    journald: []
 
 # Values for variables the upstream fixes leave empty (var_x=''). Checks use
 # the same values. Numbers follow the CIS Ubuntu 24.04 benchmark.

@@ -4,7 +4,7 @@
   description: 'If a local interactive user does not own their home directory, unauthorized users could
     access or modify the user''s files, and the users may not be able to access their own files. References:
     CCI: CCI-000366. NIST SCP Linux rule os_accounts_homedirs_user_ownership (severity: medium; check:
-    override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 7.2.9 Ensure local interactive user home directories
+    override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 7.2.9 Ensure local interactive user home directories
     are configured.'
   resolution: 'Make each interactive user own their home directory (chown <user> <home>). Remediation
     script: os_accounts_homedirs_user_ownership.sh (not run automatically - review, then run it from the

@@ -3,7 +3,7 @@
 - name: NIST Ubuntu 26.04 L1 - Ensure that chronyd is running under chrony user account
   description: 'If chrony is in use on the system proper configuration is vital to ensuring time synchronization
     is working properly. NIST SCP Linux rule services_chronyd_run_as_chrony_user (severity: medium; check:
-    keyvalue). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.3.3.2 Ensure chrony is running as user _chrony.'
+    keyvalue). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.3.3.2 Ensure chrony is running as user _chrony.'
   resolution: 'Set ''user _chrony'' in /etc/chrony/chrony.conf. Remediation script: services_chronyd_run_as_chrony_user.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'chrony' AND status = 'install

@@ -5,7 +5,8 @@
     itself runs with greater privileges than the user who initiated execution of the program. Disabling
     the ability for any setuid program to write a core file decreases the risk of unauthorized access
     of such data. References: NIST 800-53: SI-11. NIST SCP Linux rule os_sysctl_fs_suid_dumpable (severity:
-    medium; check: sysctl). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 1.5.3 Ensure core dumps are restricted.'
+    medium; check: sysctl). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 1.5.4 Ensure fs.suid_dumpable
+    is configured.'
   resolution: 'Set fs.suid_dumpable = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf; remove
     conflicting values from /etc/sysctl.d/*.conf. Remediation script: os_sysctl_fs_suid_dumpable.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'fs.suid_dumpable' AND current_value

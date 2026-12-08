@@ -5,8 +5,8 @@
     the immediate physical vicinity of the information system but does not want to logout because of the
     temporary nature of the absense. References: NIST 800-53: CM-6; CCI: CCI-000056, CCI-000057; STIG:
     RHEL-08-020030, RHEL-09-271055, RHEL-09-271060, UBTU-20-010004, UBTU-22-271020. NIST SCP Linux rule
-    os_gnome_screenlock_enabled (severity: medium; check: override). CIS Benchmark for Ubuntu 22.04 LTS
-    v2.0.0: 1.7.4 Ensure GDM screen locks when the user is idle; 1.7.5 Ensure GDM screen locks cannot
+    os_gnome_screenlock_enabled (severity: medium; check: override). CIS Ubuntu Linux 22.04 LTS Benchmark
+    v3.0.0: 1.7.4 Ensure GDM screen locks when the user is idle; 1.7.5 Ensure GDM screen locks cannot
     be overridden.'
   resolution: 'Set lock-enabled=true under [org/gnome/desktop/screensaver] in /etc/dconf/db/local.d/ and
     run dconf update. Remediation script: os_gnome_screenlock_enabled.sh (not run automatically - review,

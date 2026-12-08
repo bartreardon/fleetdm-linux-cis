@@ -4,8 +4,8 @@
   description: 'The /tmp partition is used as temporary storage by many programs. Placing /tmp in its
     own partition enables the setting of more restrictive mount options, which can help protect programs
     which use it. References: NIST 800-53: CM-6, SC-5; CCI: CCI-000366; STIG: RHEL-08-010543, RHEL-09-231015.
-    NIST SCP Linux rule os_partition_tmp_ensure (severity: low; check: override). CIS Benchmark for Ubuntu
-    22.04 LTS v2.0.0: 1.1.2.1.1 Ensure /tmp is a separate partition.'
+    NIST SCP Linux rule os_partition_tmp_ensure (severity: low; check: override). CIS Ubuntu Linux 22.04
+    LTS Benchmark v3.0.0: 1.1.2.1.1 Ensure /tmp is tmpfs or a separate partition.'
   resolution: Mount /tmp as a separate filesystem (for example enable tmp.mount, or add a tmpfs entry
     to /etc/fstab).
   query: SELECT 1 FROM mounts WHERE path = '/tmp';

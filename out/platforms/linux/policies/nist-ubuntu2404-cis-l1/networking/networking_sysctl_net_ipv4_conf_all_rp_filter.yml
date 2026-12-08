@@ -6,7 +6,7 @@
     which are routers for complicated networks, but is helpful for end hosts and routers serving small
     networks. References: NIST 800-53: CM-6, CM-7, SC-7; CCI: CCI-000366; STIG: RHEL-08-040285, RHEL-09-253035.
     NIST SCP Linux rule networking_sysctl_net_ipv4_conf_all_rp_filter (severity: medium; check: sysctl).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 3.3.7 Ensure reverse path filtering is enabled.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 3.3.1.12 Ensure net.ipv4.conf.all.rp_filter is configured.'
   resolution: 'Set net.ipv4.conf.all.rp_filter = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.conf;
     remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: networking_sysctl_net_ipv4_conf_all_rp_filter.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM system_controls WHERE name = 'net.ipv4.conf.all.rp_filter'

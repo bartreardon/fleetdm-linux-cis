@@ -8,7 +8,7 @@
     Requiring shorter password lifetimes increases the risk of users writing down the password in a convenient
     location subject to physical compromise. References: NIST 800-53: CM-6, IA-5; CCI: CCI-004066; STIG:
     RHEL-08-020200, RHEL-09-411010, UBTU-20-010008, UBTU-22-411030. NIST SCP Linux rule os_accounts_maximum_age_login_defs
-    (severity: medium; check: keyvalue). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 5.4.1.1 Ensure password
+    (severity: medium; check: keyvalue). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 5.4.1.1 Ensure password
     expiration is configured.'
   resolution: 'Set ''PASS_MAX_DAYS 365'' in /etc/login.defs. Remediation script: os_accounts_maximum_age_login_defs.sh'
   query: SELECT 1 WHERE EXISTS (SELECT 1 FROM (SELECT regex_match(line, '^\s*PASS_MAX_DAYS\s+(\S+)', 1)

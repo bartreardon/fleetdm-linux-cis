@@ -4,7 +4,7 @@
   description: 'If the system does not need to print jobs or accept print jobs from other systems, it
     is recommended that CUPS be removed to reduce the potential attack surface. References: NIST 800-53:
     CM-6, CM-7. NIST SCP Linux rule services_package_cups_removed (severity: unknown; check: package).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.1.11 Ensure print server services are not in use.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 2.1.14 Ensure print server services are not in use.'
   resolution: 'Remove the cups package: apt-get remove -y cups Remediation script: services_package_cups_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'cups' AND status = 'install

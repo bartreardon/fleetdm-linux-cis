@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 22.04 L1 - Uninstall nfs-kernel-server Package
   description: 'If the system does not export NFS shares or act as an NFS client, it is recommended that
     these services be removed to reduce the remote attack surface. NIST SCP Linux rule services_package_nfs_kernel_server_removed
-    (severity: low; check: package). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 2.1.9 Ensure network file
-    system services are not in use.'
+    (severity: low; check: package). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 2.1.9 Ensure network
+    file system services are not in use.'
   resolution: 'Remove the nfs-kernel-server package: apt-get remove -y nfs-kernel-server Remediation script:
     services_package_nfs_kernel_server_removed.sh (not run automatically - review, then run it from the
     host''s Scripts tab).'

@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Verify ufw Enabled
   description: 'The ufw service must be enabled and running in order for ufw to protect the system References:
     CCI: CCI-002314; STIG: UBTU-20-010434, UBTU-22-251020. NIST SCP Linux rule networking_service_ufw_enabled
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 4.2.3 Ensure ufw service
-    is enabled.'
+    (severity: medium; check: override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 4.1.2 Ensure ufw
+    service is configured.'
   resolution: 'Allow the inbound traffic you need first (for example ufw allow OpenSSH), then run ufw
     --force enable. The NIST script only enables the systemd unit; ufw itself also has to be switched
     on. Remediation script: networking_service_ufw_enabled.sh (not run automatically - review, then run

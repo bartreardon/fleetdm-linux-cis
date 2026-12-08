@@ -4,7 +4,7 @@
   description: 'If the owner of the cron.allow file is not set to root, the possibility exists for an
     unauthorized user to view or edit sensitive information. References: NIST 800-53: AC-6, CM-6; CCI:
     CCI-000366. NIST SCP Linux rule os_file_groupowner_cron_allow (severity: medium; check: file). CIS
-    Benchmark for Ubuntu 22.04 LTS v2.0.0: 2.4.1.8 Ensure crontab is restricted to authorized users.'
+    Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 2.4.1.9 Ensure access to crontab is configured.'
   resolution: 'Run: chgrp crontab /etc/cron.allow Remediation script: os_file_groupowner_cron_allow.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/cron.allow' AND NOT (gid = (SELECT
     gid FROM groups WHERE groupname = 'crontab')));

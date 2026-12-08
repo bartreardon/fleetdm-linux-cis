@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Ensure rsyslog is Installed
   description: 'The rsyslog package provides the rsyslog daemon, which provides system logging services.
     References: NIST 800-53: CM-6; CCI: CCI-000154, CCI-000366, CCI-001851; STIG: RHEL-08-030670, RHEL-09-652010.
-    NIST SCP Linux rule services_package_rsyslog_installed (severity: medium; check: package). CIS Benchmark
-    for Ubuntu 24.04 LTS v1.0.0: 6.1.3.1 Ensure rsyslog is installed.'
+    NIST SCP Linux rule services_package_rsyslog_installed (severity: medium; check: package). CIS Ubuntu
+    Linux 26.04 LTS Benchmark v1.0.0: 6.1.2.1 Ensure rsyslog is installed.'
   resolution: 'Install the rsyslog package: apt-get install -y rsyslog Remediation script: services_package_rsyslog_installed.sh'
   query: SELECT 1 FROM deb_packages WHERE name = 'rsyslog' AND status = 'install ok installed';
   platform: linux

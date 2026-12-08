@@ -4,8 +4,7 @@
   description: 'Security configuration requirements vary from site to site. Some sites may mandate a policy
     that is stricter than the default policy, which is perfectly acceptable. This recommendation is intended
     to ensure that any policies that exist on the system are activated. NIST SCP Linux rule os_all_apparmor_profiles_in_enforce_complain_mode
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 1.3.1.3 Ensure all
-    AppArmor Profiles are in enforce or complain mode.'
+    (severity: medium; check: override).'
   resolution: 'Load all AppArmor profiles in enforce or complain mode (aa-enforce / aa-complain /etc/apparmor.d/*).
     Remediation script: os_all_apparmor_profiles_in_enforce_complain_mode.sh (not run automatically -
     review, then run it from the host''s Scripts tab).'

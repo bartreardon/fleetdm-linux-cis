@@ -5,7 +5,7 @@
     an application. The memory image could contain sensitive data and is generally useful only for developers
     trying to debug problems. References: NIST 800-53: CM-6, SC-7; CCI: CCI-000366; STIG: RHEL-08-010673,
     RHEL-09-213095. NIST SCP Linux rule os_disable_users_coredumps (severity: medium; check: override).
-    CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 1.5.3 Ensure core dumps are restricted.'
+    CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 1.5.4 Ensure core file size is configured.'
   resolution: 'Add ''* hard core 0'' to /etc/security/limits.conf and remove other ''* hard core'' lines
     from /etc/security/limits.d/. Remediation script: os_disable_users_coredumps.sh (not run automatically
     - review, then run it from the host''s Scripts tab).'

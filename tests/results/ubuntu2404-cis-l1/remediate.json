@@ -11,28 +11,358 @@
  },
  {
   "id": "os_package_apparmor_installed",
-  "exit": 0,
-  "out": "pack .../libapparmor1_4.0.1really4.0.1-0ubuntu0.24.04.9_arm64.deb ...\nUnpacking libapparmor1:arm64 (4.0.1really4.0.1-0ubuntu0.24.04.9) over (4.0.1really4.0.1-0ubuntu0.24.04.7) ...\nSelecting previously unselected package apparmor.\nPreparing to unpack .../apparmor_4.0.1really4.0.1-0ubuntu0.24.04.9_arm64.deb ...\nUnpacking apparmor (4.0.1really4.0.1-0ubuntu0.24.04.9) ...\nSetting up libapparmor1:arm64 (4.0.1really4.0.1-0ubuntu0.24.04.9) ...\nSetting up apparmor (4.0.1really4.0.1-0ubuntu0.24.04.9) ...\nCreated symlink /etc/systemd/system/sysinit.target.wants/apparmor.service \u2192 /usr/lib/systemd/system/apparmor.service.\n\nProcessing triggers for man-db (2.12.0-4build2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.7) ...\ndebconf: delaying package configuration, since apt-utils is not installed\n"
+  "exit": 100,
+  "out": "m64.deb  Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
  },
  {
   "id": "os_sudo_installed",
-  "exit": 0,
-  "out": "se ... 35%\n(Reading database ... 40%\n(Reading database ... 45%\n(Reading database ... 50%\n(Reading database ... 55%\n(Reading database ... 60%\n(Reading database ... 65%\n(Reading database ... 70%\n(Reading database ... 75%\n(Reading database ... 80%\n(Reading database ... 85%\n(Reading database ... 90%\n(Reading database ... 95%\n(Reading database ... 100%\n(Reading database ... 14460 files and directories currently installed.)\nPreparing to unpack .../sudo_1.9.15p5-3ubuntu5.24.04.4_arm64.deb ...\nUnpacking sudo (1.9.15p5-3ubuntu5.24.04.4) over (1.9.15p5-3ubuntu5.24.04.2) ...\nSetting up sudo (1.9.15p5-3ubuntu5.24.04.4) ...\nProcessing triggers for man-db (2.12.0-4build2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.7) ...\ndebconf: delaying package configuration, since apt-utils is not installed\n"
+  "exit": 100,
+  "out": "hable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable) Could not connect to ports.ubuntu.com:80 (91.189.92.21), connection timed out Could not connect to ports.ubuntu.com:80 (91.189.91.102), connection timed out Could not connect to ports.ubuntu.com:80 (91.189.91.103), connection timed out Could not connect to ports.ubuntu.com:80 (91.189.91.104), connection timed out Could not connect to ports.ubuntu.com:80 (91.189.92.19), connection timed out Could not connect to ports.ubuntu.com:80 (91.189.92.20), connection timed out\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
  },
  {
   "id": "pwpolicy_pwquality_installed",
-  "exit": 0,
-  "out": "pam-pwquality:arm64 (1.4.5-3build1) ...\nSelecting previously unselected package wamerican.\nPreparing to unpack .../8-wamerican_2020.12.07-2_all.deb ...\nUnpacking wamerican (2020.12.07-2) ...\nSetting up libpwquality-common (1.4.5-3build1) ...\nSetting up libmagic-mgc (1:5.45-3build1) ...\nSetting up libmagic1t64:arm64 (1:5.45-3build1) ...\nSetting up file (1:5.45-3build1) ...\nSetting up wamerican (2020.12.07-2) ...\nSetting up libcrack2:arm64 (2.9.6-5.1build2) ...\nSetting up cracklib-runtime (2.9.6-5.1build2) ...\nSetting up libpwquality1:arm64 (1.4.5-3build1) ...\nSetting up libpam-pwquality:arm64 (1.4.5-3build1) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.7) ...\nProcessing triggers for man-db (2.12.0-4build2) ...\ndebconf: delaying package configuration, since apt-utils is not installed\n"
+  "exit": 100,
+  "out": "all.deb  Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
  },
  {
   "id": "services_package_rsyslog_installed",
+  "exit": 100,
+  "out": "m64.deb  Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
+ },
+ {
+  "id": "cis_aide_regular_check",
   "exit": 0,
-  "out": "tem/dmesg.service.\n\nCreated symlink /etc/systemd/system/syslog.service \u2192 /usr/lib/systemd/system/rsyslog.service.\n\nCreated symlink /etc/systemd/system/multi-user.target.wants/rsyslog.service \u2192 /usr/lib/systemd/system/rsyslog.service.\n\n/usr/sbin/policy-rc.d returned 101, not running 'start dmesg.service rsyslog.service'\nSetting up libpopt0:arm64 (1.19+dfsg-1build1) ...\nSetting up logrotate (3.21.0-2build1) ...\nCreated symlink /etc/systemd/system/timers.target.wants/logrotate.timer \u2192 /usr/lib/systemd/system/logrotate.timer.\n\n/usr/sbin/policy-rc.d returned 101, not running 'start logrotate.service logrotate.timer'\nProcessing triggers for man-db (2.12.0-4build2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.7) ...\ndebconf: delaying package configuration, since apt-utils is not installed\n"
+  "out": ""
+ },
+ {
+  "id": "cis_apport_disabled",
+  "exit": 0,
+  "out": "Unit apport.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/apport.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_apt_auth_conf_d",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_apt_auth_conf_d_files",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_apt_gpg_key_files",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_apt_sources_list_d",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_apt_sources_list_d_files",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_apt_trusted_gpg_d",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_apt_usr_share_keyrings",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_banner_issue",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_banner_issue_net",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_bluetooth_not_in_use",
+  "exit": 0,
+  "out": "Unit bluetooth.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/bluetooth.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_coredump_processsizemax",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_coredump_storage",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_cron_yearly",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_dnsmasq_not_in_use",
+  "exit": 0,
+  "out": "Unit dnsmasq.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/dnsmasq.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_etc_shells_access",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_faillock_deny",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_faillock_unlock_time",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_ftp_client_absent",
+  "exit": 0,
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'ftp' is not installed, so not removed\nPackage 'tnftp' is not installed, so not removed\nPackage 'inetutils-ftp' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
+ },
+ {
+  "id": "cis_gdm_automount",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_gdm_autorun_never",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_gdm_banner",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_gdm_disable_user_list",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_gdm_xdmcp",
+  "exit": 1,
+  "out": ""
+ },
+ {
+  "id": "cis_journal_remote_not_in_use",
+  "exit": 0,
+  "out": "Unit systemd-journal-remote.socket does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/systemd-journal-remote.socket \u2192 /dev/null.\nUnit systemd-journal-remote.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/systemd-journal-remote.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_journald_active",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_atm",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_can",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_dccp",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_firewire_core",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_rds",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_sctp",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_kmod_tipc",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_login_defs_encrypt_method",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_nis_server_not_in_use",
+  "exit": 0,
+  "out": "Unit ypserv.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/ypserv.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_nologin_accounts_locked",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_opasswd_access",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pam_motd_file_access",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_passwd_shadowed",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pkg_cracklib_runtime",
+  "exit": 100,
+  "out": "all.deb  Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
+ },
+ {
+  "id": "cis_pkg_libpam_modules",
+  "exit": 100,
+  "out": "all.deb  Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
+ },
+ {
+  "id": "cis_pkg_libpam_runtime",
+  "exit": 100,
+  "out": "all.deb  Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10b). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10c). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::13). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::14). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2a06:bc80:0:1000::15). - connect (101: Network is unreachable) Cannot initiate the connection to ports.ubuntu.com:80 (2620:2d:4002:1::10a). - connect (101: Network is unreachable)\nE: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?\n"
+ },
+ {
+  "id": "cis_pwquality_enforce_for_root",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pwquality_maxrepeat",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_pwquality_maxsequence",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_root_umask",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_rsyslog_no_remote_input",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_shell_tmout",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sshd_banner_file_access",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sshd_ciphers",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sshd_disable_forwarding",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sshd_gssapi_authentication",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sshd_macs",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_apparmor_restrict_unprivileged_unconfined",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_fs_protected_hardlinks",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_all_forwarding",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_default_forwarding",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_ipv4_conf_default_rp_filter",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_ipv6_conf_default_forwarding",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_kernel_dmesg_restrict",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_kernel_kptr_restrict",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_sysctl_kernel_yama_ptrace_scope",
+  "exit": 0,
+  "out": ""
+ },
+ {
+  "id": "cis_telnet_server_not_in_use",
+  "exit": 0,
+  "out": "Unit inetutils-inetd.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/inetutils-inetd.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_tftp_server_not_in_use",
+  "exit": 0,
+  "out": "Unit tftpd-hpa.service does not exist, proceeding anyway.\nCreated symlink /etc/systemd/system/tftpd-hpa.service \u2192 /dev/null.\n"
+ },
+ {
+  "id": "cis_timesyncd_active",
+  "exit": 0,
+  "out": ""
  },
  {
   "id": "networking_package_iptables_persistent_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'iptables-persistent' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'iptables-persistent' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "networking_service_nftables_disabled",
@@ -232,12 +562,12 @@
  {
   "id": "os_aide_build_db",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\naide is already the newest version (0.18.6-2ubuntu0.1).\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\nRunning aide --init...\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\naide is already the newest version (0.18.6-2ubuntu0.1).\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\nRunning aide --init...\n"
  },
  {
   "id": "os_all_apparmor_profiles_in_enforce_complain_mode",
   "exit": 0,
-  "out": "9) ...\nProcessing triggers for man-db (2.12.0-4build2) ...\n***WARNING***: This remediation will not downgrade any existing AppArmor profiles.\ndebconf: delaying package configuration, since apt-utils is not installed\nCache read/write disabled: interface file missing. (Kernel needs AppArmor 2.4 compatibility patch.)\nWarning: unable to find a suitable fs in /proc/mounts, is it mounted?\nUse --subdomainfs to override.\nCache read/write disabled: interface file missing. (Kernel needs AppArmor 2.4 compatibility patch.)\nWarning: unable to find a suitable fs in /proc/mounts, is it mounted?\nUse --subdomainfs to override.\napparmor not present.\n/opt/nisttest/out/platforms/linux/scripts/nist-ubuntu2404-cis-l1/os_all_apparmor_profiles_in_enforce_complain_mode.sh: line 37: [: -ne: unary operator expected\n"
+  "out": "Remediation is not applicable, nothing was done\n"
  },
  {
   "id": "os_disable_users_coredumps",
@@ -672,7 +1002,7 @@
  {
   "id": "os_prelink_disable",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'prelink' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'prelink' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "os_service_autofs_disabled",
@@ -712,7 +1042,7 @@
  {
   "id": "pwpolicy_pw_dcredit_set",
   "exit": 0,
-  "out": "PAM configuration\n-----------------\n\nIncompatible PAM profiles selected.\n\nThe following PAM profiles cannot be used together:\n\nPwquality password strength checking, Pwquality password strength checking\n\nPlease select a different set of modules to enable.\n\n"
+  "out": "grep: /etc/security/pwquality.conf: No such file or directory\n"
  },
  {
   "id": "pwpolicy_pw_dictionary_words_prevent",
@@ -757,107 +1087,107 @@
  {
   "id": "services_package_avahi_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'avahi-daemon' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'avahi-daemon' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_bind_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'bind9' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'bind9' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_cups_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'cups' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'cups' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_dhcp_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'isc-dhcp-server' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'isc-dhcp-server' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_dovecot_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'dovecot-core' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'dovecot-core' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_httpd_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'apache2' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'apache2' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_net_snmp_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'snmpd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'snmpd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_nfs_kernel_server_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'nfs-kernel-server' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'nfs-kernel-server' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_nginx_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'nginx' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'nginx' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_nis_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'nis' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'nis' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_openldap_clients_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'ldap-utils' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'ldap-utils' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_openldap_servers_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'slapd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'slapd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_rpcbind_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'rpcbind' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'rpcbind' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_rsh_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'rsh-client' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'rsh-client' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_rsync_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'rsync' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'rsync' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_samba_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'samba' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'samba' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_squid_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'squid' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'squid' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_talk_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'talk' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'talk' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_telnet_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'telnet' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'telnet' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_vsftpd_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'vsftpd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'vsftpd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_package_xinetd_removed",
   "exit": 0,
-  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'xinetd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 92 not upgraded.\n"
+  "out": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nPackage 'xinetd' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.\n"
  },
  {
   "id": "services_postfix_network_listening_disabled",
@@ -866,8 +1196,8 @@
  },
  {
   "id": "services_rsyslog_filecreatemode",
-  "exit": 0,
-  "out": ""
+  "exit": 5,
+  "out": "grep: /etc/rsyslog.conf: No such file or directory\nFailed to restart rsyslog.service: Unit rsyslog.service not found.\n"
  },
  {
   "id": "services_service_avahi_daemon_disabled",
@@ -881,8 +1211,8 @@
  },
  {
   "id": "services_service_rsyslog_enabled",
-  "exit": 0,
-  "out": ""
+  "exit": 1,
+  "out": "Unit rsyslog.service does not exist, proceeding anyway.\nFailed to start rsyslog.service: Unit rsyslog.service not found.\nFailed to enable unit: Unit file rsyslog.service does not exist.\n"
  },
  {
   "id": "services_service_timesyncd_enabled",

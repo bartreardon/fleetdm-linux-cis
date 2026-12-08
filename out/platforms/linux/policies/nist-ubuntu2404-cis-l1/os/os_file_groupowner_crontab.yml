@@ -5,8 +5,8 @@
     if configured incorrectly can lead to insecure and vulnerable configurations. Therefore, service configuration
     files should be owned by the correct group to prevent unauthorized changes. References: NIST 800-53:
     AC-6, CM-6; CCI: CCI-000366; STIG: RHEL-09-232235. NIST SCP Linux rule os_file_groupowner_crontab
-    (severity: medium; check: file). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.4.1.2 Ensure permissions
-    on /etc/crontab are configured.'
+    (severity: medium; check: file). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 2.4.1.2 Ensure access
+    to /etc/crontab is configured.'
   resolution: 'Run: chgrp 0 /etc/crontab Remediation script: os_file_groupowner_crontab.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/crontab' AND NOT (gid = 0));
   platform: linux

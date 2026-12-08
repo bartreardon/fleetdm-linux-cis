@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 26.04 L1 - Verify Group Who Owns shadow File
   description: 'The /etc/shadow file stores password hashes. Protection of this file is critical for system
     security. References: NIST 800-53: AC-6, CM-6; CCI: CCI-000366; STIG: RHEL-09-232155. NIST SCP Linux
-    rule os_file_groupowner_etc_shadow (severity: medium; check: file). CIS Benchmark for Ubuntu 24.04
-    LTS v1.0.0: 7.1.5 Ensure permissions on /etc/shadow are configured.'
+    rule os_file_groupowner_etc_shadow (severity: medium; check: file). CIS Ubuntu Linux 26.04 LTS Benchmark
+    v1.0.0: 7.1.5 Ensure access to /etc/shadow is configured.'
   resolution: 'Run: chgrp 42 /etc/shadow Remediation script: os_file_groupowner_etc_shadow.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/shadow' AND NOT (gid = 42));
   platform: linux

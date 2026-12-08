@@ -6,7 +6,7 @@
     as the primary GID of the user, this would allow unauthorized access to the users files, and users
     that share the same group may not be able to access files that they legitimately should. References:
     CCI: CCI-000366; STIG: RHEL-08-010740, RHEL-09-411070. NIST SCP Linux rule os_accounts_homedirs_group_ownership
-    (severity: medium; check: override). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 7.2.9 Ensure local
+    (severity: medium; check: override). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 7.2.9 Ensure local
     interactive user home directories are configured.'
   resolution: 'Set each interactive user''s home directory group to their primary group (chgrp <group>
     <home>). Remediation script: os_accounts_homedirs_group_ownership.sh (not run automatically - review,

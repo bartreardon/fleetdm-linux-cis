@@ -3,8 +3,8 @@
 - name: NIST Ubuntu 22.04 L1 - Uninstall the nis package
   description: 'NIS is the historical SUN service for central account management, more and more replaced
     by LDAP. NIS does not support efficiently security constraints, ACL, etc. and should not be used.
-    NIST SCP Linux rule services_package_nis_removed (severity: low; check: package). CIS Benchmark for
-    Ubuntu 22.04 LTS v2.0.0: 2.2.1 Ensure NIS Client is not installed.'
+    NIST SCP Linux rule services_package_nis_removed (severity: low; check: package). CIS Ubuntu Linux
+    22.04 LTS Benchmark v3.0.0: 2.2.1 Ensure nis client is not installed.'
   resolution: 'Remove the nis package: apt-get remove -y nis Remediation script: services_package_nis_removed.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM deb_packages WHERE name = 'nis' AND status = 'install

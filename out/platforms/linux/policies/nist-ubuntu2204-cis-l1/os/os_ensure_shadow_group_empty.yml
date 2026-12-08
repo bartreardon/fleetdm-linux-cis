@@ -5,8 +5,8 @@
     file. If attackers can gain read access to the /etc/shadow file, they can easily run a password cracking
     program against the hashed passwords to break them. Other security information that is stored in the
     /etc/shadow file (such as expiration) could also be useful to subvert additional user accounts. NIST
-    SCP Linux rule os_ensure_shadow_group_empty (severity: medium; check: override). CIS Benchmark for
-    Ubuntu 22.04 LTS v2.0.0: 7.2.4 Ensure shadow group is empty.'
+    SCP Linux rule os_ensure_shadow_group_empty (severity: medium; check: override). CIS Ubuntu Linux
+    22.04 LTS Benchmark v3.0.0: 7.2.4 Ensure shadow group is empty.'
   resolution: 'Remove all members from the shadow group in /etc/group, and make sure no account has shadow
     as its primary group. Remediation script: os_ensure_shadow_group_empty.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file_lines WHERE path LIKE '/etc/group' AND regex_match(line,

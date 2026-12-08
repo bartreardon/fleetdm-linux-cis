@@ -7,8 +7,7 @@
     existing code in order to re-purpose it using return oriented programming (ROP) techniques. References:
     NIST 800-53: CM-6, SC-30; CCI: CCI-000366, CCI-002824; STIG: RHEL-08-010430, RHEL-09-213070, UBTU-20-010448,
     UBTU-22-213020. NIST SCP Linux rule os_sysctl_kernel_randomize_va_space (severity: medium; check:
-    sysctl). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 1.5.1 Ensure address space layout randomization
-    is enabled.'
+    sysctl). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 1.5.1 Ensure randomize_va_space is configured.'
   resolution: 'Set kernel.randomize_va_space = 2 at runtime (sysctl -w) and persist it in /etc/sysctl.conf;
     remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: os_sysctl_kernel_randomize_va_space.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

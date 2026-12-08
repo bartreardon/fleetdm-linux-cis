@@ -6,8 +6,8 @@
     packets, source-routed packets, and redirects could be a sign of nefarious network activity. Logging
     these packets enables this activity to be detected. References: NIST 800-53: CM-7, SC-5; CCI: CCI-000366;
     STIG: RHEL-09-253030. NIST SCP Linux rule networking_sysctl_net_ipv4_conf_default_log_martians (severity:
-    unknown; check: sysctl). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 3.3.9 Ensure suspicious packets
-    are logged.'
+    unknown; check: sysctl). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 3.3.1.17 Ensure net.ipv4.conf.default.log_martians
+    is configured.'
   resolution: 'Set net.ipv4.conf.default.log_martians = 1 at runtime (sysctl -w) and persist it in /etc/sysctl.d/60-nist-hardening.conf;
     remove conflicting values from /etc/sysctl.conf and other /etc/sysctl.d/*.conf files. Remediation
     script: networking_sysctl_net_ipv4_conf_default_log_martians.sh (not run automatically - review, then

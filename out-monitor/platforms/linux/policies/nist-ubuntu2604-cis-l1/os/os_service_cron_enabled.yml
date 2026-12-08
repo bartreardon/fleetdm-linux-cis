@@ -3,7 +3,7 @@
 - name: NIST Ubuntu 26.04 L1 - Enable cron Service
   description: 'Due to its usage for maintenance and security-supporting tasks, enabling the cron daemon
     is essential. References: NIST 800-53: CM-6. NIST SCP Linux rule os_service_cron_enabled (severity:
-    medium; check: systemd). CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 2.4.1.1 Ensure cron daemon is
+    medium; check: systemd). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 2.4.1.1 Ensure cron daemon is
     enabled and active.'
   resolution: 'Enable and start cron.service: systemctl unmask cron.service && systemctl enable --now
     cron.service Remediation script: os_service_cron_enabled.sh (not run automatically - review, then

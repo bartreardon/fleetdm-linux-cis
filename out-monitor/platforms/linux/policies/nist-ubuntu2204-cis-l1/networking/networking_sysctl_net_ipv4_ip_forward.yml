@@ -5,7 +5,7 @@
     with other routers. If this capability is used when not required, system network information may be
     unnecessarily transmitted across the network. References: NIST 800-53: CM-6, CM-7, SC-5, SC-7; CCI:
     CCI-000366. NIST SCP Linux rule networking_sysctl_net_ipv4_ip_forward (severity: medium; check: sysctl).
-    CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 3.3.1 Ensure ip forwarding is disabled.'
+    CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 3.3.1.1 Ensure net.ipv4.ip_forward is configured.'
   resolution: 'Set net.ipv4.ip_forward = 0 at runtime (sysctl -w) and persist it in /etc/sysctl.conf;
     remove conflicting values from /etc/sysctl.d/*.conf. Remediation script: networking_sysctl_net_ipv4_ip_forward.sh
     (not run automatically - review, then run it from the host''s Scripts tab).'

@@ -6,7 +6,7 @@
     configuration of sudo is recommended to afford multiple system administrators access to root privileges
     in an accountable manner. References: NIST 800-53: AC-6, IA-2, IA-4; CCI: CCI-000366; STIG: RHEL-08-040200,
     RHEL-09-411100. NIST SCP Linux rule os_accounts_no_uid_except_zero (severity: high; check: override).
-    CIS Benchmark for Ubuntu 24.04 LTS v1.0.0: 5.4.2.1 Ensure root is the only UID 0 account.'
+    CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 5.4.2.1 Ensure root is the only UID 0 account.'
   resolution: 'Remove or re-number any non-root account with UID 0 (the NIST script locks them with passwd
     -l). Remediation script: os_accounts_no_uid_except_zero.sh (not run automatically - review, then run
     it from the host''s Scripts tab).'

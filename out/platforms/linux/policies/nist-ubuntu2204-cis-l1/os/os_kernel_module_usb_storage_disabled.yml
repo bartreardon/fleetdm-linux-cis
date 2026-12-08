@@ -4,7 +4,7 @@
   description: 'USB storage devices such as thumb drives can be used to introduce malicious software.
     References: NIST 800-53: CM-6, CM-7, MP-7; CCI: CCI-000778, CCI-001958, CCI-003959; STIG: RHEL-08-040080,
     RHEL-09-291010, UBTU-20-010461, UBTU-22-291010. NIST SCP Linux rule os_kernel_module_usb_storage_disabled
-    (severity: medium; check: kernel_module). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 1.1.1.8 Ensure
+    (severity: medium; check: kernel_module). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 1.1.1.9 Ensure
     usb-storage kernel module is not available.'
   resolution: 'Add ''install usb-storage /bin/false'' and ''blacklist usb-storage'' to /etc/modprobe.d/usb-storage.conf
     and unload the module (modprobe -r usb-storage). Remediation script: os_kernel_module_usb_storage_disabled.sh

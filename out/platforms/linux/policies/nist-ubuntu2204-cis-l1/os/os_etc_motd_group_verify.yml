@@ -5,8 +5,8 @@
     operating system ensures privacy and security notification verbiage used is consistent with applicable
     federal laws, Executive Orders, directives, policies, regulations, standards, and guidance. Proper
     group ownership will ensure that only root user can modify the banner. NIST SCP Linux rule os_etc_motd_group_verify
-    (severity: medium; check: file). CIS Benchmark for Ubuntu 22.04 LTS v2.0.0: 1.6.4 Ensure access to
-    /etc/motd is configured.'
+    (severity: medium; check: file). CIS Ubuntu Linux 22.04 LTS Benchmark v3.0.0: 1.6.4 Ensure access
+    to /etc/motd is configured.'
   resolution: 'Run: chgrp 0 /etc/motd Remediation script: os_etc_motd_group_verify.sh'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/etc/motd' AND NOT (gid = 0));
   platform: linux
