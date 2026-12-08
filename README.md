@@ -225,8 +225,8 @@ the override or exclude the rule if you follow CIS literally.
 
 ## Testing
 
-`tests/run_container_test.sh <profile-id> [machine]` runs a profile end to end on a
-**disposable** Apple `container` machine with osquery installed:
+`tests/run_test.sh <profile-id> [machine]` runs a profile end to end on a
+**disposable** Ubuntu machine with osquery installed:
 
 1. Evaluate every policy.
 2. Run every script.
@@ -235,13 +235,42 @@ the override or exclude the rule if you follow CIS literally.
 It writes `tests/results/<profile>/TEST-RESULTS.md`.
 Plain osquery lacks fleetd's tables, so the runner creates temp tables with the
 same names from the host's real data (`sshd -G`, file contents) and runs the
-policy SQL unchanged. The script refuses to run on a machine that mounts your
-home directory, because some fixes chmod/chown across every mounted filesystem.
+policy SQL unchanged.
+
+`TEST_BACKEND` picks how the machine is reached (`tests/backend.sh`):
+
+| Backend | Where | Notes |
+|---|---|---|
+| `container` (default) | macOS | Apple `container` machine; the image needs systemd as PID 1 |
+| `tart` | macOS | Tart VM via `tart exec`; the image needs the Tart guest agent and passwordless sudo |
+| `docker` | macOS, Linux | Container booting systemd. Unprivileged, so sysctl and kernel-module fixes fail; use a VM for full coverage |
+| `local` | Linux | The machine you run it on, e.g. a throwaway VM. Needs `TEST_LOCAL_CONFIRM=change-this-host` |
+
+Some fixes chmod/chown across every mounted filesystem and lock accounts, so the
+scripts refuse a machine that can see your home directory (a container machine
+with a home mount, a Tart VM with shared directories, a Docker bind mount over or
+inside `$HOME`).
 
 ```bash
-tests/setup_container_machine.sh local/ubuntu-machine:latest nist-test
-NIST_REPO=../linux_security tests/run_container_test.sh ubuntu2404-cis-l1 nist-test
+# Apple container (macOS)
+tests/setup_test_machine.sh local/ubuntu-machine:latest nist-test
+NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1 nist-test
+
+# Tart (macOS)
+TEST_BACKEND=tart tests/setup_test_machine.sh ghcr.io/cirruslabs/ubuntu:latest nist-test
+TEST_BACKEND=tart NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1 nist-test
+
+# Docker (macOS or Linux): an Ubuntu image that boots /sbin/init
+TEST_BACKEND=docker tests/setup_test_machine.sh <systemd-ubuntu-image> nist-test
+TEST_BACKEND=docker NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1 nist-test
+
+# On a throwaway Linux VM itself
+export TEST_BACKEND=local TEST_LOCAL_CONFIRM=change-this-host
+tests/setup_test_machine.sh -
+NIST_REPO=../linux_security tests/run_test.sh ubuntu2404-cis-l1
 ```
+
+Only the `container` backend has been run so far; the others are written but untested.
 
 Last run (Ubuntu 24.04, CIS L1, 307 policies, 95 of them hand-written CIS checks; see
 [tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md](tests/results/ubuntu2404-cis-l1/TEST-RESULTS.md)):

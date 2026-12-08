@@ -1,12 +1,13 @@
 #!/bin/bash
-# End-to-end test of a profile on a DISPOSABLE Apple `container` machine:
-# evaluate every policy, run every remediation script, evaluate again.
+# End-to-end test of a profile on a DISPOSABLE Ubuntu machine: evaluate every
+# policy, run every remediation script, evaluate again.
 #
-#   tests/run_container_test.sh <profile-id> [machine-name]
+#   TEST_BACKEND=<backend> tests/run_test.sh <profile-id> [machine-name]
 #
-# The machine needs osquery installed and must NOT mount your home directory
-# (some remediations chmod/chown across every mounted filesystem), e.g.:
-#   container machine create local/ubuntu-machine:latest -n nist-test --home-mount none
+# TEST_BACKEND is container (Apple `container`, the default), tart, docker or
+# local; see tests/backend.sh. Make the machine with tests/setup_test_machine.sh:
+# it needs osquery, and must not see your home directory (some remediations
+# chmod/chown across every mounted filesystem).
 # NIST_REPO points at a clone of usnistgov/linux_security.
 set -euo pipefail
 
@@ -19,22 +20,18 @@ WORK=$(mktemp -d)
 RESULTS="$ROOT/tests/results/$PROFILE"
 mkdir -p "$RESULTS"
 
-home_mount=$(container machine inspect "$MACHINE" | "$PY" -c 'import json,sys; print(json.load(sys.stdin)[0]["homeMount"])')
-if [ "$home_mount" != "none" ]; then
-  echo "refusing to run: machine '$MACHINE' mounts your home directory ($home_mount)" >&2
-  exit 1
-fi
-
-# --root: remediations can change the login account (e.g. system-account shells)
-vm() { container machine run --root -n "$MACHINE" -- "$@"; }
-vmin() { container machine run --root -i -n "$MACHINE" -- "$@"; }
+# shellcheck source=tests/backend.sh
+. "$ROOT/tests/backend.sh"
+require_disposable
 
 "$PY" "$ROOT/nist_to_fleet.py" --nist-repo "$NIST_REPO" --profile "$ROOT/profiles/$PROFILE.yml" \
   --out "$WORK/out" --manifest-dir "$WORK"
 
 vm rm -rf /opt/nisttest
 vm mkdir -p /opt/nisttest
-tar --no-mac-metadata --no-xattrs -C "$WORK" -czf - "out/platforms/linux/scripts/nist-$PROFILE" "manifest-$PROFILE.json" \
+TAR_FLAGS=()  # keep macOS metadata files out of the archive (bsdtar only)
+case "$(tar --version 2>/dev/null)" in *bsdtar*) TAR_FLAGS=(--no-mac-metadata --no-xattrs) ;; esac
+tar ${TAR_FLAGS[@]+"${TAR_FLAGS[@]}"} -C "$WORK" -czf - "out/platforms/linux/scripts/nist-$PROFILE" "manifest-$PROFILE.json" \
   | vmin tar -xzf - -C /opt/nisttest
 vmin tee /opt/nisttest/runner.py < "$ROOT/tests/runner.py" > /dev/null
 

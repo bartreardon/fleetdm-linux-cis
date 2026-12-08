@@ -70,7 +70,7 @@ Level 2 recommendations are not generated; use a profile with `tag: cis_lvl2`.
 
 - `(Fleetd Required)` policies read the fleetd tables `file_lines` and `fleetd_sshd_config`.
 - Policies aren't scoped to an OS version. Apply this file only to a fleet of hosts running Ubuntu 26.04, or add a label.
-- `test/scripts/CIS_<id>.sh` are pass-only: the remediation. There are no fail scripts. Run them only on disposable machines (see tests/run_container_test.sh in the generator repo).
+- `test/scripts/CIS_<id>.sh` are pass-only: the remediation. There are no fail scripts. Run them only on disposable machines (see tests/run_test.sh in the generator repo).
 - Where several rules map to one recommendation, the policy requires all of them.
 
 ### Partly covered

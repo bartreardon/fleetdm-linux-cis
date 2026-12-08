@@ -1491,7 +1491,7 @@ def write_fleet_cis(out: Path, profile: dict, results: list[Result], meta: dict)
               "- Policies aren't scoped to an OS version. Apply this file only to a fleet of hosts running "
               f"{target}, or add a label.",
               "- `test/scripts/CIS_<id>.sh` are pass-only: the remediation. There are no fail scripts. "
-              "Run them only on disposable machines (see tests/run_container_test.sh in the generator repo).",
+              "Run them only on disposable machines (see tests/run_test.sh in the generator repo).",
               "- Where several rules map to one recommendation, the policy requires all of them.",
               ]
     if partial:
