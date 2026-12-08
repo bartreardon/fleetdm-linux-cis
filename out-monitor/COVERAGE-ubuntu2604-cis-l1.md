@@ -218,7 +218,7 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_file_owner_etc_gshadow` | Verify User Who Owns gshadow File | 7.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_etc_passwd` | Verify User Who Owns passwd File | 7.1.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_etc_shadow` | Verify User Who Owns shadow File | 7.1.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_at_allow` | Verify Permissions on /etc/at.allow file | 2.4.2.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_backup_etc_group` | Verify Permissions on Backup group File | 7.1.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_backup_etc_gshadow` | Verify Permissions on Backup gshadow File | 7.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
@@ -235,7 +235,7 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_file_permissions_etc_gshadow` | Verify Permissions on gshadow File | 7.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_etc_passwd` | Verify Permissions on passwd File | 7.1.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_etc_shadow` | Verify Permissions on shadow File | 7.1.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_gnome_screenlock_enabled` | Enable GNOME3 Screensaver Lock After Idle Period | 1.7.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_grub2_enable_apparmor` | Ensure AppArmor is enabled in the bootloader configuration | 1.3.1.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_grub2_password` | Set Boot Loader Password in grub2 | 1.4.1 | check_only | override | needs a secret; set it from your build or config management |

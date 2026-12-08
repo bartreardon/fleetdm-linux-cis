@@ -148,7 +148,7 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `os_file_owner_etc_gshadow` | Verify User Who Owns gshadow File | 7.1.7 | auto | file |  |
 | `os_file_owner_etc_passwd` | Verify User Who Owns passwd File | 7.1.1 | auto | file |  |
 | `os_file_owner_etc_shadow` | Verify User Who Owns shadow File | 7.1.5 | auto | file |  |
-| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | auto | file |  |
+| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | auto | override |  |
 | `os_file_permissions_at_allow` | Verify Permissions on /etc/at.allow file | 2.4.2.1 | auto | file |  |
 | `os_file_permissions_backup_etc_group` | Verify Permissions on Backup group File | 7.1.4 | auto | file |  |
 | `os_file_permissions_backup_etc_gshadow` | Verify Permissions on Backup gshadow File | 7.1.8 | auto | file |  |
@@ -165,7 +165,7 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `os_file_permissions_etc_gshadow` | Verify Permissions on gshadow File | 7.1.7 | auto | file |  |
 | `os_file_permissions_etc_passwd` | Verify Permissions on passwd File | 7.1.1 | auto | file |  |
 | `os_file_permissions_etc_shadow` | Verify Permissions on shadow File | 7.1.5 | auto | file |  |
-| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | auto | file |  |
+| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | auto | override |  |
 | `os_gnome_screenlock_enabled` | Enable GNOME3 Screensaver Lock After Idle Period | 1.7.3 | auto | override |  |
 | `os_journald_compress` | Ensure journald is configured to compress large log files | 6.1.1.1.7 | auto | lineinfile |  |
 | `os_journald_forward_to_syslog` | Ensure journald is configured to send logs to rsyslog | 6.1.1.1.3 | auto | lineinfile |  |

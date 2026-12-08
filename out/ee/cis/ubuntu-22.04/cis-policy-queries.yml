@@ -611,10 +611,10 @@ spec:
 
     Proper permissions ensure that only the root user can modify important boot parameters.
 
-    Generated from NIST SCP Linux rule(s): os_file_owner_grub2_cfg (file), os_file_permissions_grub2_cfg (file).
+    Generated from NIST SCP Linux rule(s): os_file_owner_grub2_cfg (override), os_file_permissions_grub2_cfg (override).
   resolution: |
-    Run: chown 0 /boot/grub/grub.cfg
-    Run: chmod u-xs,g-xwrs,o-xwrt /boot/grub/grub.cfg
+    Make root the owner of /boot/grub/grub.cfg (chown root:root /boot/grub/grub.cfg).
+    Restrict /boot/grub/grub.cfg to 0600 or stricter (chmod u-xs,g-xwrs,o-xwrt /boot/grub/grub.cfg).
 
     Script: test/scripts/CIS_1.4.2.sh (the remediation).
   query: |
