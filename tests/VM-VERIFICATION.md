@@ -1,6 +1,6 @@
 # What to verify on real VMs
 
-Every end-to-end run so far used Apple `container` machines built from
+The first end-to-end runs used Apple `container` machines built from
 [Containerfile.ubuntu](Containerfile.ubuntu) (`VARIANT=base`), with plain osquery and
 the `file_lines`/`fleetd_sshd_config` shim in [runner.py](runner.py). Results are in
 [results/](results/). This file lists what those runs couldn't prove, the fixes that
@@ -9,16 +9,66 @@ Tart (or other) VMs running Ubuntu Server and Ubuntu Desktop, 22.04, 24.04 and 2
 
 ## Before you start
 
-- **The `tart` backend has never been run.** Check `TEST_BACKEND=tart
-  tests/setup_test_machine.sh <image> <name>` first: guest-agent `tart exec`, the
-  virtiofs guard in `require_disposable`, and the osquery install.
-- Take a snapshot (or clone) before `tests/run_test.sh`: it runs every remediation,
-  including PAM, ufw and sshd changes.
+- The `tart` backend works (first run on 22.04, see below). Make the machine with
+  `TEST_BACKEND=tart tests/setup_test_machine.sh <image or local VM> <name>`, then
+  stop it and `tart clone` it as a clean base. To reset: `tart delete <name> && tart
+  clone <base> <name>`.
+- Give each VM plenty of host disk. AIDE's `aideinit` writes a lot, and when the host
+  runs out of space under a VM's sparse disk the guest gets I/O errors (`tart exec`
+  and sshd stop working).
+- Non-container runs write to `results/<profile>-<tag>/` (tag from `TEST_RESULTS_TAG`,
+  default the backend name), so the container results stay put. Existing results are
+  never overwritten unless `TEST_RESULTS_OVERWRITE=1`.
 - Keep a way in that doesn't depend on SSH or PAM, such as `tart exec` (guest agent)
   or the console, in case a fix locks out logins.
 - Compare against the container results in [results/](results/). Any policy that
   passes before remediation in a container but fails on a VM was a hollow pass (see
   below).
+- After `run_test.sh`, reboot and run only the evaluation
+  (`python3 /opt/nisttest/runner.py eval /opt/nisttest/manifest-<profile>.json
+  /opt/nisttest/after-reboot.json`) to check persistence.
+
+## Done so far
+
+### 22.04 server (Tart, `ghcr.io/cirruslabs/ubuntu:22.04`)
+
+Results: [results/ubuntu2204-cis-l1-tart/](results/ubuntu2204-cis-l1-tart/TEST-RESULTS.md)
+(`after-reboot.json` is the evaluation after a reboot). This is a cloud image: one
+root partition (UEFI, `/dev/vda1`), user `admin`, cloud-init sshd drop-ins, no GDM.
+
+- 184 pass before remediation, 277 after, 277 after a reboot. The 9 still failing are
+  the check-only and open items in section 5.
+- **Hollow passes confirmed** (pass in the container, fail on the VM before
+  remediation, fixed by their scripts): `cis_apport_disabled`, `cis_ftp_client_absent`,
+  `services_package_rsync_removed`, `services_package_telnet_removed`,
+  `networking_set_ufw_loopback_traffic`, `os_accounts_password_set_max_life_existing`,
+  `os_file_permissions_crontab`, `_cron_hourly`, `_cron_monthly`,
+  `os_mount_option_dev_shm_noexec`, `os_file_permissions_grub2_cfg`.
+- **Two bugs found and fixed:**
+  - **Sysctls lost at reboot.** Our `cis_sysctl_*` scripts ran plain `sed -i` over
+    `/etc/sysctl.d/*.conf`, which turned the `99-sysctl.conf -> ../sysctl.conf` symlink
+    into a frozen copy. NIST's fixes then wrote to `/etc/sysctl.conf`, which systemd
+    no longer read at boot, so 13 `networking_sysctl_*` policies failed after a reboot.
+    Every generated and hand-written `sed -i` now uses `--follow-symlinks`.
+  - **grub.cfg on UEFI.** NIST's `os_file_owner_grub2_cfg` and
+    `os_file_permissions_grub2_cfg` fixes skip hosts with `/sys/firmware/efi`, but
+    Ubuntu uses `/boot/grub/grub.cfg` on UEFI too. They're now overrides in
+    [../checks/ubuntu.yml](../checks/ubuntu.yml). `update-grub` rewrites the file in place,
+    so the 0600 mode survives it (checked).
+- **Confirmed on the VM:** AppArmor (37 profiles in enforce mode; `apparmor=1
+  security=apparmor` in the kernel command line after a reboot), Yama ptrace_scope 1
+  after a reboot, timesyncd active, cron active, `sshd -t` passes with the cloud-init
+  drop-ins (`PasswordAuthentication yes` from `50-cloud-init.conf` stays: CIS L1 doesn't
+  require it off), `/home/admin` 750 and `.ssh` 700.
+- **22.04 AIDE schedule:** `/etc/cron.daily/aide` runs (through `run-parts`), takes
+  about 4 minutes on this image, and writes `/var/log/aide/aide.log`.
+- **Password history:** `admin` changed their password with `passwd` over SSH, reuse of
+  the old one was refused ("Password has been already used"), and the new password
+  works for a new SSH login and for `login` (the PAM `login` stack, as on the console).
+  `su` is refused for everyone not in the empty `sugroup` (`os_ensure_su_uses_pam_wheel`),
+  which is CIS's intent. Not yet tried: a host with its own pam_pwhistory profile.
+- **Still to do on 22.04:** separate partitions (mount options), Ubuntu Desktop (GDM),
+  and sections 3 and 5.
 
 ## 1. Things a container machine can't exercise
 
