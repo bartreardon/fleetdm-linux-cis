@@ -5,7 +5,7 @@
 f=/etc/security/faillock.conf
 touch "$f"
 if grep -Eq '^\s*#?\s*unlock_time\s*=' "$f"; then
-    sed -i -E 's/^\s*#?\s*unlock_time\s*=.*/unlock_time = 900/' "$f"
+    sed -i --follow-symlinks -E 's/^\s*#?\s*unlock_time\s*=.*/unlock_time = 900/' "$f"
 else
     echo 'unlock_time = 900' >> "$f"
 fi

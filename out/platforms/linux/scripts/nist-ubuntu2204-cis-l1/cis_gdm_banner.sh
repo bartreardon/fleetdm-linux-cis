@@ -9,7 +9,7 @@ grep -Eqs '^\s*system-db:local' /etc/dconf/profile/user || printf 'system-db:loc
 # comment the keys out of other keyfiles so this one is the only setting
 for f in /etc/dconf/db/*.d/*; do
     [ -f "$f" ] && [ "$f" != "$kf" ] || continue
-    sed -i -E 's/^\s*(banner\-message\-enable|banner\-message\-text)\s*=/# &/' "$f"
+    sed -i --follow-symlinks -E 's/^\s*(banner\-message\-enable|banner\-message\-text)\s*=/# &/' "$f"
 done
 cat > "$kf" <<'NIST_TO_FLEET_EOF'
 [org/gnome/login-screen]

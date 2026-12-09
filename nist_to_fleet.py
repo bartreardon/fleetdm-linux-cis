@@ -835,9 +835,9 @@ mkdir -p "$(dirname "$target")"; touch "$target"
 for f in /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf; do
     [ -f "$f" ] || continue
     [ "$(readlink -f "$f")" = "$(readlink -f "$target")" ] && continue
-    sed -i -E 's|^(\\s*{krx}\\s*=.*)$|# \\1  # set in '"$target"' by nist_to_fleet|' "$f"
+    sed -i --follow-symlinks -E 's|^(\\s*{krx}\\s*=.*)$|# \\1  # set in '"$target"' by nist_to_fleet|' "$f"
 done
-sed -i -E '/^\\s*{krx}\\s*=/d' "$target"
+sed -i --follow-symlinks -E '/^\\s*{krx}\\s*=/d' "$target"
 printf '%s = %s\\n' "$key" "$val" >> "$target"
 if [ -e "/proc/sys/${{key//.//}}" ]; then sysctl -q -w "$key=$val"; fi
 '''
@@ -857,7 +857,7 @@ def sshd_script(keyword: str, value: str) -> str:
     return f'''kw="{keyword}" val="{value}" f="{CIS_SSHD_DROPIN}"
 mkdir -p /etc/ssh/sshd_config.d
 # sshd uses the first value it reads; drop the keyword everywhere, then set it in one drop-in
-sed -i -E "/^\\s*$kw\\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
+sed -i --follow-symlinks -E "/^\\s*$kw\\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
 printf '%s %s\\n' "$kw" "$val" >> "$f"
 '''
 
@@ -891,7 +891,7 @@ grep -Eqs '^\s*system-db:local' /etc/dconf/profile/user || printf 'system-db:loc
 # comment the keys out of other keyfiles so this one is the only setting
 for f in /etc/dconf/db/*.d/*; do
     [ -f "$f" ] && [ "$f" != "$kf" ] || continue
-    sed -i -E 's/^\s*({krx})\s*=/# &/' "$f"
+    sed -i --follow-symlinks -E 's/^\s*({krx})\s*=/# &/' "$f"
 done
 cat > "$kf" <<'NIST_TO_FLEET_EOF'
 {body}

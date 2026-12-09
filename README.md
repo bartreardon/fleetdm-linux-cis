@@ -233,7 +233,10 @@ the override or exclude the rule if you follow CIS literally.
 2. Run every script.
 3. Evaluate again.
 
-It writes `tests/results/<profile>/TEST-RESULTS.md`.
+It writes `tests/results/<profile>/TEST-RESULTS.md` for the container backend and
+`tests/results/<profile>-<tag>/TEST-RESULTS.md` for others, where the tag is
+`TEST_RESULTS_TAG` or the backend name. It won't overwrite an existing results
+directory unless `TEST_RESULTS_OVERWRITE=1`.
 Plain osquery lacks fleetd's tables, so the runner creates temp tables with the
 same names from the host's real data (`sshd -G`, file contents) and runs the
 policy SQL unchanged.

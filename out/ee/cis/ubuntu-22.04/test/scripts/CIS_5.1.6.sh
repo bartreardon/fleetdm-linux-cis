@@ -16,7 +16,7 @@ cp -a /etc/ssh/sshd_config "$_nist_bk/" 2>/dev/null
 kw="Ciphers" val="chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr" f="/etc/ssh/sshd_config.d/00-cis-hardening.conf"
 mkdir -p /etc/ssh/sshd_config.d
 # sshd uses the first value it reads; drop the keyword everywhere, then set it in one drop-in
-sed -i -E "/^\s*$kw\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
+sed -i --follow-symlinks -E "/^\s*$kw\s+/Id" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null
 printf '%s %s\n' "$kw" "$val" >> "$f"
 
 # --- added by nist_to_fleet: validate, roll back on error, reload sshd

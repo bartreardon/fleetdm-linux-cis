@@ -5,7 +5,7 @@
 d=/etc/systemd/journald.conf.d
 mkdir -p "$d"
 for f in /etc/systemd/journald.conf "$d"/*.conf; do
-    [ -f "$f" ] && sed -i -E '/^\s*ForwardToSyslog\s*=/ s/^/# /' "$f"
+    [ -f "$f" ] && sed -i --follow-symlinks -E '/^\s*ForwardToSyslog\s*=/ s/^/# /' "$f"
 done
 printf '[Journal]\nForwardToSyslog=yes\n' > "$d/60-cis-logging.conf"
 systemctl restart systemd-journald.service

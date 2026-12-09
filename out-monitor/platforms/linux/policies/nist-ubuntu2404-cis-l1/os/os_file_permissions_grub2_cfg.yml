@@ -3,10 +3,11 @@
 - name: NIST Ubuntu 24.04 L1 - Verify /boot/grub2/grub.cfg Permissions
   description: 'Proper permissions ensure that only the root user can modify important boot parameters.
     References: NIST 800-53: AC-6, CM-6; CCI: CCI-000225. NIST SCP Linux rule os_file_permissions_grub2_cfg
-    (severity: medium; check: file). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 1.4.2 Ensure access
+    (severity: medium; check: override). CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0: 1.4.2 Ensure access
     to bootloader config is configured.'
-  resolution: 'Run: chmod u-xs,g-xwrs,o-xwrt /boot/grub/grub.cfg Remediation script: os_file_permissions_grub2_cfg.sh
-    (not run automatically - review, then run it from the host''s Scripts tab).'
+  resolution: 'Restrict /boot/grub/grub.cfg to 0600 or stricter (chmod u-xs,g-xwrs,o-xwrt /boot/grub/grub.cfg).
+    Remediation script: os_file_permissions_grub2_cfg.sh (not run automatically - review, then run it
+    from the host''s Scripts tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/boot/grub/grub.cfg' AND NOT ((CAST(substr(mode,
     1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0 AND (CAST(substr(mode,
     3, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 7) = 0));

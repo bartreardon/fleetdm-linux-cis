@@ -271,6 +271,34 @@ os_grub2_password:
 os_grub2_uefi_password:
   skip: covered by os_grub2_password on Ubuntu (the same /boot/grub/grub.cfg is used on UEFI hosts)
 
+# NIST's fixes for these two skip UEFI hosts ([ ! -d /sys/firmware/efi ]), but Ubuntu uses
+# /boot/grub/grub.cfg on UEFI as well, and CIS wants it root-owned and 0600 either way.
+# update-grub rewrites the file in place (cat > grub.cfg), so owner and mode survive it.
+os_file_owner_grub2_cfg:
+  query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/boot/grub/grub.cfg' AND NOT (uid = 0));
+  resolution: Make root the owner of /boot/grub/grub.cfg (chown root:root /boot/grub/grub.cfg).
+  script: |
+    f=/boot/grub/grub.cfg
+    if [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ ! -f "$f" ]; then
+      echo "no $f here, nothing was done" >&2
+      exit 0
+    fi
+    chown root:root "$f"
+
+os_file_permissions_grub2_cfg:
+  query: >-
+    SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/boot/grub/grub.cfg'
+    AND NOT ((CAST(substr(mode, 1, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 2, 1) AS INTEGER) & 1) = 0
+    AND (CAST(substr(mode, 3, 1) AS INTEGER) & 7) = 0 AND (CAST(substr(mode, 4, 1) AS INTEGER) & 7) = 0));
+  resolution: Restrict /boot/grub/grub.cfg to 0600 or stricter (chmod u-xs,g-xwrs,o-xwrt /boot/grub/grub.cfg).
+  script: |
+    f=/boot/grub/grub.cfg
+    if [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ ! -f "$f" ]; then
+      echo "no $f here, nothing was done" >&2
+      exit 0
+    fi
+    chmod u-xs,g-xwrs,o-xwrt "$f"
+
 os_gnome_screenlock_enabled:
   query: >-
     SELECT 1 FROM file_lines WHERE path LIKE '/etc/dconf/db/local.d/%'

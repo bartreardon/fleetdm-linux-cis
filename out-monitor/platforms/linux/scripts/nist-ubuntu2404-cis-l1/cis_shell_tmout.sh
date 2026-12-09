@@ -5,6 +5,6 @@
 f=/etc/profile.d/50-tmout.sh
 # TMOUT set readonly twice makes every login print an error: keep one definition
 for g in /etc/bash.bashrc /etc/profile /etc/profile.d/*.sh; do
-    [ -f "$g" ] && [ "$g" != "$f" ] && sed -i -E '/^[^#]*\bTMOUT\b/ s/^/# /' "$g"
+    [ -f "$g" ] && [ "$g" != "$f" ] && sed -i --follow-symlinks -E '/^[^#]*\bTMOUT\b/ s/^/# /' "$g"
 done
 printf '%s\n' '# Set by nist_to_fleet (CIS default user shell timeout)' 'typeset -xr TMOUT=900' > "$f"

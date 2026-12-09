@@ -7,9 +7,9 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | Status | Rules | Meaning |
 |---|---|---|
 | auto | 0 | Policy plus run_script remediation |
-| check_only | 307 | Policy only; script (if any) is in the scripts library for manual runs |
+| check_only | 306 | Policy only; script (if any) is in the scripts library for manual runs |
 | skipped | 10 | No reliable osquery check; not emitted |
-| excluded | 32 | Removed by a profile choice or exclude list |
+| excluded | 33 | Removed by a profile choice or exclude list |
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
@@ -156,7 +156,6 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `os_accounts_unique_names` | Ensure All Accounts on the System Have Unique Names | 7.2.7 | check_only | override | duplicate names need a human to decide which account changes |
 | `os_aide_build_db` | Build and Test AIDE Database | 6.3.1 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_aide_installed` | Install AIDE | 6.3.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_disable_users_coredumps` | Disable Core Dumps for All Users | 1.5.10 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_ensure_groups_unique_ids` | Ensure All Groups on the System Have Unique Group ID | 7.2.6 | check_only | override | duplicate GIDs need a human to decide which group changes |
 | `os_ensure_groups_unique_names` | Ensure All Groups on the System Have Unique Group Names | 7.2.8 | check_only | override | duplicate names need a human to decide which group changes |
@@ -206,7 +205,7 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `os_file_owner_etc_gshadow` | Verify User Who Owns gshadow File | 7.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_etc_passwd` | Verify User Who Owns passwd File | 7.1.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_owner_etc_shadow` | Verify User Who Owns shadow File | 7.1.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_at_allow` | Verify Permissions on /etc/at.allow file | 2.4.2.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_backup_etc_group` | Verify Permissions on Backup group File | 7.1.4 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_backup_etc_gshadow` | Verify Permissions on Backup gshadow File | 7.1.8 | check_only | file | monitor mode (--monitor): no automatic remediation |
@@ -223,7 +222,7 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `os_file_permissions_etc_gshadow` | Verify Permissions on gshadow File | 7.1.7 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_etc_passwd` | Verify Permissions on passwd File | 7.1.1 | check_only | file | monitor mode (--monitor): no automatic remediation |
 | `os_file_permissions_etc_shadow` | Verify Permissions on shadow File | 7.1.5 | check_only | file | monitor mode (--monitor): no automatic remediation |
-| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | check_only | file | monitor mode (--monitor): no automatic remediation |
+| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_gnome_screenlock_enabled` | Enable GNOME3 Screensaver Lock After Idle Period | 1.7.3 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_grub2_enable_apparmor` | Ensure AppArmor is enabled in the bootloader configuration | 1.3.1.2 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_grub2_password` | Set Boot Loader Password in grub2 | 1.4.1 | check_only | override | needs a secret; set it from your build or config management |
@@ -359,6 +358,7 @@ CIS numbers: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (see cis/README.md).
 | `networking_set_nftables_base_chain` | Ensure Base Chains Exist for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_set_nftables_loopback_traffic` | Set nftables Configuration for Loopback Traffic | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_set_nftables_table` | Ensure a Table Exists for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | excluded | - | excluded in profile |
 | `services_chronyd_run_as_chrony_user` | Ensure that chronyd is running under chrony user account | 2.3.3.2 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |
 | `services_package_chrony_installed` | The Chrony package is installed | 2.3.1.1 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |
 | `services_service_chronyd_enabled` | The Chronyd service is enabled | 2.3.1.1 | excluded | - | time_sync = timesyncd (rule belongs to 'chrony') |

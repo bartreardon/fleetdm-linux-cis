@@ -150,7 +150,7 @@ cis_apt_https_sources_list:
   resolution: Change http:// to https:// on the deb lines of /etc/apt/sources.list (the mirror must serve https), then apt-get update.
   script: |
     f=/etc/apt/sources.list
-    [ -f "$f" ] && sed -i -E 's#^(\s*deb(-src)?\s+(\[[^]]*\]\s+)?)http://#\1https://#' "$f"
+    [ -f "$f" ] && sed -i --follow-symlinks -E 's#^(\s*deb(-src)?\s+(\[[^]]*\]\s+)?)http://#\1https://#' "$f"
   check_only: true
   script_note: a local or internal mirror may not serve https
 
@@ -165,10 +165,10 @@ cis_apt_https_sources_list_d:
   resolution: Change http:// to https:// in the deb lines and URIs fields under /etc/apt/sources.list.d/ (the mirror must serve https), then apt-get update.
   script: |
     for f in /etc/apt/sources.list.d/*.list; do
-        [ -f "$f" ] && sed -i -E 's#^(\s*deb(-src)?\s+(\[[^]]*\]\s+)?)http://#\1https://#' "$f"
+        [ -f "$f" ] && sed -i --follow-symlinks -E 's#^(\s*deb(-src)?\s+(\[[^]]*\]\s+)?)http://#\1https://#' "$f"
     done
     for f in /etc/apt/sources.list.d/*.sources; do
-        [ -f "$f" ] && sed -i -E '/^\s*URIs:/ s#http://#https://#g' "$f"
+        [ -f "$f" ] && sed -i --follow-symlinks -E '/^\s*URIs:/ s#http://#https://#g' "$f"
     done
   check_only: true
   script_note: a local or internal mirror may not serve https
@@ -189,10 +189,10 @@ cis_apt_no_insecure_repositories:
   script: &apt_flag_script |
     d=/etc/apt/apt.conf.d/60-cis-hardening
     for f in /etc/apt/apt.conf /etc/apt/apt.conf.d/*; do
-        [ -f "$f" ] && [ "$f" != "$d" ] && sed -i -E '/^\s*Acquire::{apt_option}\s/ s#^#// #' "$f"
+        [ -f "$f" ] && [ "$f" != "$d" ] && sed -i --follow-symlinks -E '/^\s*Acquire::{apt_option}\s/ s#^#// #' "$f"
     done
     touch "$d"
-    sed -i -E '/^\s*Acquire::{apt_option}\s/d' "$d"
+    sed -i --follow-symlinks -E '/^\s*Acquire::{apt_option}\s/d' "$d"
     printf 'Acquire::{apt_option} "{apt_set}";\n' >> "$d"
 
 cis_apt_no_weak_repositories:
@@ -265,7 +265,7 @@ cis_apport_disabled:
   script: |
     if [ -f /etc/default/apport ]; then
         if grep -Eq '^\s*enabled\s*=' /etc/default/apport; then
-            sed -i -E 's/^\s*enabled\s*=.*/enabled=0/' /etc/default/apport
+            sed -i --follow-symlinks -E 's/^\s*enabled\s*=.*/enabled=0/' /etc/default/apport
         else
             echo 'enabled=0' >> /etc/default/apport
         fi
@@ -290,7 +290,7 @@ cis_coredump_processsizemax:
   script: |
     d=/etc/systemd/coredump.conf.d; f=$d/60-coredump.conf
     mkdir -p "$d"
-    sed -i -E 's/^\s*ProcessSizeMax\s*=/# &/' /etc/systemd/coredump.conf "$d"/*.conf 2>/dev/null
+    sed -i --follow-symlinks -E 's/^\s*ProcessSizeMax\s*=/# &/' /etc/systemd/coredump.conf "$d"/*.conf 2>/dev/null
     grep -qs '^\[Coredump\]' "$f" || printf '[Coredump]\n' >> "$f"
     echo 'ProcessSizeMax=0' >> "$f"
 
@@ -311,7 +311,7 @@ cis_coredump_storage:
   script: |
     d=/etc/systemd/coredump.conf.d; f=$d/60-coredump.conf
     mkdir -p "$d"
-    sed -i -E 's/^\s*Storage\s*=/# &/' /etc/systemd/coredump.conf "$d"/*.conf 2>/dev/null
+    sed -i --follow-symlinks -E 's/^\s*Storage\s*=/# &/' /etc/systemd/coredump.conf "$d"/*.conf 2>/dev/null
     grep -qs '^\[Coredump\]' "$f" || printf '[Coredump]\n' >> "$f"
     echo 'Storage=none' >> "$f"
 
@@ -480,7 +480,7 @@ cis_gdm_xdmcp:
   resolution: Remove Enable=true from the [xdmcp] section of /etc/gdm3/custom.conf.
   script: |
     for f in /etc/gdm3/custom.conf /etc/gdm3/daemon.conf /etc/gdm/custom.conf /etc/gdm/daemon.conf; do
-        [ -f "$f" ] && sed -i -E '/^\[xdmcp\]/,/^\[/ s/^\s*Enable\s*=\s*true/# &/' "$f"
+        [ -f "$f" ] && sed -i --follow-symlinks -E '/^\[xdmcp\]/,/^\[/ s/^\s*Enable\s*=\s*true/# &/' "$f"
     done
 
 # ---- 2 services ----------------------------------------------------------------------
@@ -835,7 +835,7 @@ cis_faillock_deny:
     f=/etc/security/faillock.conf
     touch "$f"
     if grep -Eq '^\s*#?\s*deny\s*=' "$f"; then
-        sed -i -E 's/^\s*#?\s*deny\s*=.*/deny = {var_faillock_deny}/' "$f"
+        sed -i --follow-symlinks -E 's/^\s*#?\s*deny\s*=.*/deny = {var_faillock_deny}/' "$f"
     else
         echo 'deny = {var_faillock_deny}' >> "$f"
     fi
@@ -856,7 +856,7 @@ cis_faillock_unlock_time:
     f=/etc/security/faillock.conf
     touch "$f"
     if grep -Eq '^\s*#?\s*unlock_time\s*=' "$f"; then
-        sed -i -E 's/^\s*#?\s*unlock_time\s*=.*/unlock_time = {var_faillock_unlock_time}/' "$f"
+        sed -i --follow-symlinks -E 's/^\s*#?\s*unlock_time\s*=.*/unlock_time = {var_faillock_unlock_time}/' "$f"
     else
         echo 'unlock_time = {var_faillock_unlock_time}' >> "$f"
     fi
@@ -880,7 +880,7 @@ cis_pwquality_maxrepeat:
   script: |
     d=/etc/security/pwquality.conf.d
     mkdir -p "$d"
-    sed -i -E 's/^\s*maxrepeat\s*=/# &/' /etc/security/pwquality.conf "$d"/*.conf 2>/dev/null
+    sed -i --follow-symlinks -E 's/^\s*maxrepeat\s*=/# &/' /etc/security/pwquality.conf "$d"/*.conf 2>/dev/null
     printf 'maxrepeat = %s\n' '{var_pwquality_maxrepeat}' > "$d/50-pwrepeat.conf"
 
 cis_pwquality_maxsequence:
@@ -902,7 +902,7 @@ cis_pwquality_maxsequence:
   script: |
     d=/etc/security/pwquality.conf.d
     mkdir -p "$d"
-    sed -i -E 's/^\s*maxsequence\s*=/# &/' /etc/security/pwquality.conf "$d"/*.conf 2>/dev/null
+    sed -i --follow-symlinks -E 's/^\s*maxsequence\s*=/# &/' /etc/security/pwquality.conf "$d"/*.conf 2>/dev/null
     printf 'maxsequence = %s\n' '{var_pwquality_maxsequence}' > "$d/50-pwmaxsequence.conf"
 
 cis_pwquality_enforce_for_root:
@@ -1010,7 +1010,7 @@ cis_login_defs_encrypt_method:
   resolution: Set 'ENCRYPT_METHOD YESCRYPT' (or SHA512) in /etc/login.defs.
   script: |
     if grep -Eq '^\s*#?\s*ENCRYPT_METHOD\s' /etc/login.defs; then
-        sed -i -E 's/^\s*#?\s*ENCRYPT_METHOD\s.*/ENCRYPT_METHOD YESCRYPT/' /etc/login.defs
+        sed -i --follow-symlinks -E 's/^\s*#?\s*ENCRYPT_METHOD\s.*/ENCRYPT_METHOD YESCRYPT/' /etc/login.defs
     else
         echo 'ENCRYPT_METHOD YESCRYPT' >> /etc/login.defs
     fi
@@ -1046,7 +1046,7 @@ cis_root_umask:
   resolution: Change any weaker umask in /root/.profile and /root/.bashrc to umask 0027.
   script: |
     for f in /root/.profile /root/.bashrc; do
-        [ -f "$f" ] && sed -i -E 's/^(\s*)umask\s+[0-7]{3,4}\b/\1umask 0027/' "$f"
+        [ -f "$f" ] && sed -i --follow-symlinks -E 's/^(\s*)umask\s+[0-7]{3,4}\b/\1umask 0027/' "$f"
     done
 
 cis_nologin_accounts_locked:
@@ -1096,7 +1096,7 @@ cis_shell_tmout:
     f=/etc/profile.d/50-tmout.sh
     # TMOUT set readonly twice makes every login print an error: keep one definition
     for g in /etc/bash.bashrc /etc/profile /etc/profile.d/*.sh; do
-        [ -f "$g" ] && [ "$g" != "$f" ] && sed -i -E '/^[^#]*\bTMOUT\b/ s/^/# /' "$g"
+        [ -f "$g" ] && [ "$g" != "$f" ] && sed -i --follow-symlinks -E '/^[^#]*\bTMOUT\b/ s/^/# /' "$g"
     done
     printf '%s\n' '# Set by nist_to_fleet (CIS default user shell timeout)' 'typeset -xr TMOUT={var_shell_tmout}' > "$f"
 
@@ -1138,7 +1138,7 @@ cis_journald_forward_to_syslog_off:
     d=/etc/systemd/journald.conf.d
     mkdir -p "$d"
     for f in /etc/systemd/journald.conf "$d"/*.conf; do
-        [ -f "$f" ] && sed -i -E '/^\s*ForwardToSyslog\s*=/ s/^/# /' "$f"
+        [ -f "$f" ] && sed -i --follow-symlinks -E '/^\s*ForwardToSyslog\s*=/ s/^/# /' "$f"
     done
     printf '[Journal]\nForwardToSyslog={fwd_value}\n' > "$d/60-cis-logging.conf"
     systemctl restart systemd-journald.service
@@ -1188,7 +1188,7 @@ cis_rsyslog_no_remote_input:
   resolution: Remove the imtcp module(load=...)/input(type=...) or $ModLoad imtcp / $InputTCPServerRun lines from /etc/rsyslog.conf and /etc/rsyslog.d/, then restart rsyslog.
   script: |
     for f in /etc/rsyslog.conf /etc/rsyslog.d/*.conf; do
-        [ -f "$f" ] && sed -i -E '/^\s*(module\(load="?imtcp"?\)|input\(type="?imtcp"?|\$ModLoad\s+imtcp|\$InputTCPServerRun)/ s/^/# /' "$f"
+        [ -f "$f" ] && sed -i --follow-symlinks -E '/^\s*(module\(load="?imtcp"?\)|input\(type="?imtcp"?|\$ModLoad\s+imtcp|\$InputTCPServerRun)/ s/^/# /' "$f"
     done
     systemctl restart rsyslog.service 2>/dev/null || true
   check_only: true
@@ -1264,7 +1264,7 @@ cis_aide_regular_check_cron:
     chown root:root /etc/cron.daily/aide
     chmod 0755 /etc/cron.daily/aide
     if [ -f /etc/default/aide ]; then
-      sed -i -E 's/^([[:space:]]*CRON_DAILY_RUN[[:space:]]*=).*/\1yes/' /etc/default/aide
+      sed -i --follow-symlinks -E 's/^([[:space:]]*CRON_DAILY_RUN[[:space:]]*=).*/\1yes/' /etc/default/aide
     fi
 
 cis_aide_regular_check:

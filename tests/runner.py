@@ -97,6 +97,8 @@ def cmd_remediate(manifest, scripts_dir, out):
             log.append({"id": p["id"], "exit": r.returncode, "out": (r.stdout + r.stderr)[-800:]})
         except subprocess.TimeoutExpired:
             log.append({"id": p["id"], "exit": "timeout", "out": ""})
+        except OSError as e:  # the script couldn't start (e.g. I/O error): record it, keep going
+            log.append({"id": p["id"], "exit": "oserror", "out": str(e)})
         print(f"{p['id']}: exit {log[-1]['exit']}", flush=True)
     json.dump(log, open(out, "w"), indent=1)
 

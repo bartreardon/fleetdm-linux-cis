@@ -9,6 +9,12 @@
 # it needs osquery, and must not see your home directory (some remediations
 # chmod/chown across every mounted filesystem).
 # NIST_REPO points at a clone of usnistgov/linux_security.
+#
+# Results go to tests/results/<profile>/ for the container backend and to
+# tests/results/<profile>-<tag>/ otherwise. The tag is TEST_RESULTS_TAG, or the
+# backend name (e.g. ubuntu2204-cis-l1-tart). Use a tag per kind of machine or
+# run (TEST_RESULTS_TAG=tart-desktop, tart-after-reboot). An existing results
+# directory is never overwritten unless TEST_RESULTS_OVERWRITE=1.
 set -euo pipefail
 
 PROFILE=${1:?profile id, e.g. ubuntu2404-cis-l1}
@@ -17,12 +23,20 @@ NIST_REPO=${NIST_REPO:?set NIST_REPO to a clone of usnistgov/linux_security}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PY=${PYTHON:-python3}
 WORK=$(mktemp -d)
-RESULTS="$ROOT/tests/results/$PROFILE"
-mkdir -p "$RESULTS"
 
 # shellcheck source=tests/backend.sh
 . "$ROOT/tests/backend.sh"
+
+TAG=${TEST_RESULTS_TAG:-}
+if [ -z "$TAG" ] && [ "$BACKEND" != container ]; then TAG=$BACKEND; fi
+RESULTS="$ROOT/tests/results/$PROFILE${TAG:+-$TAG}"
+if [ -e "$RESULTS" ] && [ "${TEST_RESULTS_OVERWRITE:-}" != 1 ]; then
+  echo "refusing to overwrite $RESULTS: set TEST_RESULTS_TAG to write elsewhere, or TEST_RESULTS_OVERWRITE=1" >&2
+  exit 1
+fi
+
 require_disposable
+mkdir -p "$RESULTS"
 
 "$PY" "$ROOT/nist_to_fleet.py" --nist-repo "$NIST_REPO" --profile "$ROOT/profiles/$PROFILE.yml" \
   --out "$WORK/out" --manifest-dir "$WORK"

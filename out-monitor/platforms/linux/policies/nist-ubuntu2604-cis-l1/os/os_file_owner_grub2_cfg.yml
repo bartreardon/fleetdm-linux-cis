@@ -3,10 +3,11 @@
 - name: NIST Ubuntu 26.04 L1 - Verify /boot/grub2/grub.cfg User Ownership
   description: 'Only root should be able to modify important boot parameters. References: NIST 800-53:
     AC-6, CM-6; CCI: CCI-000366; STIG: RHEL-09-212030. NIST SCP Linux rule os_file_owner_grub2_cfg (severity:
-    medium; check: file). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 1.4.2 Ensure access to bootloader
+    medium; check: override). CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0: 1.4.2 Ensure access to bootloader
     config is configured.'
-  resolution: 'Run: chown 0 /boot/grub/grub.cfg Remediation script: os_file_owner_grub2_cfg.sh (not run
-    automatically - review, then run it from the host''s Scripts tab).'
+  resolution: 'Make root the owner of /boot/grub/grub.cfg (chown root:root /boot/grub/grub.cfg). Remediation
+    script: os_file_owner_grub2_cfg.sh (not run automatically - review, then run it from the host''s Scripts
+    tab).'
   query: SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM file WHERE path = '/boot/grub/grub.cfg' AND NOT (uid
     = 0));
   platform: linux

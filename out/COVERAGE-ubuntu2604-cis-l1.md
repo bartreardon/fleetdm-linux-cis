@@ -9,9 +9,9 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | Status | Rules | Meaning |
 |---|---|---|
 | auto | 220 | Policy plus run_script remediation |
-| check_only | 99 | Policy only; script (if any) is in the scripts library for manual runs |
+| check_only | 98 | Policy only; script (if any) is in the scripts library for manual runs |
 | skipped | 10 | No reliable osquery check; not emitted |
-| excluded | 30 | Removed by a profile choice or exclude list |
+| excluded | 31 | Removed by a profile choice or exclude list |
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
@@ -158,7 +158,7 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_file_owner_etc_gshadow` | Verify User Who Owns gshadow File | 7.1.7 | auto | file |  |
 | `os_file_owner_etc_passwd` | Verify User Who Owns passwd File | 7.1.1 | auto | file |  |
 | `os_file_owner_etc_shadow` | Verify User Who Owns shadow File | 7.1.5 | auto | file |  |
-| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | auto | file |  |
+| `os_file_owner_grub2_cfg` | Verify /boot/grub2/grub.cfg User Ownership | 1.4.2 | auto | override |  |
 | `os_file_permissions_at_allow` | Verify Permissions on /etc/at.allow file | 2.4.2.1 | auto | file |  |
 | `os_file_permissions_backup_etc_group` | Verify Permissions on Backup group File | 7.1.4 | auto | file |  |
 | `os_file_permissions_backup_etc_gshadow` | Verify Permissions on Backup gshadow File | 7.1.8 | auto | file |  |
@@ -175,7 +175,7 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_file_permissions_etc_gshadow` | Verify Permissions on gshadow File | 7.1.7 | auto | file |  |
 | `os_file_permissions_etc_passwd` | Verify Permissions on passwd File | 7.1.1 | auto | file |  |
 | `os_file_permissions_etc_shadow` | Verify Permissions on shadow File | 7.1.5 | auto | file |  |
-| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | auto | file |  |
+| `os_file_permissions_grub2_cfg` | Verify /boot/grub2/grub.cfg Permissions | 1.4.2 | auto | override |  |
 | `os_gnome_screenlock_enabled` | Enable GNOME3 Screensaver Lock After Idle Period | 1.7.3 | auto | override |  |
 | `os_journald_compress` | Ensure journald is configured to compress large log files | 6.1.1.1.7 | auto | lineinfile |  |
 | `os_journald_forward_to_syslog` | Ensure journald is configured to send logs to rsyslog | 6.1.1.1.3 | auto | lineinfile |  |
@@ -288,7 +288,6 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_accounts_unique_ids` | Ensure All Accounts on the System Have Unique User IDs | 7.2.5 | check_only | override | duplicate UIDs need a human to decide which account changes |
 | `os_accounts_unique_names` | Ensure All Accounts on the System Have Unique Names | 7.2.7 | check_only | override | duplicate names need a human to decide which account changes |
 | `os_aide_build_db` | Build and Test AIDE Database | 6.3.1 | check_only | override | remediation can disrupt hosts; run the script manually after review |
-| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | check_only | override | remediation can disrupt hosts; run the script manually after review |
 | `os_ensure_groups_unique_ids` | Ensure All Groups on the System Have Unique Group ID | 7.2.6 | check_only | override | duplicate GIDs need a human to decide which group changes |
 | `os_ensure_groups_unique_names` | Ensure All Groups on the System Have Unique Group Names | 7.2.8 | check_only | override | duplicate names need a human to decide which group changes |
 | `os_ensure_no_shell_for_system_accounts` | Ensure that System Accounts Do Not Run a Shell Upon Login | 5.4.2.7 | check_only | override | remediation can disrupt hosts; run the script manually after review |
@@ -373,4 +372,5 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `networking_set_nftables_base_chain` | Ensure Base Chains Exist for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_set_nftables_loopback_traffic` | Set nftables Configuration for Loopback Traffic | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_set_nftables_table` | Ensure a Table Exists for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | excluded | - | excluded in profile |
 | `services_service_timesyncd_enabled` | Enable systemd_timesyncd Service | 2.3.1.1 | excluded | - | time_sync = chrony (rule belongs to 'timesyncd') |
