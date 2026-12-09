@@ -9,6 +9,10 @@ Tart (or other) VMs running Ubuntu Server and Ubuntu Desktop, 22.04, 24.04 and 2
 
 ## Before you start
 
+- [tart/](tart/) has the scripts used for the runs below: `build_images.sh` builds
+  server and desktop images from Ubuntu's cloud images, and `vm_run.sh` runs a
+  profile end to end on a fresh clone, then reboots and evaluates again. Settings are
+  in [tart/lib.sh](tart/lib.sh).
 - The `tart` backend works (first run on 22.04, see below). Make the machine with
   `TEST_BACKEND=tart tests/setup_test_machine.sh <image or local VM> <name>`, then
   stop it and `tart clone` it as a clean base. To reset: `tart delete <name> && tart
@@ -67,8 +71,7 @@ root partition (UEFI, `/dev/vda1`), user `admin`, cloud-init sshd drop-ins, no G
   works for a new SSH login and for `login` (the PAM `login` stack, as on the console).
   `su` is refused for everyone not in the empty `sugroup` (`os_ensure_su_uses_pam_wheel`),
   which is CIS's intent. Not yet tried: a host with its own pam_pwhistory profile.
-- **Still to do on 22.04:** separate partitions (mount options), Ubuntu Desktop (GDM),
-  and sections 3 and 5.
+- **Still to do on 22.04:** separate partitions (mount options) and sections 3 and 5.
 
 ### 22.04, 24.04 and 26.04 server (Tart, images from Ubuntu's cloud images)
 
@@ -115,6 +118,48 @@ its IPv6 sysctls, so the CIS IPv6 checks still apply).
   exits 1 ("not even in /etc/fstab"). A `tmp.mount` drop-in would be the fix there.
 - **Still failing after remediation on all three:** ufw and the empty-password fix
   (section 5), and the check-only rules.
+
+### 22.04, 24.04 and 26.04 desktop (Tart, server image plus `ubuntu-desktop`)
+
+Results: [22.04](results/ubuntu2204-cis-l1-tart-desktop/TEST-RESULTS.md),
+[24.04](results/ubuntu2404-cis-l1-tart-desktop/TEST-RESULTS.md),
+[26.04](results/ubuntu2604-cis-l1-tart-desktop/TEST-RESULTS.md). Each is the
+release's server image above with the `ubuntu-desktop` metapackage installed.
+
+| Release | Pass before | Pass after | After a reboot | Pass to fail |
+|---|---|---|---|---|
+| 22.04 | 178 / 286 | 277 | 277 | 0 |
+| 24.04 | 179 / 307 | 297 | 297 | 0 |
+| 26.04 | 181 / 318 | 310 | 310 | 0 |
+
+- **After remediation each matches its server run exactly** (26.04 without the
+  AppArmor profiles rule, which was excluded by then).
+- **GNOME rules confirmed:** `cis_gdm_automount`, `cis_gdm_autorun_never`,
+  `cis_gdm_banner`, `cis_gdm_disable_user_list` and `os_gnome_screenlock_enabled` pass
+  hollowly on a server (no GDM). On the desktops they fail before remediation and their
+  dconf scripts fix them.
+- **GDM still starts after remediation:** on all three, after the reboot, `gdm` is
+  active, the default target is `graphical.target` and the greeter's `gnome-shell` is
+  running.
+- **The desktop ships cups, avahi and the openldap clients**, so
+  `services_package_cups_removed`, `services_package_avahi_removed`,
+  `services_package_openldap_clients_removed` and the two service rules fail before
+  remediation. They're check-only in the profiles (removing printing or discovery
+  from workstations is a site decision), but `run_test.sh` runs every script, so the
+  test removed them.
+- **pwquality comes with the desktop:** `pwpolicy_pwquality_installed`,
+  `cis_pam_pwquality_enabled`, `cis_pam_unix_use_authtok` (and on 24.04 and 26.04
+  `cis_pkg_cracklib_runtime`) already pass before remediation.
+- **26.04 desktop networking:** `ubuntu-desktop` makes NetworkManager netplan's
+  renderer. On 26.04 netplan then writes no networkd file for a cloud-init NIC, and
+  systemd-networkd falls back to dracut's catch-all
+  `/run/systemd/network/zzzz-dracut-default.network` (`DHCP=yes`, IPv6 on), which
+  NetworkManager adopts as an external connection. The test image pins the NIC to
+  networkd to keep IPv6 off (see [tart/build_images.sh](tart/build_images.sh)). Not a
+  CIS finding, but a surprise on 26.04 hosts converted from server to desktop.
+- **24.04 desktop:** `systemd-networkd-wait-online.service` fails at boot, because
+  NetworkManager runs the NIC and networkd waits for nothing. It fails the same way
+  before remediation, from the image, not the fixes.
 
 ## 1. Things a container machine can't exercise
 
