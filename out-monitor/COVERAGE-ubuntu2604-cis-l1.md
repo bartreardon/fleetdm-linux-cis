@@ -9,9 +9,9 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | Status | Rules | Meaning |
 |---|---|---|
 | auto | 0 | Policy plus run_script remediation |
-| check_only | 319 | Policy only; script (if any) is in the scripts library for manual runs |
+| check_only | 318 | Policy only; script (if any) is in the scripts library for manual runs |
 | skipped | 10 | No reliable osquery check; not emitted |
-| excluded | 30 | Removed by a profile choice or exclude list |
+| excluded | 31 | Removed by a profile choice or exclude list |
 
 | Rule | Title | CIS | Status | Check | Note |
 |---|---|---|---|---|---|
@@ -168,7 +168,6 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `os_accounts_unique_names` | Ensure All Accounts on the System Have Unique Names | 7.2.7 | check_only | override | duplicate names need a human to decide which account changes |
 | `os_aide_build_db` | Build and Test AIDE Database | 6.3.1 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_aide_installed` | Install AIDE | 6.3.1 | check_only | package | monitor mode (--monitor): no automatic remediation |
-| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_disable_users_coredumps` | Disable Core Dumps for All Users | 1.5.10 | check_only | override | monitor mode (--monitor): no automatic remediation |
 | `os_ensure_groups_unique_ids` | Ensure All Groups on the System Have Unique Group ID | 7.2.6 | check_only | override | duplicate GIDs need a human to decide which group changes |
 | `os_ensure_groups_unique_names` | Ensure All Groups on the System Have Unique Group Names | 7.2.8 | check_only | override | duplicate names need a human to decide which group changes |
@@ -373,4 +372,5 @@ CIS numbers: CIS Ubuntu Linux 26.04 LTS Benchmark v1.0.0 (see cis/README.md).
 | `networking_set_nftables_base_chain` | Ensure Base Chains Exist for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_set_nftables_loopback_traffic` | Set nftables Configuration for Loopback Traffic | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
 | `networking_set_nftables_table` | Ensure a Table Exists for Nftables | - | excluded | - | firewall = ufw (rule belongs to 'nftables') |
+| `os_all_apparmor_profiles_in_enforce_complain_mode` | All AppArmor Profiles are in enforce or complain mode | - | excluded | - | excluded in profile |
 | `services_service_timesyncd_enabled` | Enable systemd_timesyncd Service | 2.3.1.1 | excluded | - | time_sync = chrony (rule belongs to 'timesyncd') |

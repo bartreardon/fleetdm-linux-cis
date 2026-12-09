@@ -70,11 +70,57 @@ root partition (UEFI, `/dev/vda1`), user `admin`, cloud-init sshd drop-ins, no G
 - **Still to do on 22.04:** separate partitions (mount options), Ubuntu Desktop (GDM),
   and sections 3 and 5.
 
+### 22.04, 24.04 and 26.04 server (Tart, images from Ubuntu's cloud images)
+
+Results: [22.04](results/ubuntu2204-cis-l1-tart-ubuntu/TEST-RESULTS.md),
+[24.04](results/ubuntu2404-cis-l1-tart/TEST-RESULTS.md),
+[26.04](results/ubuntu2604-cis-l1-tart/TEST-RESULTS.md). The images are built from
+Ubuntu's arm64 cloud images (22.04.5, 24.04.5, 26.04.1) with the Tart guest agent,
+user `admin` with a locked password, and IPv6 turned off in netplan (the kernel keeps
+its IPv6 sysctls, so the CIS IPv6 checks still apply).
+
+| Release | Pass before | Pass after | After a reboot | Pass to fail |
+|---|---|---|---|---|
+| 22.04 | 185 / 286 | 277 | 277 | 0 |
+| 24.04 | 185 / 307 | 297 | 297 | 0 |
+| 26.04 | 187 / 319 | 310 | 310 | 0 |
+
+- **Shut VMs down from inside the guest** (`sync; systemctl poweroff`) before cloning
+  or rebooting them. `tart stop` force-kills a VM after its timeout, and a first 24.04
+  run came back with NUL-filled blocks in `pwquality.conf`, `sudoers`,
+  `sysctl.conf` and `journald.conf`. With a clean shutdown, no config file had NUL
+  bytes after the reboot.
+- **22.04** matches the Cirrus Labs run above after remediation and after a reboot.
+  `os_accounts_password_set_max_life_existing` passes before remediation here only
+  because `admin` has a locked password.
+- **Fixed on the VM, not in a container:** Yama `ptrace_scope` and
+  `cis_sysctl_apparmor_restrict_unprivileged_unconfined` (24.04, 26.04), timesyncd
+  (24.04) and chrony (26.04).
+- **Hollow passes confirmed** on 24.04 and 26.04 (pass in the container, fail on the
+  VM before remediation): the 22.04 list above (except the grub.cfg and max-life
+  rules), plus `cis_cron_yearly`, `networking_service_ufw_enabled` and
+  `os_all_apparmor_profiles_in_enforce_complain_mode`, and on 26.04 `cis_update_notifier_motd_timer` and
+  `services_chronyd_run_as_chrony_user`. All are fixed by their scripts except ufw
+  and AppArmor below.
+- **AppArmor profiles rule excluded on 24.04 and 26.04.** Both ship about 90 profiles
+  with `flags=(unconfined)` (applications allowed to use unprivileged user
+  namespaces), which osquery reports as mode `unconfined`, so
+  `os_all_apparmor_profiles_in_enforce_complain_mode` fails on every stock install.
+  NIST's fix loads missing profiles in complain mode but leaves existing ones alone.
+  NIST tags the rule `cis_lvl1`, but the CIS 24.04 and 26.04 benchmarks have only
+  1.3.1.3 (all profiles enforcing), which is Level 2, so the rule is now in the
+  profiles' `exclude` list. The runs above predate the exclusion.
+- **26.04 `/tmp` is a tmpfs from systemd's `tmp.mount`**, with no `/etc/fstab`
+  line. `os_partition_tmp_ensure` passes, but NIST's `os_mount_option_tmp_noexec` fix
+  exits 1 ("not even in /etc/fstab"). A `tmp.mount` drop-in would be the fix there.
+- **Still failing after remediation on all three:** ufw and the empty-password fix
+  (section 5), and the check-only rules.
+
 ## 1. Things a container machine can't exercise
 
 | Area | Policies | What happened in the container | Check on the VM |
 |---|---|---|---|
-| AppArmor | `os_all_apparmor_profiles_in_enforce_complain_mode`, `os_grub2_enable_apparmor`, `cis_sysctl_apparmor_restrict_unprivileged_unconfined` (24.04, 26.04), `os_package_apparmor_installed` | No AppArmor in the container kernel. The profiles check passed before remediation (empty table) and failed after | Profiles load in enforce/complain, the sysctl sticks, GRUB has `apparmor=1 security=apparmor` after `update-grub` and a reboot |
+| AppArmor | `os_all_apparmor_profiles_in_enforce_complain_mode` (22.04; excluded on 24.04 and 26.04, see the 24.04 VM results), `os_grub2_enable_apparmor`, `cis_sysctl_apparmor_restrict_unprivileged_unconfined` (24.04, 26.04), `os_package_apparmor_installed` | No AppArmor in the container kernel. The profiles check passed before remediation (empty table) and failed after | Profiles load in enforce/complain, the sysctl sticks, GRUB has `apparmor=1 security=apparmor` after `update-grub` and a reboot |
 | Yama | `cis_sysctl_kernel_yama_ptrace_scope` | Config written, but the kernel has no Yama, so the runtime value never changed | The runtime value after the script and after a reboot |
 | Other sysctls and kernel modules | `networking_sysctl_*`, `cis_sysctl_*`, `cis_kmod_*` | Pass, but against the container's kernel | Values survive a reboot (`/etc/sysctl.d/60-nist-hardening.conf`). Blacklisted modules stay unloaded. `cis_kmod_overlay` is check-only because Docker/containerd need overlay |
 | Time sync | `cis_timesyncd_active`, `services_service_timesyncd_enabled` (22.04, 24.04); `cis_chrony_active`, `services_service_chronyd_enabled` (26.04) | The unit is enabled but skipped by its start condition (no clock capability in the container) | The service is active after remediation. `cis_timesyncd_timeserver` and `cis_chrony_configured` are check-only (site's servers) |
