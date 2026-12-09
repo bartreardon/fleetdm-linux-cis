@@ -35,7 +35,11 @@ case "$BACKEND" in
     ;;
   tart)
     tart clone "$IMAGE" "$MACHINE"
-    tart run --no-graphics "$MACHINE" > /dev/null 2>&1 &
+    # optional: TART_MAC gives the clone a fixed MAC address, TART_RUN_ARGS adds
+    # tart run options (e.g. --net-bridged=en0)
+    [ -z "${TART_MAC:-}" ] || tart set "$MACHINE" --mac "$TART_MAC"
+    # shellcheck disable=SC2086  # TART_RUN_ARGS is a list of options
+    tart run --no-graphics ${TART_RUN_ARGS:-} "$MACHINE" > /dev/null 2>&1 &
     echo "waiting for the Tart guest agent..."
     for _ in $(seq 60); do vm true 2>/dev/null && break; sleep 5; done
     vm true
